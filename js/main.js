@@ -20,19 +20,55 @@ const CHAPTERS = [
     "desc": "Symétries, Ampère et superposition."
   }
 ];
-
 const $ = (id) => document.getElementById(id);
-$("list").innerHTML = CHAPTERS.map((c, i) =>
-  `<li><a href="#${i + 1}"><strong>${c.title}</strong><span>${c.desc}</span></a></li>`).join("");
+const KEY = "magnetostatique";
+let save = { seen: [], last: 0 };
+try { save = JSON.parse(localStorage.getItem(KEY)) || save; } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+const current = () => Number(location.hash.slice(1)) - 1;
+const go = (i) => { if (CHAPTERS[i]) location.hash = i + 1; };
 
 function render() {
-  const c = CHAPTERS[Number(location.hash.slice(1)) - 1];
+  const i = current(), c = CHAPTERS[i];
+  const done = save.seen.length;
+  $("list").innerHTML = CHAPTERS.map((x, n) =>
+    `<li class="${save.seen.includes(x.file) ? "done" : ""}"><a href="#${n + 1}"><b>${save.seen.includes(x.file) ? "✓" : n + 1}</b><strong>${x.title}</strong><span>${x.desc}</span></a></li>`).join("");
+  $("progress").textContent = `${done} sur ${CHAPTERS.length} terminés`;
+  $("fill").style.width = `${(done / CHAPTERS.length) * 100}%`;
+  $("resume").textContent = save.last ? "Reprendre" : "Commencer";
+  $("resume").href = `#${save.last || 1}`;
   $("home").hidden = !!c;
   $("viewer").hidden = !c;
   if (!c) return;
+  save.last = i + 1;
+  store();
   $("title").textContent = c.title;
+  $("seen").checked = save.seen.includes(c.file);
   $("open").href = c.file;
   if ($("frame").getAttribute("src") !== c.file) $("frame").src = c.file;
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === CHAPTERS.length - 1;
 }
+
+const toggleFull = () =>
+  document.fullscreenElement ? document.exitFullscreen() : $("viewer").requestFullscreen();
+
+$("seen").onchange = () => {
+  const f = CHAPTERS[current()].file;
+  save.seen = $("seen").checked ? [...save.seen, f] : save.seen.filter((x) => x !== f);
+  store();
+  render();
+};
+$("prev").onclick = () => go(current() - 1);
+$("next").onclick = () => go(current() + 1);
+$("full").onclick = toggleFull;
+document.onfullscreenchange = () =>
+  ($("full").textContent = document.fullscreenElement ? "Quitter" : "Plein écran");
+document.onkeydown = (e) => {
+  if (!CHAPTERS[current()] || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === "ArrowLeft") go(current() - 1);
+  if (e.key === "ArrowRight") go(current() + 1);
+  if (e.key.toLowerCase() === "f") toggleFull();
+};
 window.onhashchange = render;
 render();

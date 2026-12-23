@@ -4,17 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Révision Magnétostatique</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header><a href="#">Révision Magnétostatique</a></header>
 <main id="home">
-  <h1>Que voulez-vous réviser ?</h1>
+  <h1>Magnétostatique</h1>
+  <p class="sub">Cours et travaux dirigés, dans l’ordre de révision.</p>
+  <div class="status"><span id="progress"></span><div class="track"><i id="fill"></i></div></div>
+  <a id="resume" class="btn primary" href="#1">Commencer</a>
   <ol id="list"></ol>
 </main>
 <section id="viewer" hidden>
-  <div class="bar"><a href="#">← Accueil</a><h2 id="title"></h2><a id="open" target="_blank" rel="noopener">Nouvel onglet</a></div>
-  <iframe id="frame" title="Chapitre" allowfullscreen></iframe>
+  <div class="bar">
+    <a class="btn" href="#">Accueil</a>
+    <h2 id="title"></h2>
+    <label><input type="checkbox" id="seen"> Terminé</label>
+    <button class="btn" id="prev" title="Précédent (←)">Précédent</button>
+    <button class="btn" id="next" title="Suivant (→)">Suivant</button>
+    <a class="btn" id="open" target="_blank" rel="noopener">Nouvel onglet</a>
+    <button class="btn primary" id="full" title="Plein écran (F)">Plein écran</button>
+  </div>
+  <iframe id="frame" title="Chapitre"></iframe>
 </section>
 <script src="js/main.js"></script>
 </body>
