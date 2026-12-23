@@ -1,0 +1,2604 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="haven">
+  <title>Théorème d'Ampère &amp; Équations Locales — Magnétostatique</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Palette Jour — reposante et contrastée */
+      --background: #F3F6FA;
+      --surface-container-low: #FFFFFF;
+      --surface-container: #E9EFF7;
+      --surface-container-high: #DCE5F0;
+
+      --on-surface: #0F172A;
+      --on-surface-variant: #475569;
+
+      --outline: #CBD5E1;
+      --outline-variant: #D8E1EC;
+
+      --primary: #0F4C81;
+      --on-primary: #FFFFFF;
+      --primary-container: #E3EEF9;
+      --on-primary-container: #0B3A63;
+
+      --secondary: #6D28D9;
+      --secondary-container: #EFE9FE;
+      --on-secondary-container: #4C1D95;
+
+      --tertiary: #B45309;
+      --tertiary-container: #FEF3C7;
+      --on-tertiary-container: #78350F;
+
+      --positive: #0F766E;
+      --positive-container: #CCFBF1;
+      --on-positive-container: #115E59;
+      --warning: #B45309;
+      --error: #B91C1C;
+      --on-error: #FFFFFF;
+      --focus: #0F4C81;
+
+      --data-1: #0F4C81;
+      --data-2: #6D28D9;
+      --data-3: #B45309;
+      --data-4: #0F766E;
+      --data-context: #94A3B8;
+
+      --font-headline: 'Outfit', sans-serif;
+      --font-body: 'Hanken Grotesk', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      --display-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.75rem);
+      --headline-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.85rem);
+      --subhead-size: clamp(1.08rem, 1rem + 0.35vw, 1.25rem);
+      --body-size: clamp(0.98rem, 0.94rem + 0.18vw, 1.0625rem);
+      --label-size: 0.78rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: 0 1px 2px color-mix(in srgb, var(--on-surface) 4%, transparent);
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+
+      --background: #090E16;
+      --surface-container-low: #111827;
+      --surface-container: #162032;
+      --surface-container-high: #1E293B;
+
+      --on-surface: #F1F5F9;
+      --on-surface-variant: #94A3B8;
+
+      --outline: #334155;
+      --outline-variant: #1E293B;
+
+      --primary: #60A5FA;
+      --on-primary: #090E16;
+      --primary-container: #172B4D;
+      --on-primary-container: #BFDBFE;
+
+      --secondary: #A78BFA;
+      --secondary-container: #2E1F5E;
+      --on-secondary-container: #DDD6FE;
+
+      --tertiary: #FBBF24;
+      --tertiary-container: #422A08;
+      --on-tertiary-container: #FDE68A;
+
+      --positive: #2DD4BF;
+      --positive-container: #134E4A;
+      --on-positive-container: #99F6E4;
+      --warning: #FBBF24;
+      --error: #F87171;
+      --on-error: #090E16;
+      --focus: #60A5FA;
+
+      --data-1: #60A5FA;
+      --data-2: #A78BFA;
+      --data-3: #FBBF24;
+      --data-4: #2DD4BF;
+      --data-context: #475569;
+
+      --elevation: 0 1px 3px color-mix(in srgb, var(--background) 50%, transparent);
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      transition: background-color var(--dur-short) var(--ease-in-out),
+                  color var(--dur-short) var(--ease-in-out);
+    }
+    header { position: static !important; }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header compact */
+    .site-header {
+      background-color: var(--surface-container-low);
+      border-bottom: var(--hairline);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    .header-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      text-decoration: none;
+      font-family: var(--font-headline);
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-tab:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .nav-tab.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--positive-container);
+      color: var(--on-positive-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      font-family: var(--font-headline);
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .theme-btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background-color: var(--surface-container);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Main Container */
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    .hero-block {
+      padding: var(--space-md) 0 var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 0 0 var(--space-xs);
+    }
+
+    .page-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    .page-title strong {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .page-lead {
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+
+    .section-block + .section-block {
+      border-top: var(--hairline);
+      padding-top: var(--space-xl);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .section-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background-color: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+
+    /* Section 0: 4 Etapes Banner */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .step-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--elevation);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      text-decoration: none;
+      color: inherit;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+
+    .step-card:hover {
+      background-color: var(--surface-container);
+      transform: translateY(-2px);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .step-num-1 { background-color: var(--secondary-container); color: var(--on-secondary-container); }
+    .step-num-2 { background-color: var(--primary-container); color: var(--on-primary-container); }
+    .step-num-3 { background-color: var(--tertiary-container); color: var(--on-tertiary-container); }
+    .step-num-4 { background-color: var(--positive-container); color: var(--on-positive-container); }
+
+    .step-card h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: var(--space-xs) 0 0;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--on-surface-variant);
+    }
+
+    .step-formula {
+      margin-top: auto;
+      padding-top: var(--space-sm);
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    /* Two-column Split Panel (3D SVG + Explanation side by side) */
+    .split-panel {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--elevation);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .split-panel.reverse-visual {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    }
+
+    .panel-visual {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .panel-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .panel-text h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .panel-text p {
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    /* 3D SVG Viewport */
+    .svg-frame {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .svg-scene {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .svg-scene:active {
+      cursor: grabbing;
+    }
+
+    .svg-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .ctrl-btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    .ctrl-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .ctrl-btn.is-violet.is-active {
+      background-color: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    .ctrl-hint {
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Callouts & Formula Boxes */
+    .rule-box {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 4px solid var(--primary);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .rule-box.violet {
+      border-left-color: var(--secondary);
+      background-color: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+
+    .rule-box.amber {
+      border-left-color: var(--tertiary);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .rule-box.teal {
+      border-left-color: var(--positive);
+      background-color: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+
+    .rule-title {
+      font-family: var(--font-headline);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin: 0 0 2px;
+      display: block;
+    }
+
+    .formula-card {
+      padding: var(--space-sm) var(--space-md);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      overflow-x: auto;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .steps-list li {
+      padding-left: var(--space-xs);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.76rem;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+    .swatch-primary { background-color: var(--primary); }
+    .swatch-violet { background-color: var(--secondary); }
+    .swatch-amber { background-color: var(--tertiary); }
+    .swatch-teal { background-color: var(--positive); }
+
+    /* Interactive Sliders for Fil Infini */
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .field-label strong {
+      color: var(--primary);
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 28px;
+      cursor: pointer;
+    }
+
+    .readout-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+    }
+
+    /* Simple Comparison Table */
+    .clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .clean-table th,
+    .clean-table td {
+      text-align: left;
+      padding: var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+
+    .clean-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    /* Section 4: Definitions Accordion */
+    .defs-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .defs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .def-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .def-card.is-mastered {
+      border-color: var(--positive);
+    }
+
+    .def-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .def-trigger:hover {
+      background-color: var(--surface-container);
+    }
+
+    .def-body {
+      padding: 0 var(--space-md) var(--space-md);
+      border-top: var(--hairline);
+      display: none;
+      gap: var(--space-sm);
+    }
+
+    .def-card.is-open .def-body {
+      display: grid;
+      padding-top: var(--space-sm);
+    }
+
+    .def-card.is-open .def-chevron {
+      transform: rotate(180deg);
+    }
+
+    .def-chevron {
+      transition: transform var(--dur-micro) var(--ease-out);
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+    }
+
+    .master-btn {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .def-card.is-mastered .master-btn {
+      background-color: var(--positive-container);
+      color: var(--on-positive-container);
+      border-color: var(--positive);
+    }
+
+    /* SVG Vector Color Classes (theme-aware, zero inline hex) */
+    .svg-axis { stroke: var(--on-surface-variant); stroke-width: 1.3; stroke-dasharray: 4 3; fill: none; }
+    .svg-axis-solid { stroke: var(--on-surface-variant); stroke-width: 1.4; fill: none; }
+    .svg-wire { stroke: var(--tertiary); stroke-width: 3.2; fill: none; stroke-linecap: round; }
+    .svg-wire-thin { stroke: var(--tertiary); stroke-width: 2; fill: none; }
+    .svg-coil { stroke: var(--tertiary); stroke-width: 2.3; fill: none; stroke-linecap: round; }
+    .svg-coil-back { stroke: var(--tertiary); stroke-width: 1.6; stroke-dasharray: 3 3; fill: none; opacity: 0.55; }
+    .svg-cyl { stroke: var(--outline); stroke-width: 1.4; fill: var(--surface-container); fill-opacity: 0.45; }
+    .svg-cyl-wire { stroke: var(--outline); stroke-width: 1.3; fill: none; stroke-dasharray: 4 3; }
+    .svg-plane { fill: var(--secondary); fill-opacity: 0.13; stroke: var(--secondary); stroke-width: 1.5; }
+    .svg-plane-alt { fill: var(--primary); fill-opacity: 0.11; stroke: var(--primary); stroke-width: 1.5; }
+    .svg-surface-s { fill: var(--positive); fill-opacity: 0.14; stroke: var(--positive); stroke-width: 1.4; }
+    .svg-contour { stroke: var(--positive); stroke-width: 2.4; fill: none; stroke-dasharray: 6 3; }
+    .svg-contour-solid { stroke: var(--positive); stroke-width: 2.4; fill: none; }
+    .svg-contour-bad { stroke: var(--error); stroke-width: 2.2; fill: none; stroke-dasharray: 5 4; }
+    .svg-vec-b { stroke: var(--primary); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+    .svg-vec-v { stroke: var(--secondary); stroke-width: 2.4; fill: none; stroke-linecap: round; }
+    .svg-vec-j { stroke: var(--tertiary); stroke-width: 2.4; fill: none; stroke-linecap: round; }
+    .svg-vec-dl { stroke: var(--positive); stroke-width: 2.4; fill: none; stroke-linecap: round; }
+    .svg-vec-muted { stroke: var(--data-context); stroke-width: 1.7; fill: none; stroke-dasharray: 3 3; }
+    .svg-field-line { stroke: var(--primary); stroke-width: 1.5; fill: none; opacity: 0.65; }
+    .svg-point { fill: var(--on-surface); }
+    .svg-point-accent { fill: var(--secondary); }
+    .svg-symbol-circle { fill: var(--surface-container-low); stroke: var(--tertiary); stroke-width: 2; }
+    .svg-symbol-cross { stroke: var(--tertiary); stroke-width: 2; stroke-linecap: round; }
+    .svg-symbol-dot { fill: var(--tertiary); }
+    .svg-label {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--on-surface);
+    }
+    .svg-label-p { font-family: var(--font-label); font-size: 12px; font-weight: 600; fill: var(--primary); }
+    .svg-label-v { font-family: var(--font-label); font-size: 12px; font-weight: 600; fill: var(--secondary); }
+    .svg-label-a { font-family: var(--font-label); font-size: 12px; font-weight: 600; fill: var(--tertiary); }
+    .svg-label-t { font-family: var(--font-label); font-size: 12px; font-weight: 600; fill: var(--positive); }
+    .svg-label-m { font-family: var(--font-label); font-size: 11px; font-weight: 500; fill: var(--on-surface-variant); }
+    .svg-label-err { font-family: var(--font-label); font-size: 12px; font-weight: 600; fill: var(--error); }
+
+    .fill-primary { fill: var(--primary); }
+    .fill-violet { fill: var(--secondary); }
+    .fill-amber { fill: var(--tertiary); }
+    .fill-teal { fill: var(--positive); }
+    .fill-muted { fill: var(--data-context); }
+    .fill-err { fill: var(--error); }
+
+    .site-footer {
+      border-top: var(--hairline);
+      padding: var(--space-lg);
+      text-align: center;
+      color: var(--on-surface-variant);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 880px) {
+      .split-panel,
+      .split-panel.reverse-visual {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .header-inner {
+        padding: var(--space-sm);
+      }
+      .split-panel {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="brand-badge">
+          <i data-lucide="magnet" style="width:15px;height:15px;"></i>
+          Magnétostatique · Ampère
+        </span>
+      </div>
+
+      <nav class="header-nav" aria-label="Sections du cours">
+        <a href="#sec-steps" class="nav-tab is-active" data-nav="sec-steps">0. Les 4 étapes</a>
+        <a href="#sec-ampere" class="nav-tab" data-nav="sec-ampere">1. Ampère &amp; Symétries</a>
+        <a href="#sec-examples" class="nav-tab" data-nav="sec-examples">2. Exemples</a>
+        <a href="#sec-local" class="nav-tab" data-nav="sec-local">3. Équations locales</a>
+        <a href="#sec-defs" class="nav-tab" data-nav="sec-defs">4. Définitions</a>
+      </nav>
+
+      <div class="header-actions">
+        <span id="svg-health-badge" class="status-pill" aria-live="polite">Vérif. SVG…</span>
+        <span id="mastery-pill" class="section-tag">0/10 maîtrisées</span>
+        <button id="theme-toggle" type="button" class="theme-btn" onclick="toggleTheme()" aria-label="Basculer le mode jour ou nuit">
+          <i id="theme-icon" data-lucide="moon" style="width:16px;height:16px;"></i>
+          <span id="theme-label">Nuit</span>
+        </button>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div id="reading-progress" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- Hero -->
+    <section class="hero-block">
+      <p class="kicker">Chapitre I · Synthèse interactive</p>
+      <h1 class="page-title">Théorème d'<strong>Ampère</strong>, symétries et équations locales</h1>
+      <p class="page-lead">
+        Une méthode visuelle en quatre étapes pour trouver la direction de $\vec{B}$, choisir le bon contour $\Gamma$, calculer la circulation et lire les formes locales sans hésiter.
+      </p>
+    </section>
+
+    <!-- 0. LES 4 ETAPES -->
+    <section id="sec-steps" class="section-block" aria-labelledby="title-steps">
+      <div class="section-head">
+        <h2 id="title-steps" class="section-title">0. Les 4 étapes d'Ampère — à retenir en priorité</h2>
+        <span class="section-tag">Méthode universelle</span>
+      </div>
+
+      <div class="steps-grid">
+        <a href="#part-sym" class="step-card">
+          <span class="step-num step-num-1">1</span>
+          <h3>Symétries</h3>
+          <p>Trouver la direction exacte de $\vec{B}$ grâce aux plans de symétrie $\Pi$ et d'antisymétrie $\Pi^*$.</p>
+          <div class="step-formula">$\vec{B}\perp\Pi \quad\text{ou}\quad \vec{B}\in\Pi^*$</div>
+        </a>
+
+        <a href="#part-inv" class="step-card">
+          <span class="step-num step-num-2">2</span>
+          <h3>Invariances</h3>
+          <p>Éliminer les variables qui ne changent pas la distribution (translation $z$, rotation $\theta$).</p>
+          <div class="step-formula">$\vec{B}(r,\theta,z) \longrightarrow \vec{B}(r)$</div>
+        </a>
+
+        <a href="#part-contour" class="step-card">
+          <span class="step-num step-num-3">3</span>
+          <h3>Choix du contour $\Gamma$</h3>
+          <p>Tracer un contour fermé adapté à $\vec{B}$ (cercle ou rectangle) et choisir le sens de $d\vec{l}$.</p>
+          <div class="step-formula">$\vec{B}\parallel d\vec{l} \;\text{ou}\; \vec{B}\perp d\vec{l}$</div>
+        </a>
+
+        <a href="#part-circ" class="step-card">
+          <span class="step-num step-num-4">4</span>
+          <h3>Circulation &amp; $I_{\text{enlacé}}$</h3>
+          <p>Calculer l'intégrale par tronçons et sommer les courants traversant la surface avec leur signe.</p>
+          <div class="step-formula">$\oint_\Gamma \vec{B}\cdot d\vec{l} = \mu_0\,I_{\text{enlacé}}$</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 1. THEOREME D'AMPERE -->
+    <section id="sec-ampere" class="section-block" aria-labelledby="title-ampere">
+      <div class="section-head">
+        <h2 id="title-ampere" class="section-title">1. Théorème d'Ampère : le système complet</h2>
+        <span class="section-tag">4 blocs interactifs</span>
+      </div>
+
+      <!-- 1A. Symétries & Antisymétries -->
+      <article id="part-sym" class="split-panel">
+        <div class="panel-visual">
+          <div class="svg-frame">
+            <svg id="svg-sym" class="svg-scene" viewBox="0 0 520 350" role="img" aria-label="Animation 3D des symétries et antisymétries du champ magnétique"></svg>
+          </div>
+          <div class="svg-controls">
+            <div class="btn-group" role="group" aria-label="Cas de symétrie">
+              <button type="button" class="ctrl-btn is-violet is-active" id="btn-sym-vec" onclick="setSceneMode('sym', 'vec')">Vrai vs Pseudo-vecteur</button>
+              <button type="button" class="ctrl-btn is-violet" id="btn-sym-pi" onclick="setSceneMode('sym', 'pi')">Plan $\Pi$ (symétrie)</button>
+              <button type="button" class="ctrl-btn is-violet" id="btn-sym-pis" onclick="setSceneMode('sym', 'pis')">Plan $\Pi^*$ (antisym.)</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="ctrl-btn" id="play-sym" onclick="togglePlay('sym')">Pause</button>
+              <button type="button" class="ctrl-btn" id="speed-sym" onclick="cycleSpeed('sym')">1×</button>
+              <button type="button" class="ctrl-btn" onclick="resetCam('sym')">Vue 3D</button>
+            </div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-chip"><span class="dot-swatch swatch-violet"></span>Plan $\Pi / \Pi^*$ &amp; vecteur polaire</span>
+            <span class="legend-chip"><span class="dot-swatch swatch-amber"></span>Courants $I\,d\vec{l}$</span>
+            <span class="legend-chip"><span class="dot-swatch swatch-primary"></span>Champ $\vec{B}$ (pseudo-vecteur)</span>
+            <span class="ctrl-hint">Glisser pour tourner en 3D</span>
+          </div>
+        </div>
+
+        <div class="panel-text">
+          <h3>Étape 1 — Symétries &amp; antisymétries des courants</h3>
+          <p>
+            Le champ $\vec{B}$ vient d'un produit vectoriel ($I\,d\vec{l}\wedge\overrightarrow{PM}$). C'est un <strong>pseudo-vecteur</strong> (vecteur axial), pas un vrai vecteur comme la vitesse ou le courant.
+          </p>
+
+          <div class="rule-box violet">
+            <span class="rule-title">Règle de réflexion par un plan $\Pi$</span>
+            Pour un <strong>vrai vecteur</strong> ($I\,d\vec{l}$), la composante parallèle à $\Pi$ est conservée et la composante perpendiculaire s'inverse.<br>
+            Pour le <strong>pseudo-vecteur $\vec{B}$</strong>, c'est l'inverse : la composante <strong>perpendiculaire</strong> est conservée et la composante <strong>parallèle</strong> s'inverse !
+          </div>
+
+          <ul class="steps-list">
+            <li><strong>Plan de symétrie des courants ($\Pi$)</strong> : les courants de part et d'autre sont symétriques $\implies$ en tout point $M\in\Pi$, $\vec{B}(M) \perp \Pi$.</li>
+            <li><strong>Plan d'antisymétrie des courants ($\Pi^*$)</strong> : les courants de part et d'autre sont inversés $\implies$ en tout point $M\in\Pi^*$, $\vec{B}(M) \in \Pi^*$.</li>
+          </ul>
+
+          <div class="rule-box amber">
+            <span class="rule-title">Réflexe d'examen</span>
+            Cherche d'abord un plan de symétrie contenant le point $M$ : cela donne directement la seule composante non nulle de $\vec{B}(M)$ (souvent $\vec{e}_\theta$ ou $\vec{e}_z$).
+          </div>
+        </div>
+      </article>
+
+      <!-- 1B. Invariances cylindriques -->
+      <article id="part-inv" class="split-panel">
+        <div class="panel-visual">
+          <div class="svg-frame">
+            <svg id="svg-inv" class="svg-scene" viewBox="0 0 520 350" role="img" aria-label="Animation 3D des invariances cylindriques en rotation et translation"></svg>
+          </div>
+          <div class="svg-controls">
+            <div class="btn-group" role="group" aria-label="Type d'invariance">
+              <button type="button" class="ctrl-btn is-active" id="btn-inv-both" onclick="setSceneMode('inv', 'both')">Rotation + Translation</button>
+              <button type="button" class="ctrl-btn" id="btn-inv-rot" onclick="setSceneMode('inv', 'rot')">Rotation $\theta$</button>
+              <button type="button" class="ctrl-btn" id="btn-inv-trans" onclick="setSceneMode('inv', 'trans')">Translation $z$</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="ctrl-btn" id="play-inv" onclick="togglePlay('inv')">Pause</button>
+              <button type="button" class="ctrl-btn" id="speed-inv" onclick="cycleSpeed('inv')">1×</button>
+              <button type="button" class="ctrl-btn" onclick="resetCam('inv')">Vue 3D</button>
+            </div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-chip"><span class="dot-swatch swatch-amber"></span>Axe courant $(Oz)$</span>
+            <span class="legend-chip"><span class="dot-swatch swatch-teal"></span>Base $(\vec{e}_r, \vec{e}_\theta, \vec{e}_z)$</span>
+            <span class="legend-chip"><span class="dot-swatch swatch-primary"></span>$\vec{B}(r) = B(r)\vec{e}_\theta$</span>
+          </div>
+        </div>
+
+        <div class="panel-text">
+          <h3>Étape 2 — Invariances cylindriques</h3>
+          <p>
+            Une distribution est <strong>invariante</strong> si un déplacement laisse les courants identiques. Les grandeurs physiques ($\|\vec{B}\|$) ne dépendent alors pas de cette coordonnée.
+          </p>
+
+          <div class="formula-card">
+            $$\vec{B}(M) = B(r,\theta,z)\,\vec{e}_\theta \xrightarrow{\text{invariances}} \vec{B}(M) = B(r)\,\vec{e}_\theta$$
+          </div>
+
+          <ul class="steps-list">
+            <li><strong>Invariance par translation suivant $(Oz)$</strong> (fil ou cylindre infini) : décaler $M$ de $\Delta z$ ne change rien $\implies$ pas de dépendance en $z$.</li>
+            <li><strong>Invariance par rotation d'angle $\theta$ autour de $(Oz)$</strong> : tourner autour de l'axe ne change rien $\implies$ pas de dépendance en $\theta$.</li>
+            <li><strong>Conclusion</strong> : en coordonnées cylindriques $(r,\theta,z)$, la norme de $\vec{B}$ ne dépend plus que du rayon $r$.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 1C. Choix du contour d'Ampère -->
+      <article id="part-contour" class="split-panel">
+        <div class="panel-visual">
+          <div class="svg-frame">
+            <svg id="svg-contour" class="svg-scene" viewBox="0 0 520 350" role="img" aria-label="Module interactif du choix du contour d'Ampère et du signe de I enlacé"></svg>
+          </div>
+          <div class="svg-controls">
+            <div class="btn-group" role="group" aria-label="Géométrie du contour">
+              <button type="button" class="ctrl-btn is-active" id="btn-contour-cercle" onclick="setSceneMode('contour', 'cercle')">Cercle ($\vec{B}$ orthoradial)</button>
+              <button type="button" class="ctrl-btn" id="btn-contour-rect" onclick="setSceneMode('contour', 'rect')">Rectangle ($\vec{B}$ axial)</button>
+              <button type="button" class="ctrl-btn" id="btn-contour-piege" onclick="setSceneMode('contour', 'piege')">Mauvais contour</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="ctrl-btn" id="btn-flip-dl" onclick="flipContourDir()">Sens $d\vec{l}$ : $+$ </button>
+              <button type="button" class="ctrl-btn" id="btn-flip-cur" onclick="flipCurrentSign()">Courant : $\odot$</button>
+              <button type="button" class="ctrl-btn" id="play-contour" onclick="togglePlay('contour')">Pause</button>
+            </div>
+          </div>
+          <div id="contour-readout" class="readout-banner">
+            <span>Orientation : $d\vec{l}$ trigonométrique &amp; courant sortant $\odot$</span>
+            <strong>$I_{\text{enlacé}} = +I$</strong>
+          </div>
+        </div>
+
+        <div class="panel-text">
+          <h3>Étape 3 — Choix du contour $\Gamma$ &amp; signe de $I_{\text{enlacé}}$</h3>
+          <p>
+            Le contour fermé $\Gamma$ doit épouser la forme de $\vec{B}$ pour que $B$ soit constant là où $\vec{B}\parallel d\vec{l}$, et nul ou perpendiculaire ailleurs.
+          </p>
+
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>Forme de $\vec{B}$</th>
+                <th>Contour $\Gamma$ choisi</th>
+                <th>Effet sur $\vec{B}\cdot d\vec{l}$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Orthoradial $\vec{B}=B(r)\vec{e}_\theta$</td>
+                <td><strong>Cercle</strong> de rayon $r$ centré sur $(Oz)$</td>
+                <td>$\vec{B}\parallel d\vec{l} \implies B(r)\cdot 2\pi r$</td>
+              </tr>
+              <tr>
+                <td>Axial $\vec{B}=B\,\vec{e}_z$</td>
+                <td><strong>Rectangle</strong> $ABCDA$ (axe / extérieur)</td>
+                <td>$B\cdot L$ dedans, $0$ sur côtés $\perp$ et dehors</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="rule-box teal">
+            <span class="rule-title">Règle de la main droite (signe de $I_{\text{enlacé}}$)</span>
+            Enroule les doigts de la main droite dans le sens choisi pour $d\vec{l}$ sur $\Gamma$ : le pouce indique le sens positif de passage à travers la surface. Courant dans le sens du pouce $\implies +I$ ; sens opposé $\implies -I$.
+          </div>
+        </div>
+      </article>
+
+      <!-- 1D. Équations de circulation -->
+      <article id="part-circ" class="split-panel">
+        <div class="panel-text">
+          <h3>Étape 4 — Équations de circulation du théorème d'Ampère</h3>
+          <p>
+            Le théorème d'Ampère relie la circulation de $\vec{B}$ le long d'un contour fermé orienté $\Gamma$ à la somme algébrique des courants qui traversent une surface $S$ s'appuyant sur $\Gamma$.
+          </p>
+          <div class="formula-card">
+            $$\oint_\Gamma \vec{B}\cdot d\vec{l} = \mu_0\, I_{\text{enlacé}} \qquad \text{avec } \mu_0 = 4\pi \times 10^{-7}\text{ H}\cdot\text{m}^{-1}$$
+          </div>
+        </div>
+
+        <div class="panel-text">
+          <h3>Décomposition par tronçons &amp; courant enlacé</h3>
+          <ul class="steps-list">
+            <li><strong>Découper $\Gamma$</strong> : $\oint_\Gamma \vec{B}\cdot d\vec{l} = \sum_k \int_{\text{tronçon } k} \vec{B}\cdot d\vec{l}$.</li>
+            <li><strong>Produit scalaire</strong> : $\vec{B}\cdot d\vec{l} = B\,dl$ si $\vec{B}\parallel d\vec{l}$, et $\vec{B}\cdot d\vec{l} = 0$ si $\vec{B}\perp d\vec{l}$ ou $\vec{B}=\vec{0}$.</li>
+            <li><strong>Courant enlacé</strong> : $I_{\text{enlacé}} = \sum \pm I_k$ (fils discrets) ou $I_{\text{enlacé}} = \iint_S \vec{j}\cdot d\vec{S}$ (courants répartis, avec $j = I/S$ ou $\vec{j} = \rho\vec{v}$).</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2. EXEMPLES DU COURS -->
+    <section id="sec-examples" class="section-block" aria-labelledby="title-examples">
+      <div class="section-head">
+        <h2 id="title-examples" class="section-title">2. Exemples du cours (Chapitre I)</h2>
+        <span class="section-tag">Schémas animés + démonstrations courtes</span>
+      </div>
+
+      <!-- Exemple 1: Fil rectiligne infini -->
+      <article class="split-panel">
+        <div class="panel-visual">
+          <div class="svg-frame">
+            <svg id="svg-fil" class="svg-scene" viewBox="0 0 520 350" role="img" aria-label="Simulation 3D du fil rectiligne infini et du contour circulaire d'Ampère"></svg>
+          </div>
+          <div class="svg-controls">
+            <div class="btn-group">
+              <button type="button" class="ctrl-btn" id="play-fil" onclick="togglePlay('fil')">Pause</button>
+              <button type="button" class="ctrl-btn" id="speed-fil" onclick="cycleSpeed('fil')">1×</button>
+              <button type="button" class="ctrl-btn" onclick="resetCam('fil')">Vue 3D</button>
+            </div>
+            <span class="ctrl-hint">Lignes de champ circulaires · glisser pour tourner</span>
+          </div>
+
+          <div class="slider-grid">
+            <div class="field-group">
+              <label for="slider-fil-r" class="field-label">Rayon $r$ <strong id="val-fil-r">2.0 cm</strong></label>
+              <input id="slider-fil-r" type="range" class="range-input" min="1.0" max="5.0" step="0.2" value="2.0" oninput="updateFilParams()">
+            </div>
+            <div class="field-group">
+              <label for="slider-fil-i" class="field-label">Courant $I$ <strong id="val-fil-i">10 A</strong></label>
+              <input id="slider-fil-i" type="range" class="range-input" min="2" max="20" step="1" value="10" oninput="updateFilParams()">
+            </div>
+          </div>
+          <div id="fil-readout" class="readout-banner">
+            <span>Norme calculée : $B(r) = \dfrac{\mu_0 I}{2\pi r}$</span>
+            <strong id="fil-b-val">100.0 µT</strong>
+          </div>
+        </div>
+
+        <div class="panel-text">
+          <h3>Exemple 1 — Fil rectiligne infini</h3>
+          <ol class="steps-list">
+            <li><strong>Symétrie</strong> : tout plan méridien $(M,\vec{e}_r,\vec{e}_z)$ contenant le fil est plan de symétrie $\Pi$ des courants $\implies \vec{B}(M)$ est orthogonal à ce plan, donc porté par $\vec{e}_\theta$.</li>
+            <li><strong>Invariances</strong> : par translation ($z$) et rotation ($\theta$) $\implies \vec{B}(M) = B(r)\,\vec{e}_\theta$.</li>
+            <li><strong>Contour $\Gamma$</strong> : cercle de rayon $r$ centré sur le fil, orienté suivant $\vec{e}_\theta$ ($d\vec{l} = r\,d\theta\,\vec{e}_\theta$).</li>
+            <li><strong>Circulation</strong> : $\oint_\Gamma \vec{B}\cdot d\vec{l} = B(r)\cdot 2\pi r = \mu_0 I$.</li>
+          </ol>
+
+          <div class="formula-card">
+            $$\vec{B}(M) = \frac{\mu_0 I}{2\pi r}\,\vec{e}_\theta \qquad \text{(décroissance en } 1/r\text{)}$$
+          </div>
+
+          <div class="rule-box amber">
+            <span class="rule-title">Piège principal à éviter</span>
+            Toujours orienter le cercle $\Gamma$ dans le sens de $\vec{e}_\theta$ associé au courant $+I$ (règle de la main droite) ; sinon un signe « $-$ » apparaît des deux côtés et ne doit pas donner $B &lt; 0$.
+          </div>
+        </div>
+      </article>
+
+      <!-- Exemple 2: Solénoïde -->
+      <article class="split-panel">
+        <div class="panel-visual">
+          <div class="svg-frame">
+            <svg id="svg-sol" class="svg-scene" viewBox="0 0 520 350" role="img" aria-label="Animation du solénoïde infini avec contour rectangulaire d'Ampère"></svg>
+          </div>
+          <div class="svg-controls">
+            <div class="btn-group">
+              <button type="button" class="ctrl-btn is-active" id="btn-sol-3d" onclick="setSceneMode('sol', '3d')">Vue 3D (bobine)</button>
+              <button type="button" class="ctrl-btn" id="btn-sol-cut" onclick="setSceneMode('sol', 'cut')">Coupe $\otimes / \odot$</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="ctrl-btn" id="play-sol" onclick="togglePlay('sol')">Pause</button>
+              <button type="button" class="ctrl-btn" id="speed-sol" onclick="cycleSpeed('sol')">1×</button>
+              <button type="button" class="ctrl-btn" onclick="resetCam('sol')">Vue 3D</button>
+            </div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-chip"><span class="dot-swatch swatch-amber"></span>Spires ($n = N/L$)</span>
+            <span class="legend-chip"><span class="dot-swatch swatch-teal"></span>Contour rectangle $ABCDA$</span>
+            <span class="legend-chip"><span class="dot-swatch swatch-primary"></span>$\vec{B}$ uniforme interne</span>
+          </div>
+        </div>
+
+        <div class="panel-text">
+          <h3>Exemple 2 — Solénoïde infini (et rappel du cas fini)</h3>
+          <ol class="steps-list">
+            <li><strong>Direction &amp; hypothèse</strong> : à l'intérieur d'un solénoïde très long ($n = N/L$ spires/m), le champ est axial $\vec{B} = B\,\vec{e}_z$ ; à l'extérieur, $B_{\text{ext}} = 0$.</li>
+            <li><strong>Contour $\Gamma$</strong> : rectangle $ABCDA$ de longueur $L$ (côté $AB$ à l'intérieur suivant $\vec{e}_z$, côté $CD$ à l'extérieur, $BC$ et $DA$ perpendiculaires à l'axe).</li>
+            <li><strong>Circulation</strong> : $\int_{AB} = B L$, $\int_{BC} = 0$ ($\vec{B}\perp d\vec{l}$), $\int_{CD} = 0$ ($B_{\text{ext}}=0$), $\int_{DA} = 0$.</li>
+            <li><strong>Courant enlacé</strong> : le rectangle enlace $N = n L$ spires $\implies I_{\text{enlacé}} = n L I$.</li>
+          </ol>
+
+          <div class="formula-card">
+            $$B_{\text{infini}} = \mu_0\,n\,I \qquad \text{et sur l'axe fini : } \vec{B} = \frac{\mu_0 I n}{2}(\cos\alpha_2 - \cos\alpha_1)\vec{k}$$
+          </div>
+
+          <div class="rule-box amber">
+            <span class="rule-title">Pièges principaux à éviter</span>
+            1) $n = N/L$ est le nombre de spires <strong>par mètre</strong>, pas le nombre total $N$.<br>
+            2) Pour le cas fini, lorsque le solénoïde tend vers l'infini, $\alpha_1 \to \pi$ ($\cos\alpha_1 = -1$) et $\alpha_2 \to 0$ ($\cos\alpha_2 = +1$), on retrouve $\frac{1 - (-1)}{2} = 1$, soit $\mu_0 n I$.
+          </div>
+        </div>
+      </article>
+
+      <!-- Exemple 3: Limite d'application Ampère vs Biot-Savart -->
+      <article class="split-panel">
+        <div class="panel-visual">
+          <div class="svg-frame">
+            <svg id="svg-comp" class="svg-scene" viewBox="0 0 520 350" role="img" aria-label="Comparaison entre distribution cylindrique (Ampère) et spire circulaire (Biot-Savart)"></svg>
+          </div>
+          <div class="svg-controls">
+            <div class="btn-group">
+              <button type="button" class="ctrl-btn is-active" id="btn-comp-cyl" onclick="setSceneMode('comp', 'cyl')">Symétrie cylindrique (Ampère)</button>
+              <button type="button" class="ctrl-btn" id="btn-comp-spire" onclick="setSceneMode('comp', 'spire')">Spire circulaire (Biot-Savart)</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="ctrl-btn" id="play-comp" onclick="togglePlay('comp')">Pause</button>
+              <button type="button" class="ctrl-btn" onclick="resetCam('comp')">Vue 3D</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-text">
+          <h3>Repère du cours — Quand appliquer Ampère ?</h3>
+          <p>
+            Le théorème d'Ampère est <strong>toujours vrai</strong>, mais il ne permet de calculer $\vec{B}$ simplement que si la symétrie et les invariances permettent de sortir $B$ de l'intégrale $\oint_\Gamma \vec{B}\cdot d\vec{l}$.
+          </p>
+
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>Distribution (Chapitre I)</th>
+                <th>Outil utilisé</th>
+                <th>Formule du cours</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Fil rectiligne infini / symétrie cylindrique</td>
+                <td><strong>Ampère</strong> (cercle)</td>
+                <td>$B(r) = \dfrac{\mu_0 I}{2\pi r}$</td>
+              </tr>
+              <tr>
+                <td>Solénoïde infini</td>
+                <td><strong>Ampère</strong> (rectangle)</td>
+                <td>$B = \mu_0 n I$</td>
+              </tr>
+              <tr>
+                <td>Spire circulaire (rayon $R$, axe $z$)</td>
+                <td><strong>Biot-Savart</strong></td>
+                <td>$B_z = \dfrac{\mu_0 I R^2}{2(R^2+z^2)^{3/2}}$</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="rule-box amber">
+            <span class="rule-title">Piège classique</span>
+            Ne tente jamais d'appliquer le théorème d'Ampère à une spire circulaire seule ou à un fil de longueur finie : faute d'invariance par translation, $\|\vec{B}\|$ varie le long du contour.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. EQUATIONS LOCALES -->
+    <section id="sec-local" class="section-block" aria-labelledby="title-local">
+      <div class="section-head">
+        <h2 id="title-local" class="section-title">3. Équations locales du théorème d'Ampère</h2>
+        <span class="section-tag">Stokes, rotationnel &amp; flux conservatif</span>
+      </div>
+
+      <!-- 3A. Stokes -> rot B = mu0 j -->
+      <article class="split-panel">
+        <div class="panel-visual">
+          <div class="svg-frame">
+            <svg id="svg-stokes" class="svg-scene" viewBox="0 0 520 350" role="img" aria-label="Animation 3D du théorème de Stokes reliant contour Gamma et surface S traversée par j"></svg>
+          </div>
+          <div class="svg-controls">
+            <div class="btn-group">
+              <button type="button" class="ctrl-btn" id="play-stokes" onclick="togglePlay('stokes')">Pause</button>
+              <button type="button" class="ctrl-btn" id="speed-stokes" onclick="cycleSpeed('stokes')">1×</button>
+              <button type="button" class="ctrl-btn" onclick="resetCam('stokes')">Vue 3D</button>
+            </div>
+            <div class="legend-row">
+              <span class="legend-chip"><span class="dot-swatch swatch-teal"></span>Contour $\Gamma$ &amp; surface $S$</span>
+              <span class="legend-chip"><span class="dot-swatch swatch-amber"></span>Densité $\vec{j}$</span>
+              <span class="legend-chip"><span class="dot-swatch swatch-primary"></span>$\overrightarrow{\operatorname{rot}}\vec{B}$</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-text">
+          <h3>Passage intégral $\longrightarrow$ forme locale (Théorème de Stokes)</h3>
+          <ol class="steps-list">
+            <li><strong>Théorème de Stokes</strong> : $\oint_\Gamma \vec{B}\cdot d\vec{l} = \iint_S \overrightarrow{\operatorname{rot}}\vec{B}\cdot d\vec{S}$.</li>
+            <li><strong>Courant enlacé sur $S$</strong> : $I_{\text{enlacé}} = \iint_S \vec{j}\cdot d\vec{S}$.</li>
+            <li><strong>Égalité pour toute surface $S$</strong> : $\iint_S \overrightarrow{\operatorname{rot}}\vec{B}\cdot d\vec{S} = \mu_0 \iint_S \vec{j}\cdot d\vec{S}$.</li>
+          </ol>
+
+          <div class="formula-card">
+            $$\overrightarrow{\operatorname{rot}}\vec{B} = \mu_0\,\vec{j}$$
+          </div>
+
+          <div class="rule-box">
+            <span class="rule-title">Lecture physique simple</span>
+            Là où passe un courant ($\vec{j}\neq\vec{0}$), le champ magnétique « tourbillonne » autour du vecteur densité de courant ($\overrightarrow{\operatorname{rot}}\vec{B}\neq\vec{0}$). Dans le vide sans courant ($\vec{j}=\vec{0}$), on a $\overrightarrow{\operatorname{rot}}\vec{B}=\vec{0}$.
+          </div>
+        </div>
+      </article>
+
+      <!-- 3B. Conservation du flux & div B = 0 -->
+      <article class="split-panel">
+        <div class="panel-visual">
+          <div class="svg-frame">
+            <svg id="svg-flux" class="svg-scene" viewBox="0 0 520 350" role="img" aria-label="Animation 3D du cylindre fermé Sigma montrant la conservation du flux magnétique"></svg>
+          </div>
+          <div class="svg-controls">
+            <div class="btn-group">
+              <button type="button" class="ctrl-btn" id="play-flux" onclick="togglePlay('flux')">Pause</button>
+              <button type="button" class="ctrl-btn" id="speed-flux" onclick="cycleSpeed('flux')">1×</button>
+              <button type="button" class="ctrl-btn" onclick="resetCam('flux')">Vue 3D</button>
+            </div>
+            <div class="legend-row">
+              <span class="legend-chip"><span class="dot-swatch swatch-primary"></span>Lignes fermées de $\vec{B}$</span>
+              <span class="legend-chip"><span class="dot-swatch swatch-teal"></span>Normales sortantes $d\vec{S}_1, d\vec{S}_2, d\vec{S}_L$</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-text">
+          <h3>Cadre global : conservation du flux &amp; $\operatorname{div}\vec{B} = 0$</h3>
+          <ol class="steps-list">
+            <li><strong>Flux magnétique</strong> : $\Phi = \iint_{(S)} \vec{B}\cdot d\vec{S}$ (en Weber, $\text{Wb}$).</li>
+            <li><strong>Surface fermée $\Sigma$</strong> (cylindre avec bases $S_1, S_2$ et face latérale $S_L$) : tout ce qui entre par $S_1$ ressort par $S_2$, donc $\oint_\Sigma \vec{B}\cdot d\vec{S} = 0$.</li>
+            <li><strong>Théorème de Green-Ostrogradski</strong> : $\oint_\Sigma \vec{B}\cdot d\vec{S} = \iiint_V \operatorname{div}\vec{B}\,dV = 0$.</li>
+          </ol>
+
+          <div class="formula-card">
+            $$\operatorname{div}\vec{B} = \nabla\cdot\vec{B} = \frac{\partial B_x}{\partial x}+\frac{\partial B_y}{\partial y}+\frac{\partial B_z}{\partial z} = 0 \implies \vec{B} = \overrightarrow{\operatorname{rot}}\vec{A}$$
+          </div>
+
+          <div class="rule-box teal">
+            <span class="rule-title">Conséquence directe du cours</span>
+            Le champ $\vec{B}$ est <strong>à flux conservatif</strong> : il n'existe pas de charge magnétique isolée, ses lignes se referment toujours sur elles-mêmes, et comme $\operatorname{div}(\overrightarrow{\operatorname{rot}}\vec{A}) = 0$, $\vec{B}$ dérive d'un potentiel vecteur $\vec{A}$.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. QUESTIONS DE COURS (DEFINITIONS UNIQUEMENT) -->
+    <section id="sec-defs" class="section-block" aria-labelledby="title-defs">
+      <div class="section-head">
+        <h2 id="title-defs" class="section-title">4. Questions de cours — Définitions essentielles</h2>
+        <span class="section-tag">Fiches dépliables</span>
+      </div>
+
+      <div class="defs-toolbar">
+        <p class="page-lead">Clique sur une notion pour afficher sa définition courte et marque celles que tu maîtrises.</p>
+        <div class="btn-group">
+          <button type="button" class="ctrl-btn" onclick="toggleAllDefs(true)">Tout déplier</button>
+          <button type="button" class="ctrl-btn" onclick="toggleAllDefs(false)">Tout replier</button>
+        </div>
+      </div>
+
+      <div class="defs-grid" id="defs-container">
+        <div class="def-card" data-def-id="vrai-vecteur">
+          <button type="button" class="def-trigger" onclick="toggleDefCard('vrai-vecteur')" aria-expanded="false">
+            <span>1. Vrai vecteur (vecteur polaire)</span>
+            <i data-lucide="chevron-down" class="def-chevron" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="def-body">
+            <p>Vecteur usuel (ex. déplacement $d\vec{l}$, vitesse $\vec{v}$, densité $\vec{j}$) dont l'image par une symétrie plane est obtenue par simple réflexion miroir : la composante parallèle au plan est conservée, la composante perpendiculaire s'inverse.</p>
+            <button type="button" class="master-btn" onclick="toggleMastered('vrai-vecteur')">Marquer maîtrisée</button>
+          </div>
+        </div>
+
+        <div class="def-card" data-def-id="pseudo-vecteur">
+          <button type="button" class="def-trigger" onclick="toggleDefCard('pseudo-vecteur')" aria-expanded="false">
+            <span>2. Pseudo-vecteur (vecteur axial)</span>
+            <i data-lucide="chevron-down" class="def-chevron" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="def-body">
+            <p>Vecteur issu d'un produit vectoriel (tel que $\vec{B}$). Lors d'une réflexion par rapport à un plan $\Pi$, sa composante <strong>perpendiculaire</strong> à $\Pi$ est conservée et sa composante <strong>parallèle</strong> s'inverse.</p>
+            <button type="button" class="master-btn" onclick="toggleMastered('pseudo-vecteur')">Marquer maîtrisée</button>
+          </div>
+        </div>
+
+        <div class="def-card" data-def-id="plan-sym">
+          <button type="button" class="def-trigger" onclick="toggleDefCard('plan-sym')" aria-expanded="false">
+            <span>3. Plan de symétrie des courants ($\Pi$)</span>
+            <i data-lucide="chevron-down" class="def-chevron" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="def-body">
+            <p>Plan qui transforme la distribution de courant en elle-même (avec le même sens). En tout point $M\in\Pi$, le champ magnétique est <strong>perpendiculaire</strong> au plan : $\vec{B}(M)\perp\Pi$.</p>
+            <button type="button" class="master-btn" onclick="toggleMastered('plan-sym')">Marquer maîtrisée</button>
+          </div>
+        </div>
+
+        <div class="def-card" data-def-id="plan-antisym">
+          <button type="button" class="def-trigger" onclick="toggleDefCard('plan-antisym')" aria-expanded="false">
+            <span>4. Plan d'antisymétrie des courants ($\Pi^*$)</span>
+            <i data-lucide="chevron-down" class="def-chevron" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="def-body">
+            <p>Plan qui transforme chaque courant en son opposé de l'autre côté. En tout point $M\in\Pi^*$, le champ magnétique est <strong>contenu</strong> dans le plan : $\vec{B}(M)\in\Pi^*$.</p>
+            <button type="button" class="master-btn" onclick="toggleMastered('plan-antisym')">Marquer maîtrisée</button>
+          </div>
+        </div>
+
+        <div class="def-card" data-def-id="invariance">
+          <button type="button" class="def-trigger" onclick="toggleDefCard('invariance')" aria-expanded="false">
+            <span>5. Invariance (translation &amp; rotation)</span>
+            <i data-lucide="chevron-down" class="def-chevron" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="def-body">
+            <p>Propriété d'une distribution de courants qui reste identique après une translation ($\Delta z$) ou une rotation ($\Delta\theta$). Le module de $\vec{B}$ devient alors indépendant de la coordonnée correspondante.</p>
+            <button type="button" class="master-btn" onclick="toggleMastered('invariance')">Marquer maîtrisée</button>
+          </div>
+        </div>
+
+        <div class="def-card" data-def-id="contour">
+          <button type="button" class="def-trigger" onclick="toggleDefCard('contour')" aria-expanded="false">
+            <span>6. Contour d'Ampère ($\Gamma$)</span>
+            <i data-lucide="chevron-down" class="def-chevron" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="def-body">
+            <p>Courbe fermée orientée, choisie géométriquement d'après les symétries de $\vec{B}$ (cercle pour $\vec{B}$ orthoradial, rectangle pour $\vec{B}$ axial), afin que $\|\vec{B}\|$ reste constant sur les tronçons parallèles à $d\vec{l}$.</p>
+            <button type="button" class="master-btn" onclick="toggleMastered('contour')">Marquer maîtrisée</button>
+          </div>
+        </div>
+
+        <div class="def-card" data-def-id="circulation">
+          <button type="button" class="def-trigger" onclick="toggleDefCard('circulation')" aria-expanded="false">
+            <span>7. Circulation magnétique ($\oint_\Gamma \vec{B}\cdot d\vec{l}$)</span>
+            <i data-lucide="chevron-down" class="def-chevron" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="def-body">
+            <p>Intégrale curviligne du produit scalaire $\vec{B}\cdot d\vec{l}$ le long d'un contour fermé orienté $\Gamma$. Selon le théorème d'Ampère, elle vaut $\mu_0\,I_{\text{enlacé}}$.</p>
+            <button type="button" class="master-btn" onclick="toggleMastered('circulation')">Marquer maîtrisée</button>
+          </div>
+        </div>
+
+        <div class="def-card" data-def-id="courant-enlace">
+          <button type="button" class="def-trigger" onclick="toggleDefCard('courant-enlace')" aria-expanded="false">
+            <span>8. Courant enlacé ($I_{\text{enlacé}}$)</span>
+            <i data-lucide="chevron-down" class="def-chevron" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="def-body">
+            <p>Somme algébrique des courants traversant une surface $S$ s'appuyant sur $\Gamma$, soit $\sum \pm I_k$ ou $\iint_S \vec{j}\cdot d\vec{S}$. Son signe dépend de l'orientation de $\Gamma$ par la règle de la main droite.</p>
+            <button type="button" class="master-btn" onclick="toggleMastered('courant-enlace')">Marquer maîtrisée</button>
+          </div>
+        </div>
+
+        <div class="def-card" data-def-id="rotationnel">
+          <button type="button" class="def-trigger" onclick="toggleDefCard('rotationnel')" aria-expanded="false">
+            <span>9. Rotationnel ($\overrightarrow{\operatorname{rot}}\vec{B}$)</span>
+            <i data-lucide="chevron-down" class="def-chevron" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="def-body">
+            <p>Opérateur vectoriel local mesurant la tendance d'un champ à s'enrouler autour d'un point. L'équation locale d'Ampère donne $\overrightarrow{\operatorname{rot}}\vec{B} = \mu_0\,\vec{j}$.</p>
+            <button type="button" class="master-btn" onclick="toggleMastered('rotationnel')">Marquer maîtrisée</button>
+          </div>
+        </div>
+
+        <div class="def-card" data-def-id="flux-div">
+          <button type="button" class="def-trigger" onclick="toggleDefCard('flux-div')" aria-expanded="false">
+            <span>10. Flux ($\Phi$), $\operatorname{div}\vec{B}=0$ &amp; Potentiel vecteur ($\vec{A}$)</span>
+            <i data-lucide="chevron-down" class="def-chevron" style="width:18px;height:18px;"></i>
+          </button>
+          <div class="def-body">
+            <p>Le flux magnétique $\Phi = \iint_S \vec{B}\cdot d\vec{S}$ (en $\text{Wb}$) est nul sur toute surface fermée $\Sigma$, d'où l'équation locale $\operatorname{div}\vec{B}=0$ (flux conservatif) et l'existence du potentiel vecteur $\vec{A}$ tel que $\vec{B}=\overrightarrow{\operatorname{rot}}\vec{A}$.</p>
+            <button type="button" class="master-btn" onclick="toggleMastered('flux-div')">Marquer maîtrisée</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Fiche interactive de révision · Chapitre I de Magnétostatique (Symétries, Invariances, Théorème d'Ampère &amp; Équations locales).
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* ================================================================
+       ÉTAT GLOBAL & PERSISTANCE (notebookAppApi)
+       ================================================================ */
+    const APP_STATE = {
+      theme: 'light',
+      mastered: [],
+      contourDir: 1,
+      currentSign: 1,
+      filR: 2.0,
+      filI: 10
+    };
+
+    function safeNum(v, fallback) {
+      return (typeof v === 'number' && Number.isFinite(v)) ? v : (fallback || 0);
+    }
+
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({
+            theme: APP_STATE.theme,
+            mastered: APP_STATE.mastered,
+            contourDir: APP_STATE.contourDir,
+            currentSign: APP_STATE.currentSign,
+            filR: APP_STATE.filR,
+            filI: APP_STATE.filI
+          });
+        }
+      } catch (e) {
+        /* Ignorer si hors contexte shim */
+      }
+    }
+
+    function applyTheme(themeName) {
+      APP_STATE.theme = themeName === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', APP_STATE.theme);
+      const label = document.getElementById('theme-label');
+      const icon = document.getElementById('theme-icon');
+      if (label) label.textContent = APP_STATE.theme === 'dark' ? 'Jour' : 'Nuit';
+      if (icon) icon.setAttribute('data-lucide', APP_STATE.theme === 'dark' ? 'sun' : 'moon');
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(APP_STATE.theme === 'dark' ? 'light' : 'dark');
+      saveState();
+    }
+
+    /* ================================================================
+       SECTION 4 : DÉFINITIONS & PROGRESSION
+       ================================================================ */
+    function updateMasteryUI() {
+      const cards = document.querySelectorAll('.def-card');
+      let count = 0;
+      cards.forEach(function (card) {
+        const id = card.getAttribute('data-def-id');
+        const btn = card.querySelector('.master-btn');
+        const isDone = APP_STATE.mastered.indexOf(id) !== -1;
+        card.classList.toggle('is-mastered', isDone);
+        if (btn) btn.textContent = isDone ? 'Maîtrisée ✓' : 'Marquer maîtrisée';
+        if (isDone) count += 1;
+      });
+      const pill = document.getElementById('mastery-pill');
+      if (pill) pill.textContent = count + '/10 maîtrisées';
+    }
+
+    function toggleDefCard(id) {
+      const card = document.querySelector('.def-card[data-def-id="' + id + '"]');
+      if (!card) return;
+      const isOpen = card.classList.toggle('is-open');
+      const trigger = card.querySelector('.def-trigger');
+      if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function toggleAllDefs(open) {
+      const cards = document.querySelectorAll('.def-card');
+      cards.forEach(function (card) {
+        card.classList.toggle('is-open', open);
+        const trigger = card.querySelector('.def-trigger');
+        if (trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+
+    function toggleMastered(id) {
+      const idx = APP_STATE.mastered.indexOf(id);
+      if (idx === -1) {
+        APP_STATE.mastered.push(id);
+      } else {
+        APP_STATE.mastered.splice(idx, 1);
+      }
+      updateMasteryUI();
+      saveState();
+    }
+
+    /* ================================================================
+       BARRE DE PROGRESSION & NAVIGATION ACTIVE
+       ================================================================ */
+    function updateReadingProgress() {
+      const bar = document.getElementById('reading-progress');
+      if (!bar) return;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.width = (ratio * 100).toFixed(1) + '%';
+    }
+
+    function initScrollNav() {
+      window.addEventListener('scroll', updateReadingProgress, { passive: true });
+      updateReadingProgress();
+
+      const sections = document.querySelectorAll('main section[id]');
+      const tabs = document.querySelectorAll('.nav-tab');
+      if ('IntersectionObserver' in window && sections.length) {
+        const obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute('id');
+              tabs.forEach(function (t) {
+                t.classList.toggle('is-active', t.getAttribute('data-nav') === id);
+              });
+            }
+          });
+        }, { threshold: 0.28 });
+        sections.forEach(function (s) { obs.observe(s); });
+      }
+    }
+
+    /* ================================================================
+       MOTEUR SVG 3D UNIFIÉ (PROJECTION + CAMÉRA + ANTI-NAN)
+       ================================================================ */
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const SCENES = {
+      sym: {
+        id: 'svg-sym',
+        yaw: -0.52,
+        pitch: 0.34,
+        defYaw: -0.52,
+        defPitch: 0.34,
+        mode: 'vec',
+        playing: !REDUCED_MOTION,
+        speed: 1,
+        t: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      },
+      inv: {
+        id: 'svg-inv',
+        yaw: -0.58,
+        pitch: 0.38,
+        defYaw: -0.58,
+        defPitch: 0.38,
+        mode: 'both',
+        playing: !REDUCED_MOTION,
+        speed: 1,
+        t: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      },
+      contour: {
+        id: 'svg-contour',
+        yaw: -0.42,
+        pitch: 0.45,
+        defYaw: -0.42,
+        defPitch: 0.45,
+        mode: 'cercle',
+        playing: !REDUCED_MOTION,
+        speed: 1,
+        t: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      },
+      fil: {
+        id: 'svg-fil',
+        yaw: -0.55,
+        pitch: 0.42,
+        defYaw: -0.55,
+        defPitch: 0.42,
+        mode: 'default',
+        playing: !REDUCED_MOTION,
+        speed: 1,
+        t: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      },
+      sol: {
+        id: 'svg-sol',
+        yaw: -0.45,
+        pitch: 0.32,
+        defYaw: -0.45,
+        defPitch: 0.32,
+        mode: '3d',
+        playing: !REDUCED_MOTION,
+        speed: 1,
+        t: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      },
+      comp: {
+        id: 'svg-comp',
+        yaw: -0.52,
+        pitch: 0.36,
+        defYaw: -0.52,
+        defPitch: 0.36,
+        mode: 'cyl',
+        playing: !REDUCED_MOTION,
+        speed: 1,
+        t: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      },
+      stokes: {
+        id: 'svg-stokes',
+        yaw: -0.48,
+        pitch: 0.46,
+        defYaw: -0.48,
+        defPitch: 0.46,
+        mode: 'default',
+        playing: !REDUCED_MOTION,
+        speed: 1,
+        t: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      },
+      flux: {
+        id: 'svg-flux',
+        yaw: -0.46,
+        pitch: 0.32,
+        defYaw: -0.46,
+        defPitch: 0.32,
+        mode: 'default',
+        playing: !REDUCED_MOTION,
+        speed: 1,
+        t: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      }
+    };
+
+    function createEl(tag, attrs, text) {
+      const el = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) {
+          el.setAttribute(k, String(attrs[k]));
+        });
+      }
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function ensureDefs(svg, key) {
+      if (svg.querySelector('defs')) return;
+      const defs = createEl('defs');
+      const markers = [
+        { suffix: 'p', cls: 'fill-primary' },
+        { suffix: 'v', cls: 'fill-violet' },
+        { suffix: 'a', cls: 'fill-amber' },
+        { suffix: 't', cls: 'fill-teal' },
+        { suffix: 'm', cls: 'fill-muted' },
+        { suffix: 'e', cls: 'fill-err' }
+      ];
+      markers.forEach(function (m) {
+        const marker = createEl('marker', {
+          id: 'arr-' + m.suffix + '-' + key,
+          viewBox: '0 0 10 10',
+          refX: '8.2',
+          refY: '5',
+          markerWidth: '5.5',
+          markerHeight: '5.5',
+          orient: 'auto-start-reverse'
+        });
+        marker.appendChild(createEl('path', {
+          d: 'M 0 1.2 L 9 5 L 0 8.8 z',
+          'class': m.cls
+        }));
+        defs.appendChild(marker);
+      });
+      svg.appendChild(defs);
+    }
+
+    /* Projection 3D (x droite, y profondeur, z haut) -> écran (cx, cy) */
+    function project3D(x, y, z, scene, cx, cy, scale) {
+      const sx = safeNum(x, 0);
+      const sy = safeNum(y, 0);
+      const sz = safeNum(z, 0);
+      const cyaw = Math.cos(scene.yaw);
+      const syaw = Math.sin(scene.yaw);
+      const cpitch = Math.cos(scene.pitch);
+      const spitch = Math.sin(scene.pitch);
+
+      // Rotation autour de Z (yaw)
+      const x1 = sx * cyaw - sy * syaw;
+      const y1 = sx * syaw + sy * cyaw;
+      const z1 = sz;
+
+      // Rotation autour de X (pitch)
+      const y2 = y1 * cpitch - z1 * spitch;
+      const z2 = y1 * spitch + z1 * cpitch;
+
+      const depth = Math.max(0.42, 1 + y2 * 0.0018);
+      const sc = safeNum(scale, 1) / depth;
+      const px = safeNum(cx, 260) + x1 * sc;
+      const py = safeNum(cy, 175) - z2 * sc;
+      return { x: Number(px.toFixed(2)), y: Number(py.toFixed(2)), depth: y2 };
+    }
+
+    function addLine(parent, p1, p2, cls, markerEnd) {
+      const attrs = { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, 'class': cls };
+      if (markerEnd) attrs['marker-end'] = 'url(#' + markerEnd + ')';
+      parent.appendChild(createEl('line', attrs));
+    }
+
+    function addPolygon(parent, pts, cls) {
+      const str = pts.map(function (p) { return p.x + ',' + p.y; }).join(' ');
+      parent.appendChild(createEl('polygon', { points: str, 'class': cls }));
+    }
+
+    function addPolyline(parent, pts, cls, closed, markerEnd) {
+      const str = pts.map(function (p) { return p.x + ',' + p.y; }).join(' ');
+      const tag = closed ? 'polygon' : 'polyline';
+      const attrs = { points: str, 'class': cls };
+      if (markerEnd) attrs['marker-end'] = 'url(#' + markerEnd + ')';
+      parent.appendChild(createEl(tag, attrs));
+    }
+
+    function addLabel(parent, p, txt, cls, dx, dy) {
+      const lx = safeNum(p.x + safeNum(dx, 0), 260);
+      const ly = safeNum(p.y + safeNum(dy, 0), 175);
+      parent.appendChild(createEl('text', {
+        x: Math.max(14, Math.min(506, lx)).toFixed(1),
+        y: Math.max(16, Math.min(340, ly)).toFixed(1),
+        'class': cls || 'svg-label',
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central'
+      }, txt));
+    }
+
+    function addCrossOrDot(parent, x, y, isOut) {
+      const cx = safeNum(x, 0).toFixed(1);
+      const cy = safeNum(y, 0).toFixed(1);
+      parent.appendChild(createEl('circle', { cx: cx, cy: cy, r: '8.5', 'class': 'svg-symbol-circle' }));
+      if (isOut) {
+        parent.appendChild(createEl('circle', { cx: cx, cy: cy, r: '2.8', 'class': 'svg-symbol-dot' }));
+      } else {
+        const d = 4.5;
+        const nx = Number(cx);
+        const ny = Number(cy);
+        parent.appendChild(createEl('line', { x1: nx - d, y1: ny - d, x2: nx + d, y2: ny + d, 'class': 'svg-symbol-cross' }));
+        parent.appendChild(createEl('line', { x1: nx - d, y1: ny + d, x2: nx + d, y2: ny - d, 'class': 'svg-symbol-cross' }));
+      }
+    }
+
+    /* ================================================================
+       RENDU DES 8 SCÈNES 3D INTERACTIVES
+       ================================================================ */
+    function renderSymScene(root, s) {
+      const P = function (x, y, z) { return project3D(x, y, z, s, 260, 180, 1.0); };
+      // Plan miroir central x = 0
+      const planePts = [P(0, -95, -90), P(0, 95, -90), P(0, 95, 90), P(0, -95, 90)];
+      addPolygon(root, planePts, 'svg-plane');
+      addLabel(root, P(0, 82, 80), s.mode === 'pis' ? 'Π*' : 'Π', 'svg-label-v', 0, -10);
+
+      if (s.mode === 'vec') {
+        const pulse = 1 + 0.12 * Math.sin(s.t * 2.2);
+        // Vrai vecteur V à gauche et symétrique V' à droite (composante // conservée, ⊥ inversée)
+        const vO = P(-95, 0, 28);
+        const vE = P(-95 + 52 * pulse, 0, 28 + 38 * pulse);
+        const vpO = P(95, 0, 28);
+        const vpE = P(95 - 52 * pulse, 0, 28 + 38 * pulse);
+
+        addLine(root, vO, vE, 'svg-vec-v', 'arr-v-sym');
+        addLine(root, vpO, vpE, 'svg-vec-v', 'arr-v-sym');
+        addLine(root, vO, vpO, 'svg-vec-muted');
+        addLabel(root, vE, 'V (polaire)', 'svg-label-v', -10, -12);
+        addLabel(root, vpE, "V' (miroir)", 'svg-label-v', 10, -12);
+
+        // Pseudo-vecteur B en bas : composante ⊥ conservée, // inversée !
+        const bO = P(-95, 0, -55);
+        const bE = P(-95 + 54 * pulse, 0, -55 + 34 * pulse);
+        const bpO = P(95, 0, -55);
+        const bpE = P(95 + 54 * pulse, 0, -55 - 34 * pulse);
+
+        addLine(root, bO, bE, 'svg-vec-b', 'arr-p-sym');
+        addLine(root, bpO, bpE, 'svg-vec-b', 'arr-p-sym');
+        addLine(root, bO, bpO, 'svg-vec-muted');
+        addLabel(root, bE, 'B (axial)', 'svg-label-p', -12, -12);
+        addLabel(root, bpE, "B' (⊥ conservé)", 'svg-label-p', 16, 14);
+      } else if (s.mode === 'pi') {
+        // Plan de symétrie des courants : deux courants symétriques par rapport à x=0
+        const w1a = P(-80, -70, -45), w1b = P(-80, 70, 45);
+        const w2a = P(80, -70, -45), w2b = P(80, 70, 45);
+        addLine(root, w1a, w1b, 'svg-wire', 'arr-a-sym');
+        addLine(root, w2a, w2b, 'svg-wire', 'arr-a-sym');
+        addLabel(root, w1b, 'I dℓ₁', 'svg-label-a', -14, -8);
+        addLabel(root, w2b, 'I dℓ₂', 'svg-label-a', 14, -8);
+
+        // Point M dans Pi et contributions dB1, dB2, B total perpendiculaire à Pi
+        const m = P(0, 0, 10);
+        const anim = 0.85 + 0.15 * Math.sin(s.t * 2.5);
+        root.appendChild(createEl('circle', { cx: m.x, cy: m.y, r: '4', 'class': 'svg-point' }));
+        addLabel(root, m, 'M ∈ Π', 'svg-label', 0, 16);
+        addLine(root, m, P(46 * anim, 0, 10 + 36 * anim), 'svg-vec-muted', 'arr-m-sym');
+        addLine(root, m, P(46 * anim, 0, 10 - 36 * anim), 'svg-vec-muted', 'arr-m-sym');
+        addLine(root, m, P(88 * anim, 0, 10), 'svg-vec-b', 'arr-p-sym');
+        addLabel(root, P(88 * anim, 0, 10), 'B(M) ⊥ Π', 'svg-label-p', 12, -14);
+      } else {
+        // Plan d'antisymétrie Pi* : courants inversés de part et d'autre
+        const w1a = P(-80, -70, -45), w1b = P(-80, 70, 45);
+        const w2a = P(80, 70, 45), w2b = P(80, -70, -45);
+        addLine(root, w1a, w1b, 'svg-wire', 'arr-a-sym');
+        addLine(root, w2a, w2b, 'svg-wire', 'arr-a-sym');
+        addLabel(root, w1b, '+I', 'svg-label-a', -14, -8);
+        addLabel(root, w2b, '-I', 'svg-label-a', 14, 10);
+
+        const m = P(0, 0, 0);
+        const anim = 0.85 + 0.15 * Math.sin(s.t * 2.5);
+        root.appendChild(createEl('circle', { cx: m.x, cy: m.y, r: '4', 'class': 'svg-point' }));
+        addLabel(root, m, 'M ∈ Π*', 'svg-label', -22, 12);
+        addLine(root, m, P(38 * anim, 0, 44 * anim), 'svg-vec-muted', 'arr-m-sym');
+        addLine(root, m, P(-38 * anim, 0, 44 * anim), 'svg-vec-muted', 'arr-m-sym');
+        addLine(root, m, P(0, 0, 82 * anim), 'svg-vec-b', 'arr-p-sym');
+        addLabel(root, P(0, 0, 82 * anim), 'B(M) ∈ Π*', 'svg-label-p', 36, -6);
+      }
+    }
+
+    function renderInvScene(root, s) {
+      const P = function (x, y, z) { return project3D(x, y, z, s, 260, 178, 1.0); };
+      // Axe Oz + cylindre de référence
+      addLine(root, P(0, 0, -110), P(0, 0, 115), 'svg-wire', 'arr-a-inv');
+      addLabel(root, P(0, 0, 115), 'Oz (I)', 'svg-label-a', 20, -4);
+
+      const R = 75;
+      // Deux cercles du cylindre (z = -65 et z = +65)
+      [-65, 65].forEach(function (zz) {
+        const pts = [];
+        for (let i = 0; i <= 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          pts.push(P(R * Math.cos(a), R * Math.sin(a), zz));
+        }
+        addPolyline(root, pts, 'svg-cyl-wire', false);
+      });
+
+      // Position animée du point M selon le mode
+      let theta = 0.6;
+      let zPos = 0;
+      if (s.mode === 'rot') {
+        theta = 0.5 + s.t * 0.9;
+      } else if (s.mode === 'trans') {
+        zPos = 55 * Math.sin(s.t * 1.1);
+      } else {
+        theta = 0.4 + s.t * 0.7;
+        zPos = 42 * Math.sin(s.t * 0.9);
+      }
+
+      // Cercle au niveau zPos
+      const ringPts = [];
+      for (let i = 0; i <= 40; i++) {
+        const a = (i / 40) * Math.PI * 2;
+        ringPts.push(P(R * Math.cos(a), R * Math.sin(a), zPos));
+      }
+      addPolyline(root, ringPts, 'svg-field-line', false);
+
+      // Base locale (e_r, e_theta, e_z) et vecteur B(r)
+      const mx = R * Math.cos(theta), my = R * Math.sin(theta);
+      const erx = Math.cos(theta), ery = Math.sin(theta);
+      const etx = -Math.sin(theta), ety = Math.cos(theta);
+
+      const pO = P(0, 0, zPos);
+      const pM = P(mx, my, zPos);
+      addLine(root, pO, pM, 'svg-axis');
+      root.appendChild(createEl('circle', { cx: pM.x, cy: pM.y, r: '4.5', 'class': 'svg-point' }));
+      addLabel(root, pM, 'M(r,θ,z)', 'svg-label', 0, 16);
+
+      const pEr = P(mx + 34 * erx, my + 34 * ery, zPos);
+      const pEz = P(mx, my, zPos + 40);
+      const pB = P(mx + 60 * etx, my + 60 * ety, zPos);
+
+      addLine(root, pM, pEr, 'svg-vec-dl', 'arr-t-inv');
+      addLine(root, pM, pEz, 'svg-vec-dl', 'arr-t-inv');
+      addLine(root, pM, pB, 'svg-vec-b', 'arr-p-inv');
+
+      addLabel(root, pEr, 'eᵣ', 'svg-label-t', 8, 6);
+      addLabel(root, pEz, 'e_z', 'svg-label-t', 12, -4);
+      addLabel(root, pB, 'B(r) e_θ', 'svg-label-p', 12, -10);
+    }
+
+    function renderContourScene(root, s) {
+      const cx = 260, cy = 178;
+      if (s.mode === 'cercle') {
+        const P = function (x, y, z) { return project3D(x, y, z, s, cx, cy, 1.0); };
+        // Surface S du disque
+        const diskPts = [];
+        const Rc = 92;
+        for (let i = 0; i <= 40; i++) {
+          const a = (i / 40) * Math.PI * 2;
+          diskPts.push(P(Rc * Math.cos(a), Rc * Math.sin(a), 0));
+        }
+        addPolygon(root, diskPts, 'svg-surface-s');
+        addPolyline(root, diskPts, 'svg-contour-solid', false);
+
+        // Fil central perpendiculaire (courant sortant ou entrant)
+        const dirI = APP_STATE.currentSign;
+        addLine(root, P(0, 0, -85), P(0, 0, 85), 'svg-wire', dirI > 0 ? 'arr-a-contour' : null);
+        if (dirI < 0) addLine(root, P(0, 0, 85), P(0, 0, -85), 'svg-wire', 'arr-a-contour');
+        const symPos = P(0, 0, 0);
+        addCrossOrDot(root, symPos.x, symPos.y, dirI > 0);
+        addLabel(root, P(0, 0, 92), dirI > 0 ? 'I (⊙)' : 'I (⊗)', 'svg-label-a', 26, 0);
+
+        // Vecteur dl mobile le long de Gamma et vecteur B
+        const dirGamma = APP_STATE.contourDir;
+        const th = s.t * 1.1 * dirGamma;
+        const mx = Rc * Math.cos(th), my = Rc * Math.sin(th);
+        const tx = -Math.sin(th) * dirGamma, ty = Math.cos(th) * dirGamma;
+        const bx = -Math.sin(th) * dirI, by = Math.cos(th) * dirI;
+
+        const pM = P(mx, my, 0);
+        const pDl = P(mx + 42 * tx, my + 42 * ty, 0);
+        const pB = P(mx + 56 * bx, my + 56 * by, 0);
+        addLine(root, pM, pB, 'svg-vec-b', 'arr-p-contour');
+        addLine(root, pM, pDl, 'svg-vec-dl', 'arr-t-contour');
+        addLabel(root, pDl, 'dℓ', 'svg-label-t', 8, -10);
+        addLabel(root, pB, 'B', 'svg-label-p', -10, 12);
+        addLabel(root, P(Rc, 0, -24), 'Γ (cercle)', 'svg-label-t', 26, 10);
+      } else if (s.mode === 'rect') {
+        // Contour rectangulaire dans un champ axial B = B e_z
+        const P = function (x, y, z) { return project3D(x, y, z, s, cx, cy, 1.0); };
+        // Zone intérieure (lignes de champ axiales)
+        [-45, -15, 15, 45].forEach(function (yy) {
+          addLine(root, P(-115, yy, -32), P(115, yy, -32), 'svg-field-line', 'arr-p-contour');
+        });
+        addLabel(root, P(122, -25, -32), 'B (dedans)', 'svg-label-p', 12, 0);
+        addLabel(root, P(0, 0, 82), 'Extérieur : B ≈ 0', 'svg-label-m', 0, 0);
+
+        // Rectangle ABCDA
+        const A = P(-75, 0, -5), B = P(75, 0, -5), C = P(75, 0, 62), D = P(-75, 0, 62);
+        const dir = APP_STATE.contourDir;
+        if (dir > 0) {
+          addLine(root, A, B, 'svg-contour-solid', 'arr-t-contour');
+          addLine(root, B, C, 'svg-contour', 'arr-t-contour');
+          addLine(root, C, D, 'svg-contour', 'arr-t-contour');
+          addLine(root, D, A, 'svg-contour', 'arr-t-contour');
+        } else {
+          addLine(root, B, A, 'svg-contour-solid', 'arr-t-contour');
+          addLine(root, A, D, 'svg-contour', 'arr-t-contour');
+          addLine(root, D, C, 'svg-contour', 'arr-t-contour');
+          addLine(root, C, B, 'svg-contour', 'arr-t-contour');
+        }
+        addLabel(root, A, 'A', 'svg-label-t', -12, 10);
+        addLabel(root, B, 'B', 'svg-label-t', 12, 10);
+        addLabel(root, C, 'C', 'svg-label-t', 12, -10);
+        addLabel(root, D, 'D', 'svg-label-t', -12, -10);
+        addLabel(root, P(0, 0, -18), 'AB : B ∥ dℓ', 'svg-label-t', 0, 12);
+      } else {
+        // Mauvais contour : carré autour d'un fil
+        const P = function (x, y, z) { return project3D(x, y, z, s, cx, cy, 1.0); };
+        const sq = [P(-75, -75, 0), P(75, -75, 0), P(75, 75, 0), P(-75, 75, 0)];
+        addPolyline(root, sq, 'svg-contour-bad', true);
+        addCrossOrDot(root, P(0, 0, 0).x, P(0, 0, 0).y, true);
+        // En un point sur le côté droit, B est tangent au cercle mais pas parallèle au carré !
+        const pm = P(75, 35, 0);
+        const rLen = Math.hypot(75, 35);
+        const bx = -35 / rLen, by = 75 / rLen;
+        addLine(root, pm, P(75 + 48 * bx, 35 + 48 * by, 0), 'svg-vec-b', 'arr-p-contour');
+        addLine(root, pm, P(75, 72, 0), 'svg-contour-bad', 'arr-e-contour');
+        addLabel(root, P(75 + 48 * bx, 35 + 48 * by, 0), 'B (variable)', 'svg-label-p', -24, -10);
+        addLabel(root, P(0, 0, -92), 'r et angle (B, dℓ) varient : inutilisable !', 'svg-label-err', 0, 0);
+      }
+    }
+
+    function renderFilScene(root, s) {
+      const P = function (x, y, z) { return project3D(x, y, z, s, 260, 180, 1.0); };
+      // Fil vertical infini
+      addLine(root, P(0, 0, -118), P(0, 0, 118), 'svg-wire', 'arr-a-fil');
+      addLabel(root, P(0, 0, 118), 'I (Oz)', 'svg-label-a', 24, 0);
+
+      // Petits charges animées sur le fil
+      for (let k = 0; k < 4; k++) {
+        const zf = ((s.t * 45 + k * 55) % 210) - 105;
+        const pf = P(0, 0, zf);
+        root.appendChild(createEl('circle', { cx: pf.x, cy: pf.y, r: '3.2', 'class': 'fill-amber' }));
+      }
+
+      // Rayon dynamique lié au slider (1..5 cm -> 36..108 px)
+      const rScaled = 24 + APP_STATE.filR * 17;
+      // Lignes de champ secondaires
+      [35, 95].forEach(function (rr) {
+        const pts = [];
+        for (let i = 0; i <= 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          pts.push(P(rr * Math.cos(a), rr * Math.sin(a), -40));
+        }
+        addPolyline(root, pts, 'svg-field-line', false);
+      });
+
+      // Contour d'Ampère Gamma à z = 12
+      const gPts = [];
+      for (let i = 0; i <= 44; i++) {
+        const a = (i / 44) * Math.PI * 2;
+        gPts.push(P(rScaled * Math.cos(a), rScaled * Math.sin(a), 12));
+      }
+      addPolyline(root, gPts, 'svg-contour-solid', false);
+
+      const th = s.t * 1.15;
+      const mx = rScaled * Math.cos(th), my = rScaled * Math.sin(th);
+      const tx = -Math.sin(th), ty = Math.cos(th);
+      const pO = P(0, 0, 12);
+      const pM = P(mx, my, 12);
+      addLine(root, pO, pM, 'svg-axis');
+      addLabel(root, P(mx * 0.5, my * 0.5, 12), 'r', 'svg-label-m', 0, -10);
+
+      const bLen = Math.min(72, Math.max(24, 18 + (APP_STATE.filI / APP_STATE.filR) * 4.5));
+      const pB = P(mx + bLen * tx, my + bLen * ty, 12);
+      const pDl = P(mx + 26 * tx, my + 26 * ty, 12);
+      addLine(root, pM, pB, 'svg-vec-b', 'arr-p-fil');
+      addLine(root, pM, pDl, 'svg-vec-dl', 'arr-t-fil');
+      addLabel(root, pB, 'B(r)', 'svg-label-p', 14, -10);
+      addLabel(root, pDl, 'dℓ', 'svg-label-t', -12, 12);
+    }
+
+    function renderSolScene(root, s) {
+      if (s.mode === 'cut') {
+        // Vue en coupe axiale claire (⊗ en haut, ⊙ en bas)
+        const bx1 = 80, bx2 = 440, topY = 115, botY = 235;
+        // Lignes de champ uniformes à l'intérieur
+        for (let y = 145; y <= 205; y += 30) {
+          addLine(root, { x: 65, y: y }, { x: 455, y: y }, 'svg-field-line', 'arr-p-sol');
+        }
+        addLabel(root, { x: 430, y: 158 }, 'B = μ₀ n I', 'svg-label-p', 0, 0);
+        addLabel(root, { x: 260, y: 42 }, 'Extérieur : B ≈ 0', 'svg-label-m', 0, 0);
+
+        // Spires en coupe
+        for (let x = 105; x <= 415; x += 34) {
+          addCrossOrDot(root, x, topY, false); // ⊗ entrant
+          addCrossOrDot(root, x, botY, true);  // ⊙ sortant
+        }
+        addLabel(root, { x: 58, y: topY }, 'I (⊗)', 'svg-label-a', 0, 0);
+        addLabel(root, { x: 58, y: botY }, 'I (⊙)', 'svg-label-a', 0, 0);
+
+        // Rectangle d'Ampère ABCDA
+        const A = { x: 160, y: 175 }, B = { x: 365, y: 175 }, C = { x: 365, y: 68 }, D = { x: 160, y: 68 };
+        addLine(root, A, B, 'svg-contour-solid', 'arr-t-sol');
+        addLine(root, B, C, 'svg-contour', 'arr-t-sol');
+        addLine(root, C, D, 'svg-contour', 'arr-t-sol');
+        addLine(root, D, A, 'svg-contour', 'arr-t-sol');
+        addLabel(root, A, 'A', 'svg-label-t', -12, 12);
+        addLabel(root, B, 'B', 'svg-label-t', 12, 12);
+        addLabel(root, C, 'C', 'svg-label-t', 12, -10);
+        addLabel(root, D, 'D', 'svg-label-t', -12, -10);
+        addLabel(root, { x: 262, y: 192 }, 'Longueur L (enlace N = nL spires)', 'svg-label-t', 0, 0);
+      } else {
+        // Vue 3D hélicoïdale
+        const P = function (x, y, z) { return project3D(x, y, z, s, 260, 178, 1.0); };
+        const R = 58, turns = 7, xStart = -135, xEnd = 135;
+
+        // Lignes de champ internes suivant X
+        [-22, 0, 22].forEach(function (zz) {
+          addLine(root, P(-155, 0, zz), P(158, 0, zz), 'svg-field-line', 'arr-p-sol');
+        });
+
+        // Hélice arrière puis avant
+        const pts = [];
+        const steps = 160;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const xx = xStart + (xEnd - xStart) * u;
+          const ang = u * turns * Math.PI * 2;
+          pts.push(P(xx, R * Math.cos(ang), R * Math.sin(ang)));
+        }
+        addPolyline(root, pts, 'svg-coil', false);
+
+        // Contour rectangulaire ABCDA
+        const A = P(-75, 0, 0), B = P(75, 0, 0), C = P(75, 0, 98), D = P(-75, 0, 98);
+        addLine(root, A, B, 'svg-contour-solid', 'arr-t-sol');
+        addLine(root, B, C, 'svg-contour', 'arr-t-sol');
+        addLine(root, C, D, 'svg-contour', 'arr-t-sol');
+        addLine(root, D, A, 'svg-contour', 'arr-t-sol');
+        addLabel(root, A, 'A', 'svg-label-t', -10, 12);
+        addLabel(root, B, 'B', 'svg-label-t', 10, 12);
+        addLabel(root, C, 'C', 'svg-label-t', 10, -10);
+        addLabel(root, D, 'D', 'svg-label-t', -10, -10);
+        addLabel(root, P(158, 0, 0), 'B', 'svg-label-p', 12, 0);
+      }
+    }
+
+    function renderCompScene(root, s) {
+      const P = function (x, y, z) { return project3D(x, y, z, s, 260, 182, 1.0); };
+      if (s.mode === 'cyl') {
+        // Cylindre infini + contour circulaire (Ampère direct)
+        const R = 48;
+        [-80, 80].forEach(function (zz) {
+          const pts = [];
+          for (let i = 0; i <= 32; i++) {
+            const a = (i / 32) * Math.PI * 2;
+            pts.push(P(R * Math.cos(a), R * Math.sin(a), zz));
+          }
+          addPolyline(root, pts, 'svg-cyl-wire', false);
+        });
+        addLine(root, P(-R, 0, -80), P(-R, 0, 80), 'svg-cyl-wire');
+        addLine(root, P(R, 0, -80), P(R, 0, 80), 'svg-cyl-wire');
+        addLine(root, P(0, 0, -100), P(0, 0, 105), 'svg-wire', 'arr-a-comp');
+
+        // Contour circulaire extérieur
+        const Rc = 92, gPts = [];
+        for (let i = 0; i <= 40; i++) {
+          const a = (i / 40) * Math.PI * 2;
+          gPts.push(P(Rc * Math.cos(a), Rc * Math.sin(a), 0));
+        }
+        addPolyline(root, gPts, 'svg-contour-solid', false);
+        const th = s.t * 1.1;
+        const pM = P(Rc * Math.cos(th), Rc * Math.sin(th), 0);
+        const pB = P(Rc * Math.cos(th) - 48 * Math.sin(th), Rc * Math.sin(th) + 48 * Math.cos(th), 0);
+        addLine(root, pM, pB, 'svg-vec-b', 'arr-p-comp');
+        addLabel(root, pB, 'B(r) constant sur Γ', 'svg-label-p', 10, -12);
+        addLabel(root, P(0, 0, 112), 'Symétrie cylindrique → Ampère OK', 'svg-label-t', 0, -4);
+      } else {
+        // Spire circulaire (Biot-Savart)
+        const R = 76;
+        const spPts = [];
+        for (let i = 0; i <= 44; i++) {
+          const a = (i / 44) * Math.PI * 2;
+          spPts.push(P(R * Math.cos(a), R * Math.sin(a), 0));
+        }
+        addPolyline(root, spPts, 'svg-wire', false);
+        addLine(root, P(0, 0, -95), P(0, 0, 108), 'svg-axis');
+        addLabel(root, P(0, 0, 112), 'Axe Oz', 'svg-label-m', 18, 0);
+
+        const pM = P(0, 0, 56);
+        root.appendChild(createEl('circle', { cx: pM.x, cy: pM.y, r: '4', 'class': 'svg-point' }));
+        addLine(root, pM, P(0, 0, 104), 'svg-vec-b', 'arr-p-comp');
+        addLabel(root, P(0, 0, 104), 'B_z(z)', 'svg-label-p', 26, 4);
+        addLabel(root, P(R, 0, 0), 'I (R)', 'svg-label-a', 18, 4);
+        addLabel(root, P(0, 0, -106), 'Pas de translation z → Biot-Savart requis', 'svg-label-err', 0, 0);
+      }
+    }
+
+    function renderStokesScene(root, s) {
+      const P = function (x, y, z) { return project3D(x, y, z, s, 260, 185, 1.0); };
+      // Surface bombée S s'appuyant sur le contour Gamma
+      const R = 95, gPts = [];
+      for (let i = 0; i <= 44; i++) {
+        const a = (i / 44) * Math.PI * 2;
+        gPts.push(P(R * Math.cos(a), R * Math.sin(a), 0));
+      }
+      addPolygon(root, gPts, 'svg-surface-s');
+      addPolyline(root, gPts, 'svg-contour-solid', false);
+      addLabel(root, P(R, 0, 0), 'Γ', 'svg-label-t', 14, 4);
+      addLabel(root, P(-45, 45, 0), 'S', 'svg-label-t', 0, 0);
+
+      // Vecteurs densité de courant j perçant S
+      const jOffsets = [[-40, -25], [0, 0], [42, 22], [-22, 38], [32, -32]];
+      jOffsets.forEach(function (off, idx) {
+        const dz = 10 * Math.sin(s.t * 2 + idx);
+        const p1 = P(off[0], off[1], -45);
+        const p2 = P(off[0], off[1], 65 + dz);
+        addLine(root, p1, p2, 'svg-vec-j', 'arr-a-stokes');
+      });
+      addLabel(root, P(42, 22, 74), 'j', 'svg-label-a', 12, -4);
+
+      // Boucle locale rot B au centre
+      const rMicro = 22, mPts = [];
+      for (let i = 0; i <= 20; i++) {
+        const a = (i / 20) * Math.PI * 1.7 + s.t * 1.6;
+        mPts.push(P(rMicro * Math.cos(a), rMicro * Math.sin(a), 22));
+      }
+      addPolyline(root, mPts, 'svg-vec-b', false, 'arr-p-stokes');
+      addLabel(root, P(-25, -25, 28), 'rot B', 'svg-label-p', -22, -8);
+    }
+
+    function renderFluxScene(root, s) {
+      const P = function (x, y, z) { return project3D(x, y, z, s, 260, 178, 1.0); };
+      const R = 58, x1 = -85, x2 = 85;
+
+      // Bases S1 et S2 (cylindre horizontal suivant X)
+      [x1, x2].forEach(function (xx, idx) {
+        const pts = [];
+        for (let i = 0; i <= 32; i++) {
+          const a = (i / 32) * Math.PI * 2;
+          pts.push(P(xx, R * Math.cos(a), R * Math.sin(a)));
+        }
+        addPolygon(root, pts, 'svg-surface-s');
+        addLabel(root, P(xx, 0, R + 16), idx === 0 ? 'S₁' : 'S₂', 'svg-label-t', 0, -4);
+      });
+
+      // Arêtes latérales de Sigma
+      addLine(root, P(x1, 0, R), P(x2, 0, R), 'svg-cyl-wire');
+      addLine(root, P(x1, 0, -R), P(x2, 0, -R), 'svg-cyl-wire');
+      addLabel(root, P(0, 0, -R - 14), 'S_L (latérale)', 'svg-label-t', 0, 8);
+
+      // Normales sortantes dS1, dS2, dSL
+      addLine(root, P(x1, 0, 0), P(x1 - 38, 0, 0), 'svg-vec-dl', 'arr-t-flux');
+      addLabel(root, P(x1 - 38, 0, 0), 'dS₁', 'svg-label-t', -12, -10);
+      addLine(root, P(x2, 0, 0), P(x2 + 38, 0, 0), 'svg-vec-dl', 'arr-t-flux');
+      addLabel(root, P(x2 + 38, 0, 0), 'dS₂', 'svg-label-t', 12, -10);
+      addLine(root, P(0, 0, R), P(0, 0, R + 34), 'svg-vec-dl', 'arr-t-flux');
+      addLabel(root, P(0, 0, R + 34), 'dS_L', 'svg-label-t', 18, 0);
+
+      // Lignes de champ B qui traversent sans source ni puits
+      const phase = (s.t * 28) % 45;
+      [-26, 0, 26].forEach(function (zz) {
+        addLine(root, P(-140, 0, zz), P(140, 0, zz), 'svg-vec-b', 'arr-p-flux');
+        const dotP = P(-110 + phase * 4.5, 0, zz);
+        root.appendChild(createEl('circle', { cx: dotP.x, cy: dotP.y, r: '2.8', 'class': 'fill-primary' }));
+      });
+      addLabel(root, P(140, 0, 26), 'B', 'svg-label-p', 12, 0);
+    }
+
+    const RENDERERS = {
+      sym: renderSymScene,
+      inv: renderInvScene,
+      contour: renderContourScene,
+      fil: renderFilScene,
+      sol: renderSolScene,
+      comp: renderCompScene,
+      stokes: renderStokesScene,
+      flux: renderFluxScene
+    };
+
+    function drawScene(key) {
+      const s = SCENES[key];
+      if (!s) return;
+      const svg = document.getElementById(s.id);
+      if (!svg) return;
+      try {
+        ensureDefs(svg, key);
+        let layer = svg.querySelector('.scene-layer');
+        if (!layer) {
+          layer = createEl('g', { 'class': 'scene-layer' });
+          svg.appendChild(layer);
+        }
+        while (layer.firstChild) layer.removeChild(layer.firstChild);
+        const fn = RENDERERS[key];
+        if (typeof fn === 'function') fn(layer, s);
+      } catch (err) {
+        /* Garde anti-crash par scène */
+      }
+    }
+
+    /* ================================================================
+       CONTRÔLES DES SCÈNES & SLIDERS
+       ================================================================ */
+    function setSceneMode(key, mode) {
+      const s = SCENES[key];
+      if (!s) return;
+      s.mode = mode;
+
+      const btnGroups = {
+        sym: { vec: 'btn-sym-vec', pi: 'btn-sym-pi', pis: 'btn-sym-pis' },
+        inv: { both: 'btn-inv-both', rot: 'btn-inv-rot', trans: 'btn-inv-trans' },
+        contour: { cercle: 'btn-contour-cercle', rect: 'btn-contour-rect', piege: 'btn-contour-piege' },
+        sol: { '3d': 'btn-sol-3d', cut: 'btn-sol-cut' },
+        comp: { cyl: 'btn-comp-cyl', spire: 'btn-comp-spire' }
+      };
+
+      const map = btnGroups[key];
+      if (map) {
+        Object.keys(map).forEach(function (m) {
+          const b = document.getElementById(map[m]);
+          if (b) b.classList.toggle('is-active', m === mode);
+        });
+      }
+      drawScene(key);
+    }
+
+    function togglePlay(key) {
+      const s = SCENES[key];
+      if (!s) return;
+      s.playing = !s.playing;
+      const btn = document.getElementById('play-' + key);
+      if (btn) btn.textContent = s.playing ? 'Pause' : 'Lecture';
+    }
+
+    function cycleSpeed(key) {
+      const s = SCENES[key];
+      if (!s) return;
+      s.speed = s.speed === 1 ? 2 : (s.speed === 2 ? 0.5 : 1);
+      const btn = document.getElementById('speed-' + key);
+      if (btn) btn.textContent = s.speed + '×';
+    }
+
+    function resetCam(key) {
+      const s = SCENES[key];
+      if (!s) return;
+      s.yaw = s.defYaw;
+      s.pitch = s.defPitch;
+      drawScene(key);
+    }
+
+    function updateContourReadout() {
+      const dirBtn = document.getElementById('btn-flip-dl');
+      const curBtn = document.getElementById('btn-flip-cur');
+      const box = document.getElementById('contour-readout');
+      if (dirBtn) dirBtn.textContent = 'Sens dℓ : ' + (APP_STATE.contourDir > 0 ? '+' : '−');
+      if (curBtn) curBtn.textContent = 'Courant : ' + (APP_STATE.currentSign > 0 ? '⊙' : '⊗');
+      if (box) {
+        const signProd = APP_STATE.contourDir * APP_STATE.currentSign;
+        const txt = (APP_STATE.contourDir > 0 ? 'dℓ trigo' : 'dℓ horaire') +
+                    ' & courant ' + (APP_STATE.currentSign > 0 ? 'sortant ⊙' : 'entrant ⊗');
+        box.innerHTML = '<span>Orientation : ' + txt + '</span><strong>I<sub>enlacé</sub> = ' + (signProd > 0 ? '+I' : '−I') + '</strong>';
+      }
+      drawScene('contour');
+    }
+
+    function flipContourDir() {
+      APP_STATE.contourDir *= -1;
+      updateContourReadout();
+      saveState();
+    }
+
+    function flipCurrentSign() {
+      APP_STATE.currentSign *= -1;
+      updateContourReadout();
+      saveState();
+    }
+
+    function updateFilParams() {
+      const rInput = document.getElementById('slider-fil-r');
+      const iInput = document.getElementById('slider-fil-i');
+      if (rInput) APP_STATE.filR = safeNum(parseFloat(rInput.value), 2.0);
+      if (iInput) APP_STATE.filI = safeNum(parseFloat(iInput.value), 10);
+
+      const rLbl = document.getElementById('val-fil-r');
+      const iLbl = document.getElementById('val-fil-i');
+      const bLbl = document.getElementById('fil-b-val');
+
+      if (rLbl) rLbl.textContent = APP_STATE.filR.toFixed(1) + ' cm';
+      if (iLbl) iLbl.textContent = APP_STATE.filI.toFixed(0) + ' A';
+
+      // B(r) = mu0 * I / (2 * pi * r) = 2e-7 * I / r_m -> en microTesla = 20 * I / r_cm
+      const bMicroT = (20 * APP_STATE.filI) / Math.max(0.1, APP_STATE.filR);
+      if (bLbl) bLbl.textContent = bMicroT.toFixed(1) + ' µT';
+
+      drawScene('fil');
+      saveState();
+    }
+
+    function bindDragHandlers() {
+      Object.keys(SCENES).forEach(function (key) {
+        const s = SCENES[key];
+        const svg = document.getElementById(s.id);
+        if (!svg) return;
+
+        svg.addEventListener('pointerdown', function (e) {
+          s.dragging = true;
+          s.lastX = e.clientX;
+          s.lastY = e.clientY;
+          if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
+        });
+
+        svg.addEventListener('pointermove', function (e) {
+          if (!s.dragging) return;
+          const dx = e.clientX - s.lastX;
+          const dy = e.clientY - s.lastY;
+          s.lastX = e.clientX;
+          s.lastY = e.clientY;
+          s.yaw += dx * 0.01;
+          s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + dy * 0.01));
+          drawScene(key);
+        });
+
+        function stopDrag() { s.dragging = false; }
+        svg.addEventListener('pointerup', stopDrag);
+        svg.addEventListener('pointercancel', stopDrag);
+      });
+    }
+
+    /* ================================================================
+       BOUCLE D'ANIMATION + AUTO-VÉRIFICATION SVG
+       ================================================================ */
+    let lastTimestamp = 0;
+    function animationTick(ts) {
+      if (!lastTimestamp) lastTimestamp = ts;
+      const dt = Math.min(0.05, Math.max(0, (ts - lastTimestamp) / 1000));
+      lastTimestamp = ts;
+
+      Object.keys(SCENES).forEach(function (key) {
+        const s = SCENES[key];
+        if (s.playing) {
+          s.t = (s.t + dt * s.speed) % 628.3;
+          drawScene(key);
+        }
+      });
+      requestAnimationFrame(animationTick);
+    }
+
+    function verifyAllSvgs() {
+      const keys = Object.keys(SCENES);
+      let okCount = 0;
+      keys.forEach(function (key) {
+        const svg = document.getElementById(SCENES[key].id);
+        if (!svg) return;
+        const html = svg.innerHTML;
+        const hasContent = html.length > 80;
+        const hasNaN = /\bNaN\b|undefined/.test(html);
+        if (hasContent && !hasNaN) okCount += 1;
+      });
+      const badge = document.getElementById('svg-health-badge');
+      if (badge) {
+        badge.textContent = okCount + '/' + keys.length + ' SVG OK';
+      }
+    }
+
+    /* ================================================================
+       INITIALISATION AU CHARGEMENT
+       ================================================================ */
+    document.addEventListener('DOMContentLoaded', async function () {
+      // 1. Restaurer l'état persistant si disponible
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.theme === 'dark' || saved.theme === 'light') APP_STATE.theme = saved.theme;
+            if (Array.isArray(saved.mastered)) APP_STATE.mastered = saved.mastered;
+            if (saved.contourDir === 1 || saved.contourDir === -1) APP_STATE.contourDir = saved.contourDir;
+            if (saved.currentSign === 1 || saved.currentSign === -1) APP_STATE.currentSign = saved.currentSign;
+            if (typeof saved.filR === 'number' && Number.isFinite(saved.filR)) APP_STATE.filR = saved.filR;
+            if (typeof saved.filI === 'number' && Number.isFinite(saved.filI)) APP_STATE.filI = saved.filI;
+          }
+        }
+      } catch (e) {
+        /* Ignorer si hors contexte */
+      }
+
+      applyTheme(APP_STATE.theme);
+      updateMasteryUI();
+
+      const rInput = document.getElementById('slider-fil-r');
+      const iInput = document.getElementById('slider-fil-i');
+      if (rInput) rInput.value = String(APP_STATE.filR);
+      if (iInput) iInput.value = String(APP_STATE.filI);
+
+      // 2. Rendu KaTeX
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      // 3. Initialiser scènes 3D SVG, interactions et vérification
+      bindDragHandlers();
+      updateContourReadout();
+      updateFilParams();
+      Object.keys(SCENES).forEach(drawScene);
+      verifyAllSvgs();
+      initScrollNav();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      if (!REDUCED_MOTION) {
+        requestAnimationFrame(animationTick);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>

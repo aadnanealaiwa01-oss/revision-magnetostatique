@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="haven">
+  <title>Magnétostatique — L'essentiel du Chapitre I pour TD 1 &amp; TD 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Palette demandée sur base Haven (claire, calme, reposante) */
+      --background: #F3F6FA;
+      --surface-container-low: #FFFFFF;
+      --surface-container: #E9EFF6;
+      --surface-container-high: #E1E9F3;
+
+      --on-surface: #0F172A;
+      --on-surface-variant: #475569;
+
+      --outline: #C3D0E0;
+      --outline-variant: #D8E1EC;
+
+      --primary: #0F4C81;
+      --on-primary: #FFFFFF;
+      --primary-container: #E6EFF8;
+      --on-primary-container: #0A355C;
+
+      --secondary: #6D28D9;
+      --secondary-container: #F2ECFE;
+      --on-secondary-container: #4C1D95;
+
+      --tertiary: #B45309;
+      --tertiary-container: #FEF3C7;
+      --on-tertiary-container: #78350F;
+
+      --positive: #15803D;
+      --positive-container: #DCFCE7;
+      --warning: #B45309;
+      --error: #B91C1C;
+      --error-container: #FEE2E2;
+      --on-error: #FFFFFF;
+
+      --data-1: #0F4C81;
+      --data-2: #6D28D9;
+      --data-3: #B45309;
+      --data-4: #15803D;
+      --data-context: #94A3B8;
+
+      --focus: #0F4C81;
+
+      --font-headline: 'Outfit', sans-serif;
+      --font-body: 'Hanken Grotesk', sans-serif;
+      --font-label: 'Outfit', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --display-size: clamp(2rem, 1.35rem + 2.4vw, 3.1rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.05rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.32rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 3.75rem;
+
+      --rounded: 0.375rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      --svg-bg: #F8FAFC;
+      --svg-grid: #E2E8F0;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+
+      --background: #090E16;
+      --surface-container-low: #111827;
+      --surface-container: #1A2333;
+      --surface-container-high: #232F44;
+
+      --on-surface: #E2E8F0;
+      --on-surface-variant: #94A3B8;
+
+      --outline: #334155;
+      --outline-variant: #1E293B;
+
+      --primary: #60A5FA;
+      --on-primary: #090E16;
+      --primary-container: #172554;
+      --on-primary-container: #BFDBFE;
+
+      --secondary: #A78BFA;
+      --secondary-container: #2E1065;
+      --on-secondary-container: #DDD6FE;
+
+      --tertiary: #FBBF24;
+      --tertiary-container: #451A03;
+      --on-tertiary-container: #FDE68A;
+
+      --positive: #4ADE80;
+      --positive-container: #052E16;
+      --warning: #FBBF24;
+      --error: #F87171;
+      --error-container: #450A0A;
+      --on-error: #090E16;
+
+      --data-1: #60A5FA;
+      --data-2: #A78BFA;
+      --data-3: #FBBF24;
+      --data-4: #4ADE80;
+      --data-context: #475569;
+
+      --focus: #60A5FA;
+
+      --svg-bg: #0D1524;
+      --svg-grid: #1E293B;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out);
+    }
+    header { position: static !important; }
+
+    /* Barre de progression fine en haut */
+    .scroll-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--outline-variant);
+      z-index: 50;
+      pointer-events: none;
+    }
+    .scroll-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 80ms linear;
+    }
+
+    /* Header compact avec navigation */
+    .site-header {
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) var(--space-lg);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.015em;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .nav-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .nav-link.is-active {
+      color: var(--primary);
+      background: var(--primary-container);
+    }
+    .theme-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .theme-btn:hover {
+      background: var(--surface-container);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Grille principale */
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero */
+    .hero {
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--hairline);
+    }
+    .hero-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--primary);
+      letter-spacing: 0.015em;
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md) 0;
+      max-width: 24ch;
+    }
+    .headline strong { font-weight: 600; color: var(--primary); }
+    .hero-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Sections */
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .section + .section {
+      border-top: var(--hairline);
+      padding-top: var(--space-2xl);
+    }
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .section-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--secondary);
+      letter-spacing: 0.015em;
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-title strong { font-weight: 600; }
+    .section-desc {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    /* Panneaux hairline Haven */
+    .panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--elevation);
+      padding: var(--space-lg);
+    }
+
+    /* Section 1 : 4 étapes réflexes */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .step-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      align-self: flex-start;
+    }
+    .step-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .step-card p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.95rem;
+    }
+
+    /* Section 2 : Mode d'emploi des équations */
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .eq-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .eq-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      align-self: flex-start;
+    }
+    .eq-tag.blue { background: var(--primary-container); color: var(--on-primary-container); }
+    .eq-tag.violet { background: var(--secondary-container); color: var(--on-secondary-container); }
+    .eq-tag.amber { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+    .eq-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      text-align: center;
+      overflow-x: auto;
+    }
+    .eq-declic {
+      border-left: 3px solid var(--primary);
+      padding-left: var(--space-md);
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    .eq-declic strong { color: var(--primary); }
+    .eq-example {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Section 3 : Outils communs côte à côte */
+    .tool-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+    }
+    .split-module {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+    .split-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .split-text h3 {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .clean-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+    }
+    .clean-list li strong {
+      color: var(--on-surface);
+    }
+    .formula-strip {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+    }
+    .reflex-note {
+      font-size: 0.92rem;
+      color: var(--on-tertiary-container);
+      background: var(--tertiary-container);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      margin: 0;
+    }
+
+    /* Conteneur SVG animé */
+    .viz-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      background: var(--svg-bg);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .viz-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .viz-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .viz-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .viz-btn:hover { background: var(--surface-container-high); }
+    .viz-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .viz-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: var(--rounded);
+    }
+    .viz-caption {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Slider contrôle interactif */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding-top: var(--space-xs);
+    }
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      color: var(--primary);
+      font-weight: 500;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 28px;
+    }
+
+    /* Section 4 : Tableau comparatif + 4 cas */
+    .table-wrap {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.94rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      padding: var(--space-md);
+      border-bottom: var(--hairline-control);
+      background: var(--surface-container);
+    }
+    td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-container); }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .case-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .case-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .case-header h3 {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+    .case-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+
+    /* Readout live coaxial */
+    .coax-readout {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.85rem;
+    }
+    .coax-cell-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .coax-cell-val {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    /* Section 5 : Pièges & QCM */
+    .traps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .trap-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .trap-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: 1rem;
+      color: var(--tertiary);
+      margin: 0;
+    }
+    .trap-body {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* QCM Express */
+    .qcm-panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .qcm-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .qcm-score-pill {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+    }
+    .qcm-reset-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .qcm-reset-btn:hover { background: var(--surface-container); }
+
+    .qcm-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .q-item {
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      background: var(--background);
+    }
+    .q-prompt {
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .q-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .q-opt-btn {
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .q-opt-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .q-opt-btn.is-correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+    .q-opt-btn.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+    .q-feedback {
+      font-size: 0.88rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      margin: 0;
+      display: none;
+    }
+    .q-feedback.is-visible { display: block; }
+    .q-feedback.ok { background: var(--positive-container); color: var(--on-surface); }
+    .q-feedback.ko { background: var(--error-container); color: var(--on-surface); }
+
+    /* Classes SVG propres (aucun hex inline) */
+    .svg-bg-rect { fill: var(--svg-bg); }
+    .svg-grid-line { stroke: var(--svg-grid); stroke-width: 1; }
+    .svg-axis { stroke: var(--on-surface-variant); stroke-width: 1.5; }
+    .svg-wire { stroke: var(--on-surface); stroke-width: 3.5; stroke-linecap: round; }
+    .svg-wire-muted { stroke: var(--data-context); stroke-width: 2.5; stroke-dasharray: 5 4; }
+    .svg-primary { stroke: var(--primary); fill: none; stroke-width: 2.4; }
+    .svg-primary-fill { fill: var(--primary); }
+    .svg-violet { stroke: var(--secondary); fill: none; stroke-width: 2.4; }
+    .svg-violet-fill { fill: var(--secondary); }
+    .svg-amber { stroke: var(--tertiary); fill: none; stroke-width: 2.4; }
+    .svg-amber-fill { fill: var(--tertiary); }
+    .svg-green { stroke: var(--positive); fill: none; stroke-width: 2.4; }
+    .svg-green-fill { fill: var(--positive); }
+    .svg-zone-fill { fill: var(--primary-container); stroke: var(--primary); stroke-width: 1.2; }
+    .svg-zone-shell { fill: var(--tertiary-container); stroke: var(--tertiary); stroke-width: 1.2; }
+    .svg-label {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+      fill: var(--on-surface);
+    }
+    .svg-label-mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      fill: var(--on-surface-variant);
+    }
+    .svg-label-primary {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--primary);
+    }
+    .svg-label-violet {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--secondary);
+    }
+    .svg-label-amber {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--tertiary);
+    }
+
+    footer {
+      border-top: var(--hairline);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      color: var(--on-surface-variant);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    @media (max-width: 880px) {
+      .split-module {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-xl); }
+      .site-header { padding: var(--space-sm) var(--space-md); }
+      .coax-readout { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-fill" id="scroll-progress-fill"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-title">
+        <span>Magnétostatique</span>
+        <span class="brand-badge">Essentiel TD 1 &amp; TD 2</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Navigation des sections">
+        <a href="#sec-1" class="nav-link is-active">1. Réflexe</a>
+        <a href="#sec-2" class="nav-link">2. Équations</a>
+        <a href="#sec-3" class="nav-link">3. Outils</a>
+        <a href="#sec-4" class="nav-link">4. Cas TD 1 &amp; 2</a>
+        <a href="#sec-5" class="nav-link">5. Pièges &amp; QCM</a>
+      </nav>
+      <button type="button" class="theme-btn" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Basculer entre mode jour et mode nuit">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+        </svg>
+        <span id="theme-label">Mode Nuit</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- HERO -->
+    <section class="hero">
+      <p class="hero-kicker">Chapitre I · Synthèse pratique d'examen</p>
+      <h1 class="headline">L'essentiel de la <strong>Magnétostatique</strong> pour maîtriser les TD 1 &amp; 2</h1>
+      <p class="hero-lede">Tout ce qui revient systématiquement en exercice : choisir le bon repère, lire les symétries, poser Biot-Savart ou le théorème d'Ampère sans erreur de signe ni d'orientation.</p>
+    </section>
+
+    <!-- SECTION 1 : RÉFLEXE D'EXAMEN -->
+    <section class="section" id="sec-1">
+      <div class="section-head">
+        <span class="section-label">Section 1 · Méthode universelle</span>
+        <h2 class="section-title">Le réflexe d'examen en <strong>4 étapes</strong></h2>
+        <p class="section-desc">Suivez toujours cet ordre face à une distribution de courant pour ne jamais bloquer au démarrage.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-num">Étape 01</span>
+          <h3>Repère &amp; Géométrie</h3>
+          <p>Choisir le repère adapté : cartésien $(\vec{i}, \vec{j}, \vec{k})$ pour un segment ou un plan, cylindrique $(\vec{e}_r, \vec{e}_\theta, \vec{e}_z)$ pour un fil, cylindre ou câble. Toujours vérifier si $\vec{k} = \vec{i}\wedge\vec{j}$ sort ($\odot$) ou entre ($\otimes$).</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">Étape 02</span>
+          <h3>Symétries &amp; Invariances</h3>
+          <p>Les plans de symétrie $\Pi$ ($\vec{B}\perp\Pi$) et d'antisymétrie $\Pi^*$ ($\vec{B}\in\Pi^*$) donnent la <strong>direction</strong> de $\vec{B}$. Les invariances (translation $z$, rotation $\theta$) éliminent les variables inutiles.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">Étape 03</span>
+          <h3>Méthode &amp; Superposition</h3>
+          <p>Symétrie cylindrique forte ou solénoïde infini $\to$ <strong>Ampère</strong>. Fil fini, arc ou spire sur l'axe $\to$ <strong>Biot-Savart</strong> + superposition. Un tronçon rectiligne aligné avec $M$ donne $\vec{0}$.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">Étape 04</span>
+          <h3>Signes, Unités &amp; Pièges</h3>
+          <p>Orienter le contour $\Gamma$ (main droite) pour fixer le signe de $I_{\text{enlacé}}$. Vérifier la continuité aux frontières ($r = R$) et l'unité finale du champ magnétique en <strong>Tesla ($\text{T}$)</strong>.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2 : MODE D'EMPLOI DES ÉQUATIONS -->
+    <section class="section" id="sec-2">
+      <div class="section-head">
+        <span class="section-label">Section 2 · Mode d'emploi rapide</span>
+        <h2 class="section-title">Comment utiliser chaque <strong>équation clé</strong></h2>
+        <p class="section-desc">Un déclic en une ligne et une application directe pour les trois piliers du Chapitre I.</p>
+      </div>
+      <div class="eq-grid">
+        <article class="eq-card">
+          <span class="eq-tag blue">Courants filiformes finis &amp; arcs</span>
+          <div class="eq-box">
+            $$d\vec{B}(M) = \frac{\mu_0}{4\pi}\frac{I\,d\vec{l}\wedge\overrightarrow{PM}}{PM^3}$$
+          </div>
+          <p class="eq-declic"><strong>Déclic :</strong> À utiliser quand le circuit est fini ou composé d'arcs. Si $d\vec{l}$ et $\overrightarrow{PM}$ sont alignés, le produit vectoriel est nul ($\vec{B}_{\text{tronçon}}=\vec{0}$).</p>
+          <p class="eq-example"><strong>Application :</strong> Pour un segment $AB$ à distance $a$, poser $\overrightarrow{PM}=-x\vec{i}+a\vec{j}$ et $x=a\tan\theta$. L'intégrale donne $B(M)=\frac{\mu_0 I}{4\pi a}(\sin\theta_1+\sin\theta_2)$.</p>
+        </article>
+
+        <article class="eq-card">
+          <span class="eq-tag violet">Hautes symétries (fil, coaxial, cylindre)</span>
+          <div class="eq-box">
+            $$\oint_\Gamma \vec{B}\cdot d\vec{l} = \mu_0\,I_{\text{enlacé}}$$
+          </div>
+          <p class="eq-declic"><strong>Déclic :</strong> Choisir un contour $\Gamma$ tangent à $\vec{B}$ où la norme $B(r)$ est constante pour la sortir de l'intégrale, puis compter algébriquement $I_{\text{enlacé}}$.</p>
+          <p class="eq-example"><strong>Application :</strong> Pour un câble coaxial ($\Gamma$ = cercle de rayon $r$), $B(r)\cdot 2\pi r = \mu_0 I_{\text{enlacé}}$. À l'intérieur d'un fil uniforme de rayon $R_1$, $I_{\text{enlacé}} = I\frac{r^2}{R_1^2}$.</p>
+        </article>
+
+        <article class="eq-card">
+          <span class="eq-tag amber">Propriétés locales &amp; volumes de courant</span>
+          <div class="eq-box">
+            $$\overrightarrow{\operatorname{rot}}\vec{B} = \mu_0\,\vec{j} \qquad \operatorname{div}\vec{B} = 0$$
+          </div>
+          <p class="eq-declic"><strong>Déclic :</strong> $\overrightarrow{\operatorname{rot}}\vec{B}=\mu_0\vec{j}$ relie localement $\vec{B}$ à $\vec{j}$ (ex. cylindre en rotation). $\operatorname{div}\vec{B}=0$ traduit la conservation du flux ($\vec{B}=\overrightarrow{\operatorname{rot}}\vec{A}$).</p>
+          <p class="eq-example"><strong>Application :</strong> Intégrer le rotationnel fait apparaître une constante $C$. Il faut toujours la déterminer par raccordement continu à la frontière (ex. $B_{\text{int}}(R)=B_{\text{ext}}(R)=0$).</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3 : OUTILS COMMUNS (SVG ANIMÉS CÔTE À CÔTE) -->
+    <section class="section" id="sec-3">
+      <div class="section-head">
+        <span class="section-label">Section 3 · Outils communs illustrés</span>
+        <h2 class="section-title">Comprendre les <strong>repères, symétries et contours</strong> en mouvement</h2>
+        <p class="section-desc">Chaque outil récurrent associe son mécanisme visuel animé aux règles exactes à écrire sur votre copie.</p>
+      </div>
+
+      <div class="tool-stack">
+        <!-- Outil 1 : Densités de courant & Règle de la main droite -->
+        <article class="split-module">
+          <div class="split-text">
+            <h3>1. Densités de courant &amp; Règle de la main droite ($\otimes$ / $\odot$)</h3>
+            <ul class="clean-list">
+              <li><strong>Courant filiforme $I$ :</strong> élément $I\,d\vec{l}$.</li>
+              <li><strong>Densité volumique $\vec{j}$ :</strong> uniforme $j = \frac{I}{S}$, ou en rotation $\vec{j} = \rho\,\vec{v} = \rho\omega r\,\vec{e}_\theta$.</li>
+              <li><strong>Main droite (fil) :</strong> pouce le long de $I$ $\implies$ doigts s'enroulent selon $\vec{B}$.</li>
+              <li><strong>Main droite (spire) :</strong> doigts le long de $I$ $\implies$ pouce indique le sens de $\vec{B}$ sur l'axe.</li>
+              <li><strong>Symboles plans :</strong> $\odot$ sort de la page (vers vous) ; $\otimes$ entre dans la page.</li>
+            </ul>
+            <div class="formula-strip">
+              $$\vec{j} = \rho\,\vec{v} = \rho\,(\vec{\omega}\wedge\overrightarrow{OM}) = \rho\omega r\,\vec{e}_\theta \qquad (\mu_0 = 4\pi\cdot 10^{-7}\text{ H}\cdot\text{m}^{-1})$$
+            </div>
+            <p class="reflex-note"><strong>Réflexe :</strong> Si $\rho &lt; 0$, $\vec{j}$ est de sens opposé à $\vec{e}_\theta$ même si $\omega &gt; 0$.</p>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-toolbar">
+              <div class="viz-btn-group">
+                <button type="button" class="viz-btn is-active" id="rhr-mode-wire" onclick="setRhrMode('wire')">Fil rectiligne</button>
+                <button type="button" class="viz-btn" id="rhr-mode-loop" onclick="setRhrMode('loop')">Spire / Arc</button>
+              </div>
+              <div class="viz-btn-group">
+                <button type="button" class="viz-btn" data-anim-toggle="rhr" onclick="toggleAnim('rhr')">Pause</button>
+                <button type="button" class="viz-btn" data-speed-btn="rhr" onclick="cycleSpeed('rhr')">1×</button>
+              </div>
+            </div>
+            <svg id="svg-rhr" class="viz-svg" viewBox="0 0 420 250" role="img" aria-label="Règle de la main droite et symboles entrant sortant">
+              <defs>
+                <marker id="arr-blue-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-primary-fill"/>
+                </marker>
+                <marker id="arr-violet-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-violet-fill"/>
+                </marker>
+                <marker id="arr-amber-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-amber-fill"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="420" height="250" class="svg-bg-rect"/>
+              <g id="rhr-scene-wire">
+                <!-- Fil sortant au centre -->
+                <circle cx="150" cy="125" r="50" class="svg-primary" stroke-dasharray="4 4"/>
+                <circle cx="150" cy="125" r="82" class="svg-primary" stroke-dasharray="4 4"/>
+                <circle cx="150" cy="125" r="14" class="svg-zone-shell"/>
+                <circle cx="150" cy="125" r="4" class="svg-amber-fill"/>
+                <text x="150" y="156" text-anchor="middle" class="svg-label-amber">I sortant (⊙)</text>
+                <!-- Vecteurs B animés en orbite -->
+                <g id="rhr-wire-orbit">
+                  <line x1="200" y1="125" x2="200" y2="85" class="svg-violet" marker-end="url(#arr-violet-1)"/>
+                  <text x="210" y="88" class="svg-label-violet">B(r)</text>
+                </g>
+                <!-- Légende ⊙ / ⊗ -->
+                <g transform="translate(275, 55)">
+                  <rect x="0" y="0" width="122" height="140" rx="6" class="svg-zone-fill" fill-opacity="0.35"/>
+                  <circle cx="28" cy="36" r="11" class="svg-amber"/>
+                  <circle cx="28" cy="36" r="3.5" class="svg-amber-fill"/>
+                  <text x="48" y="40" class="svg-label">⊙ Sortant</text>
+                  <circle cx="28" cy="84" r="11" class="svg-amber"/>
+                  <line x1="21" y1="77" x2="35" y2="91" class="svg-amber"/>
+                  <line x1="35" y1="77" x2="21" y2="91" class="svg-amber"/>
+                  <text x="48" y="88" class="svg-label">⊗ Entrant</text>
+                  <text x="14" y="122" class="svg-label-mono">Pouce = I</text>
+                </g>
+              </g>
+              <g id="rhr-scene-loop" style="display:none;">
+                <circle cx="155" cy="125" r="68" class="svg-amber"/>
+                <circle cx="155" cy="125" r="14" class="svg-zone-fill"/>
+                <circle cx="155" cy="125" r="4" class="svg-violet-fill"/>
+                <text x="155" y="156" text-anchor="middle" class="svg-label-violet">B au centre (⊙)</text>
+                <g id="rhr-loop-pulse">
+                  <circle cx="223" cy="125" r="5" class="svg-amber-fill"/>
+                  <line x1="223" y1="125" x2="223" y2="92" class="svg-amber" marker-end="url(#arr-amber-1)"/>
+                  <text x="234" y="96" class="svg-label-amber">I</text>
+                </g>
+                <g transform="translate(275, 55)">
+                  <rect x="0" y="0" width="122" height="140" rx="6" class="svg-zone-fill" fill-opacity="0.35"/>
+                  <text x="12" y="34" class="svg-label-amber">Sens trigo (+)</text>
+                  <text x="12" y="54" class="svg-label">Doigts selon I</text>
+                  <text x="12" y="80" class="svg-label-violet">Pouce = B (⊙)</text>
+                  <text x="12" y="114" class="svg-label-mono">I inversé → ⊗</text>
+                </g>
+              </g>
+            </svg>
+            <p class="viz-caption" id="rhr-caption">Fil rectiligne : pouce sur I (⊙) → les lignes de champ B tournent dans le sens trigonométrique.</p>
+          </div>
+        </article>
+
+        <!-- Outil 2 : Symétries, antisymétries & invariances -->
+        <article class="split-module">
+          <div class="split-text">
+            <h3>2. Symétries, antisymétries &amp; invariances</h3>
+            <ul class="clean-list">
+              <li><strong>Pseudo-vecteur :</strong> $\vec{B}$ est issu d'un produit vectoriel, sa transformation miroir s'inverse par rapport à un vrai vecteur.</li>
+              <li><strong>Plan de symétrie $\Pi$ des courants :</strong> $\Pi$ est un plan d'antisymétrie pour $\vec{B}$ $\implies$ $\vec{B}(M) \perp \Pi$.</li>
+              <li><strong>Plan d'antisymétrie $\Pi^*$ des courants :</strong> $\Pi^*$ est un plan de symétrie pour $\vec{B}$ $\implies$ $\vec{B}(M) \in \Pi^*$.</li>
+              <li><strong>Invariances cylindriques :</strong> translation selon $(Oz)$ ($\partial/\partial z = 0$) et rotation autour de $(Oz)$ ($\partial/\partial\theta = 0$) $\implies$ $B$ ne dépend que de $r$.</li>
+            </ul>
+            <div class="formula-strip">
+              $$\vec{B}(M) = B(r)\,\vec{e}_\theta \;\text{ (fil / câble)} \qquad \vec{B}(M) = B(r)\,\vec{e}_z \;\text{ (cylindre tournant / solénoïde)}$$
+            </div>
+            <p class="reflex-note"><strong>Réflexe :</strong> Pour trouver la direction de $\vec{B}$, il suffit d'un seul plan $\Pi$ (perpendiculaire) ou de deux plans $\Pi^*$ sécants (leur intersection).</p>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-toolbar">
+              <div class="viz-btn-group">
+                <button type="button" class="viz-btn is-active" id="sym-mode-sym" onclick="setSymMode('sym')">Plan de symétrie Π</button>
+                <button type="button" class="viz-btn" id="sym-mode-anti" onclick="setSymMode('anti')">Plan d'antisymétrie Π*</button>
+              </div>
+              <div class="viz-btn-group">
+                <button type="button" class="viz-btn" data-anim-toggle="sym" onclick="toggleAnim('sym')">Pause</button>
+                <button type="button" class="viz-btn" data-speed-btn="sym" onclick="cycleSpeed('sym')">1×</button>
+              </div>
+            </div>
+            <svg id="svg-sym" class="viz-svg" viewBox="0 0 420 250" role="img" aria-label="Symétrie et antisymétrie du champ magnétique">
+              <defs>
+                <marker id="arr-blue-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-primary-fill"/>
+                </marker>
+                <marker id="arr-violet-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-violet-fill"/>
+                </marker>
+                <marker id="arr-amber-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-amber-fill"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="420" height="250" class="svg-bg-rect"/>
+              <!-- Plan vertical au milieu -->
+              <line x1="210" y1="24" x2="210" y2="226" class="svg-primary" stroke-dasharray="6 4"/>
+              <text x="210" y="18" text-anchor="middle" class="svg-label-primary" id="sym-plane-title">Plan Π (symétrie des courants)</text>
+
+              <!-- Courant gauche -->
+              <line x1="115" y1="185" x2="115" y2="65" class="svg-amber" marker-end="url(#arr-amber-2)"/>
+              <text x="95" y="128" class="svg-label-amber">I</text>
+
+              <!-- Courant droit (symétrique ou inversé) -->
+              <g id="sym-right-sym">
+                <line x1="305" y1="185" x2="305" y2="65" class="svg-amber" marker-end="url(#arr-amber-2)"/>
+                <text x="320" y="128" class="svg-label-amber">I'</text>
+                <!-- Point M sur le plan -->
+                <circle cx="210" cy="125" r="4.5" class="svg-violet-fill"/>
+                <text x="195" y="114" class="svg-label">M</text>
+                <!-- B perpendiculaire au plan -->
+                <line x1="210" y1="125" x2="285" y2="125" class="svg-violet" marker-end="url(#arr-violet-2)" id="sym-b-vec"/>
+                <text x="255" y="144" class="svg-label-violet">B(M) ⊥ Π</text>
+                <text x="210" y="242" text-anchor="middle" class="svg-label-mono">Composante dans Π annulée</text>
+              </g>
+
+              <g id="sym-right-anti" style="display:none;">
+                <line x1="305" y1="65" x2="305" y2="185" class="svg-amber" marker-end="url(#arr-amber-2)"/>
+                <text x="320" y="128" class="svg-label-amber">-I'</text>
+                <circle cx="210" cy="125" r="4.5" class="svg-violet-fill"/>
+                <text x="194" y="129" class="svg-label">M</text>
+                <!-- B contenu dans le plan -->
+                <line x1="210" y1="125" x2="210" y2="55" class="svg-violet" marker-end="url(#arr-violet-2)" id="sym-b-vec-anti"/>
+                <text x="224" y="75" class="svg-label-violet">B(M) ∈ Π*</text>
+                <text x="210" y="242" text-anchor="middle" class="svg-label-mono">Composante ⊥ à Π* annulée</text>
+              </g>
+            </svg>
+            <p class="viz-caption" id="sym-caption">Plan Π : les courants symétriques annulent B dans le plan → B(M) est perpendiculaire à Π.</p>
+          </div>
+        </article>
+
+        <!-- Outil 3 : Biot-Savart & Principe de superposition -->
+        <article class="split-module">
+          <div class="split-text">
+            <h3>3. Biot-Savart &amp; Principe de superposition</h3>
+            <ul class="clean-list">
+              <li><strong>Vecteur $\overrightarrow{PM}$ :</strong> toujours dirigé de l'élément de courant $P$ <em>vers</em> le point de mesure $M$.</li>
+              <li><strong>Trièdre direct :</strong> $(I\,d\vec{l},\, \overrightarrow{PM},\, d\vec{B})$ est direct ; $d\vec{B}$ est perpendiculaire au plan $(d\vec{l}, \overrightarrow{PM})$.</li>
+              <li><strong>Superposition :</strong> si le circuit comporte plusieurs tronçons, additionner vectoriellement leurs champs : $\vec{B}_{\text{tot}} = \sum \vec{B}_i$.</li>
+            </ul>
+            <div class="formula-strip">
+              $$\vec{B}(M) = \int_{P\in L} \frac{\mu_0}{4\pi}\frac{I\,d\vec{l}\wedge\overrightarrow{PM}}{PM^3} \qquad \text{avec }\; \overrightarrow{PM} = -x\vec{i} + a\vec{j}$$
+            </div>
+            <p class="reflex-note"><strong>Réflexe :</strong> Déplacez le curseur $P$ ci-contre : si $\theta = 0$ ($P=H$), $PM = a$ est minimal et la contribution $dB$ est maximale.</p>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-toolbar">
+              <span class="svg-label-mono">Trièdre direct (dℓ, PM, dB)</span>
+              <div class="viz-btn-group">
+                <button type="button" class="viz-btn" data-anim-toggle="bs" onclick="toggleAnim('bs')">Pause</button>
+                <button type="button" class="viz-btn" data-speed-btn="bs" onclick="cycleSpeed('bs')">1×</button>
+              </div>
+            </div>
+            <svg id="svg-bs" class="viz-svg" viewBox="0 0 420 250" role="img" aria-label="Vecteurs de la loi de Biot et Savart sur un segment">
+              <defs>
+                <marker id="arr-blue-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-primary-fill"/>
+                </marker>
+                <marker id="arr-violet-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-violet-fill"/>
+                </marker>
+                <marker id="arr-amber-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-amber-fill"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="420" height="250" class="svg-bg-rect"/>
+              <!-- Fil horizontal AB -->
+              <line x1="60" y1="185" x2="360" y2="185" class="svg-wire"/>
+              <text x="48" y="189" class="svg-label">A</text>
+              <text x="368" y="189" class="svg-label">B</text>
+              <!-- Projection H et point M -->
+              <line x1="210" y1="185" x2="210" y2="62" class="svg-axis" stroke-dasharray="4 4"/>
+              <circle cx="210" cy="185" r="3.5" class="svg-primary-fill"/>
+              <text x="210" y="204" text-anchor="middle" class="svg-label">H</text>
+              <circle cx="210" cy="62" r="5" class="svg-violet-fill"/>
+              <text x="222" y="58" class="svg-label-violet">M</text>
+              <text x="218" y="125" class="svg-label-mono">a</text>
+
+              <!-- Symbole dB sortant en M (i ^ j = k sortant ⊙) -->
+              <circle cx="268" cy="62" r="11" class="svg-violet"/>
+              <circle cx="268" cy="62" r="3.5" class="svg-violet-fill"/>
+              <text x="286" y="66" class="svg-label-violet">dB (⊙)</text>
+
+              <!-- Éléments dynamiques (P, dl, PM) -->
+              <circle id="bs-p-dot" cx="140" cy="185" r="5" class="svg-amber-fill"/>
+              <text id="bs-p-txt" x="140" y="204" text-anchor="middle" class="svg-label-amber">P(x)</text>
+              <line id="bs-dl-vec" x1="140" y1="185" x2="180" y2="185" class="svg-amber" marker-end="url(#arr-amber-3)"/>
+              <text id="bs-dl-txt" x="160" y="220" text-anchor="middle" class="svg-label-amber">I dℓ</text>
+              <line id="bs-pm-vec" x1="140" y1="185" x2="210" y2="62" class="svg-primary" marker-end="url(#arr-blue-3)"/>
+              <text id="bs-pm-txt" x="158" y="114" class="svg-label-primary">PM</text>
+            </svg>
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="bs-x-slider">Position x de l'élément P</label>
+                <span class="slider-val" id="bs-x-readout">x = -70 mm · θ = -30°</span>
+              </div>
+              <input type="range" id="bs-x-slider" min="-130" max="130" value="-70" oninput="onBsSliderInput(this.value)">
+            </div>
+          </div>
+        </article>
+
+        <!-- Outil 4 : Théorème d'Ampère & Équations locales -->
+        <article class="split-module">
+          <div class="split-text">
+            <h3>4. Théorème d'Ampère &amp; Équations locales</h3>
+            <ul class="clean-list">
+              <li><strong>Choix du contour $\Gamma$ :</strong> Cercle centré sur $(Oz)$ si $\vec{B}=B(r)\vec{e}_\theta$ ; Rectangle dans un plan méridien $(r,z)$ si $\vec{B}=B(r)\vec{e}_z$.</li>
+              <li><strong>Circulation :</strong> $d\vec{l}$ suit le sens de parcours choisi sur $\Gamma$ pour simplifier $\oint_\Gamma \vec{B}\cdot d\vec{l}$.</li>
+              <li><strong>Courant enlacé :</strong> somme algébrique des courants traversant $S$ (positifs s'ils suivent la main droite par rapport à $\Gamma$).</li>
+              <li><strong>Équations locales :</strong> via Stokes $\overrightarrow{\operatorname{rot}}\vec{B} = \mu_0\vec{j}$ et flux conservatif $\operatorname{div}\vec{B} = 0$.</li>
+            </ul>
+            <div class="formula-strip">
+              $$\oint_\Gamma \vec{B}\cdot d\vec{l} = \iint_S \overrightarrow{\operatorname{rot}}\vec{B}\cdot d\vec{S} = \mu_0 \iint_S \vec{j}\cdot d\vec{S} \qquad \oint_\Sigma \vec{B}\cdot d\vec{S} = 0 \iff \operatorname{div}\vec{B}=0$$
+            </div>
+            <p class="reflex-note"><strong>Réflexe :</strong> Sur un contour rectangulaire axial, les deux côtés radiaux ($\perp \vec{e}_z$) donnent toujours $0$ à la circulation.</p>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-toolbar">
+              <div class="viz-btn-group">
+                <button type="button" class="viz-btn is-active" id="amp-mode-circ" onclick="setAmpMode('circ')">Contour circulaire</button>
+                <button type="button" class="viz-btn" id="amp-mode-rect" onclick="setAmpMode('rect')">Contour rectangulaire</button>
+              </div>
+              <div class="viz-btn-group">
+                <button type="button" class="viz-btn" data-anim-toggle="amp" onclick="toggleAnim('amp')">Pause</button>
+                <button type="button" class="viz-btn" data-speed-btn="amp" onclick="cycleSpeed('amp')">1×</button>
+              </div>
+            </div>
+            <svg id="svg-amp" class="viz-svg" viewBox="0 0 420 250" role="img" aria-label="Choix du contour d'Ampère circulaire ou rectangulaire">
+              <defs>
+                <marker id="arr-blue-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-primary-fill"/>
+                </marker>
+                <marker id="arr-violet-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-violet-fill"/>
+                </marker>
+                <marker id="arr-amber-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-amber-fill"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="420" height="250" class="svg-bg-rect"/>
+
+              <g id="amp-scene-circ">
+                <circle cx="170" cy="125" r="72" class="svg-zone-fill" fill-opacity="0.25" stroke-dasharray="6 4"/>
+                <circle cx="170" cy="125" r="16" class="svg-zone-shell"/>
+                <circle cx="170" cy="125" r="4.5" class="svg-amber-fill"/>
+                <text x="170" y="156" text-anchor="middle" class="svg-label-amber">I_enlacé (⊙)</text>
+                <text x="170" y="42" text-anchor="middle" class="svg-label-primary">Contour Γ (rayon r)</text>
+                <g id="amp-circ-mover">
+                  <circle cx="242" cy="125" r="5" class="svg-primary-fill"/>
+                  <line x1="242" y1="125" x2="242" y2="85" class="svg-violet" marker-end="url(#arr-violet-4)"/>
+                  <text x="252" y="92" class="svg-label-violet">B // dℓ</text>
+                </g>
+                <g transform="translate(290, 68)">
+                  <text x="0" y="18" class="svg-label-primary">∮ B·dℓ = B(r)·2πr</text>
+                  <text x="0" y="46" class="svg-label-amber">I_enlacé = +I</text>
+                  <text x="0" y="78" class="svg-label-mono">Cas : fil infini,</text>
+                  <text x="0" y="96" class="svg-label-mono">câble coaxial</text>
+                </g>
+              </g>
+
+              <g id="amp-scene-rect" style="display:none;">
+                <!-- Lignes de champ axiales -->
+                <line x1="40" y1="95" x2="255" y2="95" class="svg-violet" marker-end="url(#arr-violet-4)"/>
+                <line x1="40" y1="125" x2="255" y2="125" class="svg-violet" marker-end="url(#arr-violet-4)"/>
+                <text x="50" y="84" class="svg-label-violet">B(r) e_z</text>
+                <!-- Courants traversants -->
+                <circle cx="150" cy="158" r="9" class="svg-amber"/>
+                <circle cx="150" cy="158" r="3" class="svg-amber-fill"/>
+                <circle cx="185" cy="158" r="9" class="svg-amber"/>
+                <circle cx="185" cy="158" r="3" class="svg-amber-fill"/>
+                <text x="167" y="180" text-anchor="middle" class="svg-label-amber">I_enlacé</text>
+                <!-- Contour rectangulaire -->
+                <rect x="105" y="110" width="125" height="96" class="svg-zone-fill" fill-opacity="0.22"/>
+                <circle id="amp-rect-mover" cx="105" cy="110" r="5" class="svg-primary-fill"/>
+                <text x="167" y="224" text-anchor="middle" class="svg-label-primary">Contour Γ (longueur L)</text>
+                <g transform="translate(270, 68)">
+                  <text x="0" y="18" class="svg-label-primary">Côtés verticaux = 0</text>
+                  <text x="0" y="44" class="svg-label-violet">Côté int. = B(r)·L</text>
+                  <text x="0" y="70" class="svg-label-mono">Côté ext. = B_ext·L</text>
+                  <text x="0" y="102" class="svg-label-mono">Cas : solénoïde,</text>
+                  <text x="0" y="118" class="svg-label-mono">cylindre tournant</text>
+                </g>
+              </g>
+            </svg>
+            <p class="viz-caption" id="amp-caption">Contour circulaire : dℓ est partout parallèle à B(r) e_θ ⇒ l'intégrale se simplifie en B(r)·2πr.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4 : LES CAS QUI REVIENNENT EN TD 1 & TD 2 -->
+    <section class="section" id="sec-4">
+      <div class="section-head">
+        <span class="section-label">Section 4 · Configurations récurrentes</span>
+        <h2 class="section-title">Les 4 cas classiques de <strong>TD 1 &amp; TD 2</strong></h2>
+        <p class="section-desc">Tableau comparatif pour choisir immédiatement la bonne formule, suivi de schémas interactifs.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Configuration</th>
+              <th>Symétrie / Invariance</th>
+              <th>Méthode rapide</th>
+              <th>Formule essentielle</th>
+              <th>Réflexe d'examen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Fil infini &amp; tronçon aligné</strong></td>
+              <td>Cylindrique : $\vec{B}=B(r)\vec{e}_\theta$</td>
+              <td>Ampère (cercle) ou Biot-Savart</td>
+              <td>$B = \frac{\mu_0 I}{2\pi r}$ (tronçon aligné : $\vec{0}$)</td>
+              <td>Tout fil dont le prolongement passe par $M$ vaut $\vec{0}$.</td>
+            </tr>
+            <tr>
+              <td><strong>Arcs &amp; spires concentriques</strong></td>
+              <td>Axe $(Oz)$ : $\vec{B}$ selon $\vec{k}$</td>
+              <td>Biot-Savart + Superposition</td>
+              <td>Spire : $\frac{\mu_0 I R^2}{2(R^2+z^2)^{3/2}}$ ; Arc $\alpha$ : $\frac{\mu_0 I \alpha}{4\pi R}$</td>
+              <td>Additionner avec signe ($\odot$ vs $\otimes$) selon le sens de $I$.</td>
+            </tr>
+            <tr>
+              <td><strong>Câble coaxial / Cylindre</strong></td>
+              <td>Cylindrique : $\vec{B}=B(r)\vec{e}_\theta$</td>
+              <td>Ampère par zones</td>
+              <td>$B(r) = \frac{\mu_0 I_{\text{enlacé}}}{2\pi r}$</td>
+              <td>Découper en zones ($r&lt;R_1$, etc.) et soustraire le retour.</td>
+            </tr>
+            <tr>
+              <td><strong>Solénoïde &amp; Raccordement</strong></td>
+              <td>Axiale : $\vec{B}=B(r)\vec{e}_z$</td>
+              <td>Ampère (rectangle) ou $\overrightarrow{\operatorname{rot}}\vec{B}=\mu_0\vec{j}$</td>
+              <td>$B_{\text{int}}=\mu_0 n I$ ; fini : $\frac{\mu_0 I n}{2}(\cos\alpha_2-\cos\alpha_1)$</td>
+              <td>Fixer la constante d'intégration par continuité en $r=R$.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cases-grid">
+        <!-- Cas 1 : Fil infini & Tronçon aligné -->
+        <article class="case-card">
+          <div class="case-header">
+            <h3>Fil infini &amp; Tronçon aligné nul</h3>
+            <span class="case-badge">TD 1 · Ex 1 &amp; 3</span>
+          </div>
+          <div class="viz-box">
+            <div class="viz-toolbar">
+              <span class="svg-label-mono">Décroissance en 1/r &amp; alignement</span>
+              <div class="viz-btn-group">
+                <button type="button" class="viz-btn" data-anim-toggle="wire" onclick="toggleAnim('wire')">Pause</button>
+                <button type="button" class="viz-btn" data-speed-btn="wire" onclick="cycleSpeed('wire')">1×</button>
+              </div>
+            </div>
+            <svg id="svg-case-wire" class="viz-svg" viewBox="0 0 420 220" role="img" aria-label="Fil infini et tronçon rectiligne aligné avec le point O">
+              <defs>
+                <marker id="arr-amber-c1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-amber-fill"/>
+                </marker>
+                <marker id="arr-violet-c1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-violet-fill"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="420" height="220" class="svg-bg-rect"/>
+              <!-- Moitié gauche : Fil infini -->
+              <line x1="95" y1="25" x2="95" y2="195" class="svg-wire"/>
+              <line x1="95" y1="150" x2="95" y2="85" class="svg-amber" marker-end="url(#arr-amber-c1)"/>
+              <text x="74" y="120" class="svg-label-amber">I</text>
+              <circle cx="145" cy="110" r="9" class="svg-violet"/>
+              <line x1="139" y1="104" x2="151" y2="116" class="svg-violet"/>
+              <line x1="151" y1="104" x2="139" y2="116" class="svg-violet"/>
+              <text x="159" y="114" class="svg-label-violet">B ∝ 1/r</text>
+              <line x1="95" y1="110" x2="133" y2="110" class="svg-axis" stroke-dasharray="3 3"/>
+              <text x="114" y="102" text-anchor="middle" class="svg-label-mono">r</text>
+
+              <!-- Séparateur -->
+              <line x1="215" y1="24" x2="215" y2="196" class="svg-grid-line"/>
+
+              <!-- Moitié droite : Tronçon aligné avec O -->
+              <line x1="240" y1="110" x2="330" y2="110" class="svg-wire"/>
+              <line x1="330" y1="110" x2="375" y2="110" class="svg-wire-muted"/>
+              <line x1="255" y1="110" x2="300" y2="110" class="svg-amber" marker-end="url(#arr-amber-c1)"/>
+              <circle cx="375" cy="110" r="5" class="svg-primary-fill"/>
+              <text x="375" y="96" text-anchor="middle" class="svg-label-primary">O</text>
+              <circle id="case-wire-pulse" cx="255" cy="110" r="4" class="svg-amber-fill"/>
+              <text x="315" y="148" text-anchor="middle" class="svg-label-amber">dℓ // PO ⇒ B(O) = 0</text>
+            </svg>
+          </div>
+          <div class="formula-strip">
+            $$B_{\text{fil infini}}(r) = \frac{\mu_0 I}{2\pi r} \qquad B_{\text{tronçon aligné}}(O) = 0$$
+          </div>
+          <p class="reflex-note"><strong>Réflexe :</strong> Avant de calculer l'intégrale d'un fil droit, vérifiez s'il pointe vers le point d'observation $O$ : si oui, il vaut $0$ !</p>
+        </article>
+
+        <!-- Cas 2 : Arcs & spires concentriques -->
+        <article class="case-card">
+          <div class="case-header">
+            <h3>Arcs &amp; demi-spires concentriques</h3>
+            <span class="case-badge">TD 1 &amp; 2 · Ex 2 &amp; 3</span>
+          </div>
+          <div class="viz-box">
+            <div class="viz-toolbar">
+              <span class="svg-label-mono">Superposition (a &lt; b, sens opposés)</span>
+              <div class="viz-btn-group">
+                <button type="button" class="viz-btn" data-anim-toggle="arcs" onclick="toggleAnim('arcs')">Pause</button>
+                <button type="button" class="viz-btn" data-speed-btn="arcs" onclick="cycleSpeed('arcs')">1×</button>
+              </div>
+            </div>
+            <svg id="svg-case-arcs" class="viz-svg" viewBox="0 0 420 220" role="img" aria-label="Deux demi-spires concentriques de rayons a et b">
+              <defs>
+                <marker id="arr-amber-c2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-amber-fill"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="420" height="220" class="svg-bg-rect"/>
+              <!-- Fils radiaux sur Ox -->
+              <line x1="65" y1="150" x2="125" y2="150" class="svg-wire"/>
+              <line x1="235" y1="150" x2="295" y2="150" class="svg-wire"/>
+              <!-- Demi-spire intérieure a = 55 -->
+              <path d="M 125 150 A 55 55 0 0 1 235 150" class="svg-primary" fill="none"/>
+              <!-- Demi-spire extérieure b = 115 -->
+              <path d="M 65 150 A 115 115 0 0 1 295 150" class="svg-violet" fill="none"/>
+              <!-- Centre O -->
+              <circle cx="180" cy="150" r="5" class="svg-amber-fill"/>
+              <text x="180" y="172" text-anchor="middle" class="svg-label">O</text>
+              <text x="150" y="114" class="svg-label-primary">a</text>
+              <text x="120" y="60" class="svg-label-violet">b</text>
+              <text x="95" y="172" text-anchor="middle" class="svg-label-mono">fil = 0</text>
+              <text x="265" y="172" text-anchor="middle" class="svg-label-mono">fil = 0</text>
+
+              <!-- Particules animées I -->
+              <circle id="arc-dot-a" cx="180" cy="95" r="4.5" class="svg-primary-fill"/>
+              <circle id="arc-dot-b" cx="180" cy="35" r="4.5" class="svg-violet-fill"/>
+
+              <!-- Résultat à droite -->
+              <g transform="translate(310, 56)">
+                <text x="0" y="18" class="svg-label-primary">B_a (⊙) : +1/a</text>
+                <text x="0" y="46" class="svg-label-violet">B_b (⊗) : -1/b</text>
+                <text x="0" y="80" class="svg-label-amber">a &lt; b ⇒ B_T ⊙</text>
+              </g>
+            </svg>
+          </div>
+          <div class="formula-strip">
+            $$\vec{B}_{\text{spire}}(z) = \frac{\mu_0 I R^2}{2(R^2+z^2)^{3/2}}\vec{k} \qquad \vec{B}_T(O) = \frac{\mu_0 I}{4}\left(\frac{1}{a}-\frac{1}{b}\right)\vec{k}$$
+          </div>
+          <p class="reflex-note"><strong>Réflexe :</strong> Pour la spire sur l'axe, les composantes radiales $d\vec{B}_r$ s'annulent par symétrie ; seul le terme sur $\vec{k}$ survit.</p>
+        </article>
+
+        <!-- Cas 3 : Câble coaxial / Cylindre par zones -->
+        <article class="case-card">
+          <div class="case-header">
+            <h3>Câble coaxial &amp; Zones ($r$)</h3>
+            <span class="case-badge">TD 2 · Ex 1 &amp; 2</span>
+          </div>
+          <div class="viz-box">
+            <div class="viz-toolbar">
+              <span class="svg-label-mono">Explorez les 4 zones avec le rayon r</span>
+              <div class="viz-btn-group">
+                <button type="button" class="viz-btn" data-anim-toggle="coax" onclick="toggleAnim('coax')">Pause</button>
+                <button type="button" class="viz-btn" data-speed-btn="coax" onclick="cycleSpeed('coax')">1×</button>
+              </div>
+            </div>
+            <svg id="svg-case-coax" class="viz-svg" viewBox="0 0 420 220" role="img" aria-label="Coupe d'un câble coaxial avec contour d'Ampère variable">
+              <rect x="0" y="0" width="420" height="220" class="svg-bg-rect"/>
+              <!-- Coupe coaxiale centrée en (120, 110) -->
+              <circle cx="120" cy="110" r="88" class="svg-zone-shell"/>
+              <circle cx="120" cy="110" r="64" class="svg-bg-rect" stroke="var(--outline-variant)"/>
+              <circle cx="120" cy="110" r="32" class="svg-zone-fill"/>
+              <text x="120" y="114" text-anchor="middle" class="svg-label-primary">I (⊙)</text>
+              <text x="120" y="34" text-anchor="middle" class="svg-label-amber">-I (⊗)</text>
+
+              <!-- Contour dynamique Γ(r) -->
+              <circle id="coax-gamma" cx="120" cy="110" r="48" class="svg-violet" stroke-dasharray="5 3"/>
+              <circle id="coax-mover" cx="168" cy="110" r="4" class="svg-violet-fill"/>
+
+              <!-- Mini graphe B(r) à droite -->
+              <g transform="translate(238, 35)">
+                <line x1="0" y1="135" x2="160" y2="135" class="svg-axis"/>
+                <line x1="0" y1="135" x2="0" y2="10" class="svg-axis"/>
+                <text x="155" y="152" class="svg-label-mono">r</text>
+                <text x="-8" y="16" class="svg-label-mono">B</text>
+                <!-- Courbe B(r) -->
+                <polyline points="0,135 32,35 64,85 88,135 150,135" class="svg-primary"/>
+                <line id="coax-graph-cursor" x1="48" y1="135" x2="48" y2="20" class="svg-violet" stroke-dasharray="3 3"/>
+                <text x="32" y="152" text-anchor="middle" class="svg-label-mono">R₁</text>
+                <text x="64" y="152" text-anchor="middle" class="svg-label-mono">R₂</text>
+                <text x="88" y="152" text-anchor="middle" class="svg-label-mono">R₃</text>
+              </g>
+            </svg>
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="coax-r-slider">Rayon r du contour Γ</label>
+                <span class="slider-val" id="coax-r-readout">r = 48 (Zone 2 : R₁ &lt; r &lt; R₂)</span>
+              </div>
+              <input type="range" id="coax-r-slider" min="8" max="106" value="48" oninput="onCoaxSliderInput(this.value)">
+            </div>
+            <div class="coax-readout">
+              <div><span class="coax-cell-label">Zone</span><span class="coax-cell-val" id="coax-zone-txt">R₁ &lt; r &lt; R₂</span></div>
+              <div><span class="coax-cell-label">I_enlacé</span><span class="coax-cell-val" id="coax-i-txt">+I</span></div>
+              <div><span class="coax-cell-label">Champ B(r)</span><span class="coax-cell-val" id="coax-b-txt">μ₀I / (2πr)</span></div>
+            </div>
+          </div>
+          <div class="formula-strip">
+            $$\text{Coaxial : } B(r)=\frac{\mu_0 I_{\text{enlacé}}}{2\pi r} \qquad \text{Cylindre tournant : } B_{\text{int}}(r)=\frac{\mu_0\rho\omega}{2}(R^2-r^2)$$
+          </div>
+          <p class="reflex-note"><strong>Réflexe :</strong> À l'extérieur d'un câble coaxial ($r &gt; R_3$), les courants $+I$ et $-I$ se compensent $\implies I_{\text{enlacé}} = 0 \implies B = 0$.</p>
+        </article>
+
+        <!-- Cas 4 : Solénoïde & Raccordement -->
+        <article class="case-card">
+          <div class="case-header">
+            <h3>Solénoïde &amp; Raccordement aux limites</h3>
+            <span class="case-badge">Cours · Ampère</span>
+          </div>
+          <div class="viz-box">
+            <div class="viz-toolbar">
+              <span class="svg-label-mono">Champ axial uniforme &amp; condition limite</span>
+              <div class="viz-btn-group">
+                <button type="button" class="viz-btn" data-anim-toggle="sol" onclick="toggleAnim('sol')">Pause</button>
+                <button type="button" class="viz-btn" data-speed-btn="sol" onclick="cycleSpeed('sol')">1×</button>
+              </div>
+            </div>
+            <svg id="svg-case-sol" class="viz-svg" viewBox="0 0 420 220" role="img" aria-label="Solénoïde en coupe longitudinale avec contour rectangulaire">
+              <defs>
+                <marker id="arr-violet-c4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-violet-fill"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="420" height="220" class="svg-bg-rect"/>
+              <!-- Spires du haut (⊗) et du bas (⊙) -->
+              <g id="sol-windings">
+                <circle cx="80" cy="56" r="8" class="svg-amber"/><line x1="75" y1="51" x2="85" y2="61" class="svg-amber"/><line x1="85" y1="51" x2="75" y2="61" class="svg-amber"/>
+                <circle cx="120" cy="56" r="8" class="svg-amber"/><line x1="115" y1="51" x2="125" y2="61" class="svg-amber"/><line x1="125" y1="51" x2="115" y2="61" class="svg-amber"/>
+                <circle cx="160" cy="56" r="8" class="svg-amber"/><line x1="155" y1="51" x2="165" y2="61" class="svg-amber"/><line x1="165" y1="51" x2="155" y2="61" class="svg-amber"/>
+                <circle cx="200" cy="56" r="8" class="svg-amber"/><line x1="195" y1="51" x2="205" y2="61" class="svg-amber"/><line x1="205" y1="51" x2="195" y2="61" class="svg-amber"/>
+                <circle cx="240" cy="56" r="8" class="svg-amber"/><line x1="235" y1="51" x2="245" y2="61" class="svg-amber"/><line x1="245" y1="51" x2="235" y2="61" class="svg-amber"/>
+                <circle cx="280" cy="56" r="8" class="svg-amber"/><line x1="275" y1="51" x2="285" y2="61" class="svg-amber"/><line x1="285" y1="51" x2="275" y2="61" class="svg-amber"/>
+
+                <circle cx="80" cy="164" r="8" class="svg-amber"/><circle cx="80" cy="164" r="2.8" class="svg-amber-fill"/>
+                <circle cx="120" cy="164" r="8" class="svg-amber"/><circle cx="120" cy="164" r="2.8" class="svg-amber-fill"/>
+                <circle cx="160" cy="164" r="8" class="svg-amber"/><circle cx="160" cy="164" r="2.8" class="svg-amber-fill"/>
+                <circle cx="200" cy="164" r="8" class="svg-amber"/><circle cx="200" cy="164" r="2.8" class="svg-amber-fill"/>
+                <circle cx="240" cy="164" r="8" class="svg-amber"/><circle cx="240" cy="164" r="2.8" class="svg-amber-fill"/>
+                <circle cx="280" cy="164" r="8" class="svg-amber"/><circle cx="280" cy="164" r="2.8" class="svg-amber-fill"/>
+              </g>
+              <!-- Lignes de champ internes -->
+              <line x1="55" y1="90" x2="310" y2="90" class="svg-violet" marker-end="url(#arr-violet-c4)"/>
+              <line x1="55" y1="110" x2="310" y2="110" class="svg-violet" marker-end="url(#arr-violet-c4)"/>
+              <line x1="55" y1="130" x2="310" y2="130" class="svg-violet" marker-end="url(#arr-violet-c4)"/>
+
+              <!-- Contour rectangulaire -->
+              <rect x="115" y="26" width="130" height="74" class="svg-zone-fill" fill-opacity="0.22"/>
+              <circle id="sol-mover" cx="115" cy="26" r="4.5" class="svg-primary-fill"/>
+
+              <g transform="translate(322, 68)">
+                <text x="0" y="16" class="svg-label-violet">B_int = μ₀ n I</text>
+                <text x="0" y="42" class="svg-label-mono">B_ext = 0</text>
+                <text x="0" y="72" class="svg-label-primary">n = N / L</text>
+                <text x="0" y="98" class="svg-label-amber">L ≫ D</text>
+              </g>
+            </svg>
+          </div>
+          <div class="formula-strip">
+            $$\vec{B}_{\text{solénoïde}} = \frac{\mu_0 I n}{2}(\cos\alpha_2 - \cos\alpha_1)\vec{k} \xrightarrow{L \gg D} B_{\text{int}} = \mu_0 n I$$
+          </div>
+          <p class="reflex-note"><strong>Réflexe :</strong> Pour un volume de courant ($\vec{j}_s = \vec{0}$), $\vec{B}$ reste continu en $r = R$ ; une nappe surfacique ($\vec{j}_s \neq \vec{0}$) crée une discontinuité $\mu_0 j_s$.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 5 : PIÈGES CLASSIQUES & QCM EXPRESS -->
+    <section class="section" id="sec-5">
+      <div class="section-head">
+        <span class="section-label">Section 5 · Vigilance &amp; Validation</span>
+        <h2 class="section-title">Pièges classiques &amp; <strong>QCM Express</strong></h2>
+        <p class="section-desc">Évitez les 5 fautes qui coûtent des points, puis testez vos réflexes sur 8 questions rapides.</p>
+      </div>
+
+      <div class="traps-grid">
+        <article class="trap-card">
+          <h3 class="trap-title">1. Confondre $I$ et $I_{\text{enlacé}}$</h3>
+          <p class="trap-body">Dans Ampère, on ne compte que le courant qui traverse la surface limitée par $\Gamma$ (ex. facteur $r^2/R_1^2$ dans un fil plein).</p>
+        </article>
+        <article class="trap-card">
+          <h3 class="trap-title">2. Oublier le signe de $d\vec{l}$ ou $\vec{k}$</h3>
+          <p class="trap-body">Vérifiez toujours le trièdre $(\vec{i}, \vec{j}, \vec{k})$ du sujet : si $\vec{i}\wedge\vec{j}$ pointe vers l'intérieur ($\otimes$), alors $+\vec{k}$ est entrant.</p>
+        </article>
+        <article class="trap-card">
+          <h3 class="trap-title">3. Intégrer un tronçon aligné</h3>
+          <p class="trap-body">Si le fil droit (ou son prolongement) passe par le point $M$, $d\vec{l}\wedge\overrightarrow{PM} = \vec{0}$ : écrivez directement $\vec{B} = \vec{0}$.</p>
+        </article>
+        <article class="trap-card">
+          <h3 class="trap-title">4. Négliger la constante d'intégration</h3>
+          <p class="trap-body">En intégrant $\overrightarrow{\operatorname{rot}}\vec{B}=\mu_0\vec{j}$, raccordez toujours la constante à la frontière (ex. $B(R)=B_{\text{ext}}(R)$).</p>
+        </article>
+        <article class="trap-card">
+          <h3 class="trap-title">5. Inverser $\Pi$ et $\Pi^*$ pour $\vec{B}$</h3>
+          <p class="trap-body">$\vec{B}$ est un pseudo-vecteur : $\vec{B} \perp \Pi$ (plan de symétrie des courants) et $\vec{B} \in \Pi^*$ (plan d'antisymétrie).</p>
+        </article>
+      </div>
+
+      <div class="qcm-panel">
+        <div class="qcm-topbar">
+          <div>
+            <h3 style="margin:0; font-family:var(--font-headline); font-weight:500;">Mini-QCM d'auto-évaluation</h3>
+            <span style="font-size:0.9rem; color:var(--on-surface-variant);">Cliquez sur une réponse pour voir la justification immédiate.</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:var(--space-sm);">
+            <span class="qcm-score-pill" id="qcm-score-pill">Score : 0 / 8</span>
+            <button type="button" class="qcm-reset-btn" id="qcm-reset-btn" onclick="resetQcm(this)">Réinitialiser</button>
+          </div>
+        </div>
+        <div class="qcm-list" id="qcm-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Synthèse de révision · Chapitre I : Magnétostatique (essentiel des TD N°1 et N°2)</span>
+    <span>Formules : $\vec{B}$ en Tesla ($\text{T}$), $\mu_0 = 4\pi \times 10^{-7}\text{ H}\cdot\text{m}^{-1}$</span>
+  </footer>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================
+    // 1. ÉTAT GLOBAL & PERSISTANCE (notebookAppApi)
+    // =========================================================
+    const appState = {
+      theme: `light`,
+      qcmAnswers: {},
+      rhrMode: `wire`,
+      symMode: `sym`,
+      ampMode: `circ`,
+      bsX: -70,
+      coaxR: 48
+    };
+
+    const animControllers = {
+      rhr: { playing: true, speed: 1, phase: 0 },
+      sym: { playing: true, speed: 1, phase: 0 },
+      bs: { playing: true, speed: 1, phase: 0 },
+      amp: { playing: true, speed: 1, phase: 0 },
+      wire: { playing: true, speed: 1, phase: 0 },
+      arcs: { playing: true, speed: 1, phase: 0 },
+      coax: { playing: true, speed: 1, phase: 0 },
+      sol: { playing: true, speed: 1, phase: 0 }
+    };
+
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            theme: appState.theme,
+            qcmAnswers: appState.qcmAnswers
+          });
+        }
+      } catch (err) {
+        // Ignorer silencieusement si hors environnement shim
+      }
+    }
+
+    async function loadInitialState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.theme === `dark` || saved.theme === `light`) {
+              applyTheme(saved.theme, false);
+            }
+            if (saved.qcmAnswers && typeof saved.qcmAnswers === `object`) {
+              appState.qcmAnswers = saved.qcmAnswers;
+            }
+          }
+        }
+      } catch (err) {
+        // Fallback par défaut
+      }
+    }
+
+    // =========================================================
+    // 2. THÈME JOUR / NUIT & BARRE DE PROGRESSION
+    // =========================================================
+    function applyTheme(mode, shouldSave) {
+      appState.theme = mode === `dark` ? `dark` : `light`;
+      document.documentElement.setAttribute(`data-theme`, appState.theme);
+      const label = document.getElementById(`theme-label`);
+      if (label) {
+        label.textContent = appState.theme === `dark` ? `Mode Jour` : `Mode Nuit`;
+      }
+      if (shouldSave) saveAppState();
+    }
+
+    function toggleTheme() {
+      const next = appState.theme === `dark` ? `light` : `dark`;
+      applyTheme(next, true);
+    }
+
+    function updateScrollProgress() {
+      const docEl = document.documentElement;
+      const scrollTop = window.scrollY || docEl.scrollTop || 0;
+      const scrollHeight = (docEl.scrollHeight || 1) - (window.innerHeight || 0);
+      const ratio = scrollHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 0;
+      const fill = document.getElementById(`scroll-progress-fill`);
+      if (fill && Number.isFinite(ratio)) {
+        fill.style.width = `${ratio.toFixed(1)}%`;
+      }
+
+      // Mise à jour lien actif dans le header
+      const sections = [`sec-1`, `sec-2`, `sec-3`, `sec-4`, `sec-5`];
+      let currentId = `sec-1`;
+      for (let i = 0; i < sections.length; i++) {
+        const sec = document.getElementById(sections[i]);
+        if (sec) {
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= 160) currentId = sections[i];
+        }
+      }
+      const links = document.querySelectorAll(`.nav-link`);
+      links.forEach(function (lnk) {
+        const href = lnk.getAttribute(`href`);
+        if (href === `#${currentId}`) {
+          lnk.classList.add(`is-active`);
+        } else {
+          lnk.classList.remove(`is-active`);
+        }
+      });
+    }
+
+    // =========================================================
+    // 3. KATEX RENDER HELPER
+    // =========================================================
+    function renderMathSafe(rootEl) {
+      const target = rootEl || document.body;
+      if (typeof window.renderMathInElement === `function`) {
+        try {
+          window.renderMathInElement(target, {
+            delimiters: [
+              { left: `$$`, right: `$$`, display: true },
+              { left: `$`, right: `$`, display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {
+          // Ne pas bloquer l'affichage si KaTeX échoue
+        }
+      }
+    }
+
+    // =========================================================
+    // 4. CONTRÔLES INTERACTIFS DES SCHÉMAS SVG
+    // =========================================================
+    function safeNum(val, fallback) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function toggleAnim(key) {
+      const ctrl = animControllers[key];
+      if (!ctrl) return;
+      ctrl.playing = !ctrl.playing;
+      const btn = document.querySelector(`[data-anim-toggle="${key}"]`);
+      if (btn) btn.textContent = ctrl.playing ? `Pause` : `Lecture`;
+    }
+
+    function cycleSpeed(key) {
+      const ctrl = animControllers[key];
+      if (!ctrl) return;
+      const speeds = [0.5, 1, 2];
+      const idx = speeds.indexOf(ctrl.speed);
+      ctrl.speed = speeds[(idx + 1) % speeds.length];
+      const btn = document.querySelector(`[data-speed-btn="${key}"]`);
+      if (btn) btn.textContent = `${ctrl.speed}×`;
+    }
+
+    function setRhrMode(mode) {
+      appState.rhrMode = mode;
+      const wireScene = document.getElementById(`rhr-scene-wire`);
+      const loopScene = document.getElementById(`rhr-scene-loop`);
+      const btnWire = document.getElementById(`rhr-mode-wire`);
+      const btnLoop = document.getElementById(`rhr-mode-loop`);
+      const cap = document.getElementById(`rhr-caption`);
+      if (wireScene) wireScene.style.display = mode === `wire` ? `block` : `none`;
+      if (loopScene) loopScene.style.display = mode === `loop` ? `block` : `none`;
+      if (btnWire) btnWire.classList.toggle(`is-active`, mode === `wire`);
+      if (btnLoop) btnLoop.classList.toggle(`is-active`, mode === `loop`);
+      if (cap) {
+        cap.textContent = mode === `wire`
+          ? `Fil rectiligne : pouce sur I (⊙) → les lignes de champ B tournent dans le sens trigonométrique.`
+          : `Spire / Arc : doigts le long de I (sens trigo) → le pouce indique B sortant (⊙) au centre.`;
+      }
+    }
+
+    function setSymMode(mode) {
+      appState.symMode = mode;
+      const sSym = document.getElementById(`sym-right-sym`);
+      const sAnti = document.getElementById(`sym-right-anti`);
+      const bSym = document.getElementById(`sym-mode-sym`);
+      const bAnti = document.getElementById(`sym-mode-anti`);
+      const title = document.getElementById(`sym-plane-title`);
+      const cap = document.getElementById(`sym-caption`);
+      if (sSym) sSym.style.display = mode === `sym` ? `block` : `none`;
+      if (sAnti) sAnti.style.display = mode === `anti` ? `block` : `none`;
+      if (bSym) bSym.classList.toggle(`is-active`, mode === `sym`);
+      if (bAnti) bAnti.classList.toggle(`is-active`, mode === `anti`);
+      if (title) title.textContent = mode === `sym` ? `Plan Π (symétrie des courants)` : `Plan Π* (antisymétrie des courants)`;
+      if (cap) {
+        cap.textContent = mode === `sym`
+          ? `Plan Π : les courants symétriques annulent B dans le plan → B(M) est perpendiculaire à Π.`
+          : `Plan Π* : les courants inversés annulent la composante normale → B(M) appartient à Π*.`;
+      }
+    }
+
+    function setAmpMode(mode) {
+      appState.ampMode = mode;
+      const sCirc = document.getElementById(`amp-scene-circ`);
+      const sRect = document.getElementById(`amp-scene-rect`);
+      const bCirc = document.getElementById(`amp-mode-circ`);
+      const bRect = document.getElementById(`amp-mode-rect`);
+      const cap = document.getElementById(`amp-caption`);
+      if (sCirc) sCirc.style.display = mode === `circ` ? `block` : `none`;
+      if (sRect) sRect.style.display = mode === `rect` ? `block` : `none`;
+      if (bCirc) bCirc.classList.toggle(`is-active`, mode === `circ`);
+      if (bRect) bRect.classList.toggle(`is-active`, mode === `rect`);
+      if (cap) {
+        cap.textContent = mode === `circ`
+          ? `Contour circulaire : dℓ est partout parallèle à B(r) e_θ ⇒ l'intégrale se simplifie en B(r)·2πr.`
+          : `Contour rectangulaire : seuls les côtés parallèles à B(r) e_z contribuent ; les côtés radiaux donnent 0.`;
+      }
+    }
+
+    function onBsSliderInput(val) {
+      const xVal = safeNum(val, -70);
+      appState.bsX = xVal;
+      // Lorsqu'on manipule manuellement le curseur, on met en pause le balayage auto pour garder le contrôle
+      if (animControllers.bs.playing) {
+        toggleAnim(`bs`);
+      }
+      updateBsGeometry(xVal);
+    }
+
+    function updateBsGeometry(xOffset) {
+      const xSafe = Math.max(-135, Math.min(135, safeNum(xOffset, -70)));
+      const px = 210 + xSafe;
+      const py = 185;
+      const aPx = 123; // 185 - 62
+      const thetaRad = Math.atan2(xSafe, aPx);
+      const thetaDeg = Math.round((thetaRad * 180) / Math.PI);
+
+      const pDot = document.getElementById(`bs-p-dot`);
+      const pTxt = document.getElementById(`bs-p-txt`);
+      const dlVec = document.getElementById(`bs-dl-vec`);
+      const dlTxt = document.getElementById(`bs-dl-txt`);
+      const pmVec = document.getElementById(`bs-pm-vec`);
+      const pmTxt = document.getElementById(`bs-pm-txt`);
+      const readout = document.getElementById(`bs-x-readout`);
+
+      if (pDot) pDot.setAttribute(`cx`, px.toFixed(1));
+      if (pTxt) pTxt.setAttribute(`x`, px.toFixed(1));
+      if (dlVec) {
+        dlVec.setAttribute(`x1`, px.toFixed(1));
+        dlVec.setAttribute(`x2`, (px + 40).toFixed(1));
+      }
+      if (dlTxt) dlTxt.setAttribute(`x`, (px + 20).toFixed(1));
+      if (pmVec) {
+        pmVec.setAttribute(`x1`, px.toFixed(1));
+        pmVec.setAttribute(`y1`, py.toFixed(1));
+      }
+      if (pmTxt) {
+        const midX = (px + 210) / 2 - 14;
+        const midY = (py + 62) / 2;
+        pmTxt.setAttribute(`x`, midX.toFixed(1));
+        pmTxt.setAttribute(`y`, midY.toFixed(1));
+      }
+      if (readout) {
+        readout.textContent = `x = ${Math.round(xSafe)} mm · θ = ${thetaDeg}°`;
+      }
+    }
+
+    function onCoaxSliderInput(val) {
+      const rSafe = Math.max(8, Math.min(106, safeNum(val, 48)));
+      appState.coaxR = rSafe;
+      updateCoaxGeometry(rSafe);
+    }
+
+    function updateCoaxGeometry(rVal) {
+      const rSafe = Math.max(8, Math.min(106, safeNum(rVal, 48)));
+      const gamma = document.getElementById(`coax-gamma`);
+      if (gamma) gamma.setAttribute(`r`, rSafe.toFixed(1));
+
+      // Mise à jour curseur sur le graphe B(r) : r=32 -> x=32, r=64 -> x=64, r=88 -> x=88
+      const gx = Math.min(150, rSafe);
+      const cursor = document.getElementById(`coax-graph-cursor`);
+      if (cursor) {
+        cursor.setAttribute(`x1`, gx.toFixed(1));
+        cursor.setAttribute(`x2`, gx.toFixed(1));
+      }
+
+      let zoneTxt = ``;
+      let iTxt = ``;
+      let bTxt = ``;
+      if (rSafe < 32) {
+        zoneTxt = `r < R₁ (cœur)`;
+        iTxt = `I·(r² / R₁²)`;
+        bTxt = `(μ₀ I r) / (2π R₁²)`;
+      } else if (rSafe < 64) {
+        zoneTxt = `R₁ < r < R₂ (isolant)`;
+        iTxt = `+I`;
+        bTxt = `μ₀ I / (2π r)`;
+      } else if (rSafe <= 88) {
+        zoneTxt = `R₂ ≤ r ≤ R₃ (gaine)`;
+        iTxt = `I - I' (partiel)`;
+        bTxt = `μ₀(I - I') / (2π r)`;
+      } else {
+        zoneTxt = `r > R₃ (extérieur)`;
+        iTxt = `+I - I = 0`;
+        bTxt = `0`;
+      }
+
+      const readout = document.getElementById(`coax-r-readout`);
+      const zEl = document.getElementById(`coax-zone-txt`);
+      const iEl = document.getElementById(`coax-i-txt`);
+      const bEl = document.getElementById(`coax-b-txt`);
+      if (readout) readout.textContent = `r = ${Math.round(rSafe)} (${zoneTxt})`;
+      if (zEl) zEl.textContent = zoneTxt;
+      if (iEl) iEl.textContent = iTxt;
+      if (bEl) bEl.textContent = bTxt;
+    }
+
+    // =========================================================
+    // 5. MOTEUR D'ANIMATION UNIFIÉ (requestAnimationFrame)
+    // =========================================================
+    let lastTimestamp = null;
+
+    function animateFrame(ts) {
+      if (lastTimestamp === null) lastTimestamp = ts;
+      const dt = Math.min(0.05, Math.max(0, (ts - lastTimestamp) / 1000));
+      lastTimestamp = ts;
+
+      try {
+        // 1. Règle de la main droite
+        if (animControllers.rhr.playing) {
+          animControllers.rhr.phase = (animControllers.rhr.phase + dt * 1.3 * animControllers.rhr.speed) % (Math.PI * 2);
+          const ang = animControllers.rhr.phase;
+          const deg = -((ang * 180) / Math.PI);
+          const orbit = document.getElementById(`rhr-wire-orbit`);
+          if (orbit && Number.isFinite(deg)) {
+            orbit.setAttribute(`transform`, `rotate(${deg.toFixed(2)} 150 125)`);
+          }
+          const pulse = document.getElementById(`rhr-loop-pulse`);
+          if (pulse && Number.isFinite(deg)) {
+            pulse.setAttribute(`transform`, `rotate(${deg.toFixed(2)} 155 125)`);
+          }
+        }
+
+        // 2. Symétries (oscillation douce de visualisation)
+        if (animControllers.sym.playing) {
+          animControllers.sym.phase = (animControllers.sym.phase + dt * 2.2 * animControllers.sym.speed) % (Math.PI * 2);
+          const shift = Math.sin(animControllers.sym.phase) * 6;
+          const bVec = document.getElementById(`sym-b-vec`);
+          const bAnti = document.getElementById(`sym-b-vec-anti`);
+          if (bVec && Number.isFinite(shift)) {
+            bVec.setAttribute(`x2`, (285 + shift).toFixed(1));
+          }
+          if (bAnti && Number.isFinite(shift)) {
+            bAnti.setAttribute(`y2`, (55 - shift).toFixed(1));
+          }
+        }
+
+        // 3. Biot-Savart (balayage doux de P si actif)
+        if (animControllers.bs.playing) {
+          animControllers.bs.phase = (animControllers.bs.phase + dt * 0.9 * animControllers.bs.speed) % (Math.PI * 2);
+          const xOsc = Math.sin(animControllers.bs.phase) * 105;
+          const slider = document.getElementById(`bs-x-slider`);
+          if (slider && Number.isFinite(xOsc)) {
+            slider.value = Math.round(xOsc);
+            updateBsGeometry(xOsc);
+          }
+        }
+
+        // 4. Ampère
+        if (animControllers.amp.playing) {
+          animControllers.amp.phase = (animControllers.amp.phase + dt * 1.4 * animControllers.amp.speed) % (Math.PI * 2);
+          const degAmp = -((animControllers.amp.phase * 180) / Math.PI);
+          const circMover = document.getElementById(`amp-circ-mover`);
+          if (circMover && Number.isFinite(degAmp)) {
+            circMover.setAttribute(`transform`, `rotate(${degAmp.toFixed(2)} 170 125)`);
+          }
+          // Contour rectangulaire (périmètre = 2*(125+96) = 442)
+          const tRect = (animControllers.amp.phase / (Math.PI * 2));
+          const rectMover = document.getElementById(`amp-rect-mover`);
+          if (rectMover && Number.isFinite(tRect)) {
+            let rx = 105, ry = 110;
+            if (tRect < 0.28) {
+              rx = 105 + (tRect / 0.28) * 125;
+              ry = 110;
+            } else if (tRect < 0.5) {
+              rx = 230;
+              ry = 110 + ((tRect - 0.28) / 0.22) * 96;
+            } else if (tRect < 0.78) {
+              rx = 230 - ((tRect - 0.5) / 0.28) * 125;
+              ry = 206;
+            } else {
+              rx = 105;
+              ry = 206 - ((tRect - 0.78) / 0.22) * 96;
+            }
+            rectMover.setAttribute(`cx`, rx.toFixed(1));
+            rectMover.setAttribute(`cy`, ry.toFixed(1));
+          }
+        }
+
+        // 5. Cas Fil & Tronçon aligné
+        if (animControllers.wire.playing) {
+          animControllers.wire.phase = (animControllers.wire.phase + dt * 1.2 * animControllers.wire.speed) % 1;
+          const pxWire = 240 + animControllers.wire.phase * 85;
+          const pulseWire = document.getElementById(`case-wire-pulse`);
+          if (pulseWire && Number.isFinite(pxWire)) {
+            pulseWire.setAttribute(`cx`, pxWire.toFixed(1));
+          }
+        }
+
+        // 6. Cas Demi-spires a & b
+        if (animControllers.arcs.playing) {
+          animControllers.arcs.phase = (animControllers.arcs.phase + dt * 0.6 * animControllers.arcs.speed) % 1;
+          const t = animControllers.arcs.phase;
+          // Arc a : sens horaire ou anti-horaire (de gauche à droite : angle pi -> 0)
+          const angA = Math.PI * (1 - t);
+          const ax = 180 + 55 * Math.cos(angA);
+          const ay = 150 - 55 * Math.sin(angA);
+          const dotA = document.getElementById(`arc-dot-a`);
+          if (dotA && Number.isFinite(ax) && Number.isFinite(ay)) {
+            dotA.setAttribute(`cx`, ax.toFixed(1));
+            dotA.setAttribute(`cy`, ay.toFixed(1));
+          }
+          // Arc b : sens inverse (de droite à gauche : angle 0 -> pi)
+          const angB = Math.PI * t;
+          const bx = 180 + 115 * Math.cos(angB);
+          const by = 150 - 115 * Math.sin(angB);
+          const dotB = document.getElementById(`arc-dot-b`);
+          if (dotB && Number.isFinite(bx) && Number.isFinite(by)) {
+            dotB.setAttribute(`cx`, bx.toFixed(1));
+            dotB.setAttribute(`cy`, by.toFixed(1));
+          }
+        }
+
+        // 7. Cas Coaxial (rotation particule sur contour Γ)
+        if (animControllers.coax.playing) {
+          animControllers.coax.phase = (animControllers.coax.phase + dt * 1.4 * animControllers.coax.speed) % (Math.PI * 2);
+          const rCoax = safeNum(appState.coaxR, 48);
+          const cx = 120 + rCoax * Math.cos(-animControllers.coax.phase);
+          const cy = 110 + rCoax * Math.sin(-animControllers.coax.phase);
+          const cMover = document.getElementById(`coax-mover`);
+          if (cMover && Number.isFinite(cx) && Number.isFinite(cy)) {
+            cMover.setAttribute(`cx`, cx.toFixed(1));
+            cMover.setAttribute(`cy`, cy.toFixed(1));
+          }
+        }
+
+        // 8. Cas Solénoïde
+        if (animControllers.sol.playing) {
+          animControllers.sol.phase = (animControllers.sol.phase + dt * 0.45 * animControllers.sol.speed) % 1;
+          const tsSol = animControllers.sol.phase;
+          const sMover = document.getElementById(`sol-mover`);
+          if (sMover && Number.isFinite(tsSol)) {
+            let sx = 115, sy = 26;
+            if (tsSol < 0.32) {
+              sx = 115 + (tsSol / 0.32) * 130;
+              sy = 26;
+            } else if (tsSol < 0.5) {
+              sx = 245;
+              sy = 26 + ((tsSol - 0.32) / 0.18) * 74;
+            } else if (tsSol < 0.82) {
+              sx = 245 - ((tsSol - 0.5) / 0.32) * 130;
+              sy = 100;
+            } else {
+              sx = 115;
+              sy = 100 - ((tsSol - 0.82) / 0.18) * 74;
+            }
+            sMover.setAttribute(`cx`, sx.toFixed(1));
+            sMover.setAttribute(`cy`, sy.toFixed(1));
+          }
+        }
+      } catch (err) {
+        // Garde anti-crash
+      }
+
+      window.requestAnimationFrame(animateFrame);
+    }
+
+    // =========================================================
+    // 6. QCM EXPRESS (8 QUESTIONS CIBLÉES)
+    // =========================================================
+    const qcmData = [
+      {
+        id: `q1`,
+        prompt: `1. Si un fil rectiligne est aligné avec le point $M$ (c'est-à-dire $d\\vec{l} \\parallel \\overrightarrow{PM}$), que vaut sa contribution $\\vec{B}(M)$ ?`,
+        options: [
+          `$\\vec{B}(M) = \\vec{0}$`,
+          `$B(M) = \\frac{\\mu_0 I}{2\\pi a}$`,
+          `$B(M) = \\frac{\\mu_0 I}{4\\pi a}$`
+        ],
+        correct: 0,
+        rationale: `Le produit vectoriel $d\\vec{l}\\wedge\\overrightarrow{PM}$ est nul lorsque deux vecteurs sont colinéaires.`
+      },
+      {
+        id: `q2`,
+        prompt: `2. $\\vec{B}$ étant un pseudo-vecteur, comment est-il orienté par rapport à un plan de symétrie $\\Pi$ des courants ?`,
+        options: [
+          `Contenu dans $\\Pi$ ($\\vec{B} \\in \\Pi$)`,
+          `Perpendiculaire à $\\Pi$ ($\\vec{B} \\perp \\Pi$)`,
+          `Toujours nul sur $\\Pi$`
+        ],
+        correct: 1,
+        rationale: `Un plan de symétrie $\\Pi$ des courants est un plan d'antisymétrie pour $\\vec{B}$, donc $\\vec{B}(M) \\perp \\Pi$.`
+      },
+      {
+        id: `q3`,
+        prompt: `3. Dans le repère cartésien où $\\vec{i}$ va de $A$ vers $B$ et $\\vec{j}$ va vers le haut ($H\\to M$), quel est le sens de $\\vec{k} = \\vec{i}\\wedge\\vec{j}$ ?`,
+        options: [
+          `Sortant de la feuille ($\\odot$)`,
+          `Entrant dans la feuille ($\\otimes$)`,
+          `Selon l'axe $(Ox)$`
+        ],
+        correct: 0,
+        rationale: `Avec $\\vec{i}$ à droite et $\\vec{j}$ vers le haut, la règle de la main droite donne $\\vec{k}$ sortant ($\\odot$) — vérifiez toujours le repère de la figure !`
+      },
+      {
+        id: `q4`,
+        prompt: `4. Deux demi-spires concentriques de rayons $a < b$ sont parcourues en sens inverses par un courant $I$. Que vaut $\\vec{B}_T(O)$ ?`,
+        options: [
+          `$\\frac{\\mu_0 I}{4}\\left(\\frac{1}{a} + \\frac{1}{b}\\right)\\vec{k}$`,
+          `$\\frac{\\mu_0 I}{4}\\left(\\frac{1}{a} - \\frac{1}{b}\\right)\\vec{k}$`,
+          `$\\frac{\\mu_0 I}{2}\\left(\\frac{1}{a} - \\frac{1}{b}\\right)\\vec{k}$`
+        ],
+        correct: 1,
+        rationale: `Chaque demi-spire crée $\\frac{\\mu_0 I}{4R}$ au centre ; les sens étant opposés, on soustrait $\\frac{1}{b}$ à $\\frac{1}{a}$.`
+      },
+      {
+        id: `q5`,
+        prompt: `5. Si une distribution cylindrique est invariante par rotation autour de $(Oz)$ et translation selon $(Oz)$, de quoi dépend $B$ ?`,
+        options: [
+          `Uniquement de $r$`,
+          `De $r$ et $\\theta$`,
+          `De $r$ et $z$`
+        ],
+        correct: 0,
+        rationale: `L'invariance par rotation supprime $\\theta$ et l'invariance par translation selon $(Oz)$ supprime $z$ : il ne reste que $r$.`
+      },
+      {
+        id: `q6`,
+        prompt: `6. Quel contour d'Ampère $\\Gamma$ choisir lorsque le champ est axial ($\\vec{B} = B(r)\\vec{e}_z$), comme dans un solénoïde infini ?`,
+        options: [
+          `Un cercle centré sur $(Oz)$`,
+          `Un rectangle dans un plan méridien $(r, z)$`,
+          `Une sphère de rayon $r$`
+        ],
+        correct: 1,
+        rationale: `Un rectangle permet d'avoir deux côtés parallèles à $\\vec{e}_z$ et deux côtés radiaux perpendiculaires à $\\vec{B}$ (circulation nulle).`
+      },
+      {
+        id: `q7`,
+        prompt: `7. Pour un conducteur cylindrique plein de rayon $R_1$ parcouru par un courant uniforme $I$, que vaut $I_{\\text{enlacé}}$ pour $r < R_1$ ?`,
+        options: [
+          `$I_{\\text{enlacé}} = I$`,
+          `$I_{\\text{enlacé}} = I\\frac{r}{R_1}$`,
+          `$I_{\\text{enlacé}} = I\\frac{r^2}{R_1^2}$`
+        ],
+        correct: 2,
+        rationale: `La densité $j = I / (\\pi R_1^2)$ étant uniforme, le courant enlacé est proportionnel à l'aire $\\pi r^2$, soit $I\\,(r^2/R_1^2)$.`
+      },
+      {
+        id: `q8`,
+        prompt: `8. Quelle équation locale traduit la conservation du flux magnétique ($\\oint_\\Sigma \\vec{B}\\cdot d\\vec{S} = 0$) ?`,
+        options: [
+          `$\\overrightarrow{\\operatorname{rot}}\\vec{B} = \\mu_0\\vec{j}$`,
+          `$\\operatorname{div}\\vec{B} = 0$`,
+          `$\\vec{B} = \\mu_0 n I\\vec{k}$`
+        ],
+        correct: 1,
+        rationale: `D'après le théorème de Green-Ostrogradski, le flux sortant nul sur toute surface fermée équivaut à $\\operatorname{div}\\vec{B} = 0$.`
+      }
+    ];
+
+    function renderQcm() {
+      const container = document.getElementById(`qcm-list`);
+      if (!container) return;
+      container.innerHTML = ``;
+
+      qcmData.forEach(function (q) {
+        const item = document.createElement(`div`);
+        item.className = `q-item`;
+        item.id = `qitem-${q.id}`;
+
+        const p = document.createElement(`p`);
+        p.className = `q-prompt`;
+        p.textContent = q.prompt;
+        item.appendChild(p);
+
+        const optsWrap = document.createElement(`div`);
+        optsWrap.className = `q-options`;
+
+        const answeredIdx = appState.qcmAnswers[q.id];
+        const isAnswered = typeof answeredIdx === `number`;
+
+        q.options.forEach(function (optText, idx) {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `q-opt-btn`;
+          btn.textContent = optText;
+          if (isAnswered) {
+            btn.disabled = true;
+            if (idx === q.correct) btn.classList.add(`is-correct`);
+            else if (idx === answeredIdx) btn.classList.add(`is-wrong`);
+          }
+          btn.onclick = function () {
+            selectQcmOption(q.id, idx);
+          };
+          optsWrap.appendChild(btn);
+        });
+        item.appendChild(optsWrap);
+
+        const fb = document.createElement(`p`);
+        fb.className = `q-feedback`;
+        if (isAnswered) {
+          const ok = answeredIdx === q.correct;
+          fb.classList.add(`is-visible`, ok ? `ok` : `ko`);
+          fb.textContent = `${ok ? `Correct.` : `À revoir.`} ${q.rationale}`;
+        }
+        item.appendChild(fb);
+
+        container.appendChild(item);
+      });
+
+      updateQcmScore();
+      renderMathSafe(container);
+    }
+
+    function selectQcmOption(qId, optIdx) {
+      appState.qcmAnswers[qId] = optIdx;
+      renderQcm();
+      saveAppState();
+    }
+
+    function updateQcmScore() {
+      let score = 0;
+      qcmData.forEach(function (q) {
+        if (appState.qcmAnswers[q.id] === q.correct) score += 1;
+      });
+      const pill = document.getElementById(`qcm-score-pill`);
+      if (pill) pill.textContent = `Score : ${score} / ${qcmData.length}`;
+    }
+
+    function resetQcm(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmer réinitialisation`;
+        window.setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Réinitialiser`;
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Réinitialiser`;
+      }
+      appState.qcmAnswers = {};
+      renderQcm();
+      saveAppState();
+    }
+
+    // =========================================================
+    // 7. INITIALISATION
+    // =========================================================
+    async function initApp() {
+      await loadInitialState();
+      updateBsGeometry(appState.bsX);
+      updateCoaxGeometry(appState.coaxR);
+      renderQcm();
+      updateScrollProgress();
+      renderMathSafe(document.body);
+
+      window.addEventListener(`scroll`, updateScrollProgress, { passive: true });
+      window.addEventListener(`load`, function () {
+        renderMathSafe(document.body);
+      });
+
+      window.requestAnimationFrame(animateFrame);
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (err) {
+        // Ignorer hors iframe
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,3048 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="haven">
+  <title>TD N°2 — Magnétostatique : Symétries, Ampère &amp; Superposition</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Palette claire reposante (Haven + couleurs demandées) */
+      --background: #F3F6FA;
+      --surface-container-low: #FFFFFF;
+      --surface-container: #E9EFF7;
+      --surface-container-high: #DCE6F2;
+
+      --on-surface: #0F172A;
+      --on-surface-variant: #475569;
+
+      --outline: #CBD5E1;
+      --outline-variant: #D8E1EC;
+
+      --primary: #0F4C81;
+      --on-primary: #FFFFFF;
+      --primary-container: #E0ECF7;
+      --on-primary-container: #0B365C;
+
+      --secondary: #6D28D9;
+      --secondary-container: #EFE9FE;
+      --on-secondary-container: #4C1D95;
+
+      --tertiary: #B45309;
+      --tertiary-container: #FEF3C7;
+      --on-tertiary-container: #78350F;
+
+      --positive: #15803D;
+      --positive-container: #DCFCE7;
+      --warning: #B45309;
+      --error: #B91C1C;
+      --error-container: #FEE2E2;
+      --on-error: #FFFFFF;
+      --focus: #0F4C81;
+
+      /* Séries schémas SVG/3D */
+      --data-1: #0F4C81;
+      --data-2: #6D28D9;
+      --data-3: #B45309;
+      --data-4: #15803D;
+      --data-context: #94A3B8;
+      --svg-bg: #F8FAFC;
+      --svg-grid: #E2E8F0;
+
+      /* Typographie */
+      --font-headline: 'Outfit', sans-serif;
+      --font-body: 'Hanken Grotesk', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Échelle typographique */
+      --display-size: clamp(1.85rem, 1.3rem + 2vw, 2.65rem);
+      --headline-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.85rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      --body-size: clamp(0.975rem, 0.94rem + 0.18vw, 1.0625rem);
+      --label-size: 0.78rem;
+
+      /* Rayons & bordures */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+
+      /* Espacements */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.25rem;
+
+      /* Transitions */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 140ms;
+      --dur-short: 240ms;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+
+      --background: #090E16;
+      --surface-container-low: #111827;
+      --surface-container: #1A2333;
+      --surface-container-high: #232F44;
+
+      --on-surface: #F1F5F9;
+      --on-surface-variant: #94A3B8;
+
+      --outline: #334155;
+      --outline-variant: #1E293B;
+
+      --primary: #60A5FA;
+      --on-primary: #090E16;
+      --primary-container: #172A46;
+      --on-primary-container: #BFDBFE;
+
+      --secondary: #A78BFA;
+      --secondary-container: #261B47;
+      --on-secondary-container: #DDD6FE;
+
+      --tertiary: #FBBF24;
+      --tertiary-container: #3B2809;
+      --on-tertiary-container: #FDE68A;
+
+      --positive: #4ADE80;
+      --positive-container: #103321;
+      --warning: #FBBF24;
+      --error: #F87171;
+      --error-container: #3F1518;
+      --on-error: #090E16;
+      --focus: #60A5FA;
+
+      --data-1: #60A5FA;
+      --data-2: #A78BFA;
+      --data-3: #FBBF24;
+      --data-4: #4ADE80;
+      --data-context: #64748B;
+      --svg-bg: #0D1420;
+      --svg-grid: #1E293B;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header compact sans barre latérale fixe */
+    .site-header {
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) var(--space-lg);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm) var(--space-md);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-badge {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      letter-spacing: 0.03em;
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--rounded);
+      text-decoration: none;
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .nav-tab.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .status-pill {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--rounded-full);
+      background: var(--positive-container);
+      color: var(--positive);
+      border: 1px solid var(--outline-variant);
+      white-space: nowrap;
+    }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 36px;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .theme-btn:hover { background: var(--surface-container); }
+
+    /* Barre de progression fine sous le header */
+    .progress-strip {
+      max-width: 1180px;
+      margin: var(--space-sm) auto 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .progress-track {
+      flex: 1;
+      height: 5px;
+      background: var(--surface-container);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .progress-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    /* Conteneur principal */
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Titre & Réflexe en tête */
+    .hero-block {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg) var(--space-xl);
+    }
+    .hero-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: var(--space-xs);
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .hero-title strong { font-weight: 600; color: var(--primary); }
+    .hero-sub {
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0 0 var(--space-lg);
+    }
+
+    /* Bandeau Réflexe TD N°2 */
+    .reflex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .reflex-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .reflex-card.is-violet { border-left-color: var(--secondary); }
+    .reflex-card.is-amber { border-left-color: var(--tertiary); }
+    .reflex-card.is-green { border-left-color: var(--positive); }
+    .reflex-num {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-bottom: 0.25rem;
+    }
+    .reflex-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.98rem;
+      margin: 0 0 0.25rem;
+      color: var(--on-surface);
+    }
+    .reflex-desc {
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Sections Exercices */
+    .td-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-sm);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+    .section-title strong { font-weight: 600; }
+    .section-tag {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    .enonce-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .enonce-text {
+      flex: 1 1 420px;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .dot-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+    .dot-blue { background: var(--data-1); }
+    .dot-violet { background: var(--data-2); }
+    .dot-amber { background: var(--data-3); }
+    .dot-green { background: var(--data-4); }
+
+    /* Carte Partie côte à côte (Schéma + Démonstration) */
+    .part-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .part-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .part-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .mark-done-btn {
+      min-height: 36px;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .mark-done-btn:hover { background: var(--surface-container); color: var(--on-surface); }
+    .mark-done-btn.is-done {
+      background: var(--positive-container);
+      color: var(--positive);
+      border-color: var(--positive);
+      font-weight: 600;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Boîte Schéma SVG/3D animé */
+    .viz-panel {
+      background: var(--svg-bg);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .viz-stage {
+      width: 100%;
+      aspect-ratio: 460 / 330;
+      min-height: 240px;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .viz-stage:active { cursor: grabbing; }
+    .viz-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding-top: var(--space-xs);
+      border-top: var(--hairline);
+    }
+    .viz-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .viz-btn {
+      min-height: 32px;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .viz-btn:hover { background: var(--surface-container); }
+    .viz-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .viz-hint {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Colonne Démonstration pas à pas */
+    .demo-col {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .understand-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      padding: 0.55rem 0.85rem;
+      font-size: 0.92rem;
+      margin: 0;
+    }
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.55rem;
+    }
+    .step-item {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 0.6rem 0.85rem;
+      display: grid;
+      gap: 0.25rem;
+    }
+    .step-label {
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .step-math {
+      overflow-x: auto;
+      padding: 0.15rem 0;
+    }
+    .step-result {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--secondary);
+    }
+    .step-result .step-label { color: var(--secondary); }
+
+    .callouts-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .callout-box {
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.88rem;
+      border: var(--hairline);
+    }
+    .callout-vigilance {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-left: 3px solid var(--tertiary);
+    }
+    .callout-declic {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-left: 3px solid var(--secondary);
+    }
+    .callout-title {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.2rem;
+      display: block;
+    }
+
+    /* Explorateur interactif de la courbe B(r) pour le câble coaxial */
+    .coax-explorer {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .coax-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md);
+    }
+    .slider-field {
+      flex: 1 1 260px;
+      display: grid;
+      gap: 0.35rem;
+    }
+    .slider-field label {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .slider-field input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .coax-readouts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-sm);
+      flex: 2 1 380px;
+    }
+    .readout-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 0.55rem 0.75rem;
+    }
+    .readout-k {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .readout-v {
+      font-family: var(--font-label);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .coax-chart-wrap {
+      width: 100%;
+      min-height: 240px;
+      background: var(--svg-bg);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .coax-chart-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Exercices similaires autonomes */
+    .practice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .practice-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .practice-svg-box {
+      background: var(--svg-bg);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+    }
+    .practice-svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .toggle-sol-btn {
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .toggle-sol-btn:hover { background: var(--surface-container-high); }
+    .solution-drawer {
+      display: none;
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      gap: var(--space-sm);
+    }
+    .solution-drawer.is-open { display: grid; }
+
+    /* QCM ciblé */
+    .qcm-header-bar {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .qcm-score-box {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .qcm-score-val {
+      font-family: var(--font-label);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .qcm-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .qcm-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .qcm-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .qcm-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+    .qcm-q {
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .qcm-options {
+      display: grid;
+      gap: 0.4rem;
+    }
+    .qcm-opt {
+      min-height: 44px;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .qcm-opt:hover:not(:disabled) { background: var(--surface-container); }
+    .qcm-opt:disabled { cursor: default; }
+    .qcm-opt.is-correct {
+      background: var(--positive-container);
+      color: var(--positive);
+      border-color: var(--positive);
+      font-weight: 600;
+    }
+    .qcm-opt.is-wrong {
+      background: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .qcm-feedback {
+      display: none;
+      font-size: 0.86rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .qcm-feedback.is-visible { display: block; }
+
+    .reset-btn {
+      min-height: 40px;
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: var(--surface-container); }
+
+    /* Classes utilitaires SVG */
+    .svg-txt {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface);
+    }
+    .svg-txt-bold {
+      font-family: var(--font-headline);
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--on-surface);
+    }
+    .svg-txt-blue { fill: var(--data-1); font-weight: 600; }
+    .svg-txt-violet { fill: var(--data-2); font-weight: 600; }
+    .svg-txt-amber { fill: var(--data-3); font-weight: 600; }
+    .svg-txt-green { fill: var(--data-4); font-weight: 600; }
+    .svg-txt-muted { fill: var(--on-surface-variant); font-size: 10.5px; }
+
+    footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      border-top: var(--hairline);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 900px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-lg); }
+      .hero-block, .part-card, .coax-explorer, .practice-card { padding: var(--space-md); }
+      .site-header { padding: var(--space-sm) var(--space-md); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="brand-badge">TD N°2</span>
+        <span class="brand-title">Magnétostatique — Révision guidée</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Sections du TD N°2">
+        <a class="nav-tab is-active" href="#reflexe" onclick="setActiveTab(this)">Réflexe</a>
+        <a class="nav-tab" href="#ex1" onclick="setActiveTab(this)">Ex. 1 · Cylindre</a>
+        <a class="nav-tab" href="#ex2" onclick="setActiveTab(this)">Ex. 2 · Coaxial</a>
+        <a class="nav-tab" href="#ex3" onclick="setActiveTab(this)">Ex. 3 · Demi-spires</a>
+        <a class="nav-tab" href="#similaires" onclick="setActiveTab(this)">Entraînement</a>
+        <a class="nav-tab" href="#qcm" onclick="setActiveTab(this)">QCM (20)</a>
+      </nav>
+
+      <div class="header-actions">
+        <span id="svg-health-badge" class="status-pill">12/12 SVG/3D OK</span>
+        <button id="theme-toggle" class="theme-btn" type="button" onclick="toggleTheme()" aria-pressed="false">
+          Mode Nuit
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-strip">
+      <div class="progress-track" aria-hidden="true">
+        <div id="global-progress-fill" class="progress-fill"></div>
+      </div>
+      <span id="global-progress-text" class="progress-label">Progression : 0%</span>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- 0. EN TÊTE — RÉFLEXE TD N°2 -->
+    <section id="reflexe" class="hero-block">
+      <div class="hero-kicker">0. MÉTHODE PRIORITAIRE — RÉFLEXE TD N°2</div>
+      <h1 class="hero-title">Maîtriser le <strong>TD N°2</strong> étape par étape</h1>
+      <p class="hero-sub">
+        Chaque exercice se résout toujours avec les mêmes quatre réflexes : poser le bon repère, identifier la direction de $\vec{B}$ par symétrie, choisir la bonne loi (Ampère ou Biot-Savart), puis contrôler le signe final.
+      </p>
+
+      <div class="reflex-grid">
+        <article class="reflex-card">
+          <div class="reflex-num">ÉTAPE 01</div>
+          <h2 class="reflex-title">Repère, symétries &amp; invariances</h2>
+          <p class="reflex-desc">Chercher les variables conservées (souvent $r$ seul) et la direction de $\vec{B}$ ($\perp$ plan de symétrie $\Pi$, $\in$ plan d'antisymétrie $\Pi^*$).</p>
+        </article>
+        <article class="reflex-card is-violet">
+          <div class="reflex-num">ÉTAPE 02</div>
+          <h2 class="reflex-title">Contour $\Gamma$ ou Biot-Savart</h2>
+          <p class="reflex-desc">Courant axial $\implies$ contour circulaire. Courant orthoradial $\implies$ contour rectangulaire (ou $\overrightarrow{\operatorname{rot}}\vec{B}=\mu_0\vec{j}$). Arcs finis $\implies$ Biot-Savart.</p>
+        </article>
+        <article class="reflex-card is-amber">
+          <div class="reflex-num">ÉTAPE 03</div>
+          <h2 class="reflex-title">$I_{\text{enlacé}}$ ou superposition</h2>
+          <p class="reflex-desc">Additionner les courants enlacés avec leur signe ($\odot$ vs $\otimes$), ou sommer vectoriellement chaque tronçon au point $O$.</p>
+        </article>
+        <article class="reflex-card is-green">
+          <div class="reflex-num">ÉTAPE 04</div>
+          <h2 class="reflex-title">Vérification &amp; piège d'examen</h2>
+          <p class="reflex-desc">Vérifier la continuité aux frontières ($r=R, R_1, R_2, R_3$), la dimension en $\mu_0 I / R$ et l'annulation des fils alignés avec $O$.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 1. EXERCICE 1 — CYLINDRE INFINI CHARGÉ EN VOLUME EN ROTATION -->
+    <section id="ex1" class="td-section">
+      <div class="section-head">
+        <h2 class="section-title">1. Exercice 1 — <strong>Cylindre infini</strong> chargé en rotation</h2>
+        <span class="section-tag">3 parties · $\vec{j}$ orthoradial · $\vec{B}$ axial</span>
+      </div>
+
+      <div class="enonce-box">
+        <p class="enonce-text">
+          <strong>Énoncé :</strong> Un cylindre infini de rayon $R$ et d'axe $(Oz)$ porte une densité volumique de charge uniforme $\rho > 0$. Il tourne autour de $(Oz)$ à la vitesse angulaire constante $\vec{\omega} = \omega\vec{e}_z$ ($\omega > 0$). Déterminer $\vec{j}$, la forme de $\vec{B}$, puis $\vec{B}(r)$ partout dans l'espace.
+        </p>
+        <div class="legend-row">
+          <span class="legend-chip"><span class="dot-swatch dot-blue"></span>Champ $\vec{B}$</span>
+          <span class="legend-chip"><span class="dot-swatch dot-violet"></span>Courant $\vec{j}$ / $\vec{v}$</span>
+          <span class="legend-chip"><span class="dot-swatch dot-amber"></span>Contour $\Gamma$ / $\vec{\omega}$</span>
+        </div>
+      </div>
+
+      <!-- Partie 1.1 -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 1.1 — Vitesse $\vec{v}$ et densité de courant $\vec{j}$</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex1-1" onclick="toggleStepDone('ex1-1', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex1-1" aria-label="Animation 3D du cylindre en rotation et des vecteurs vitesse et densité de courant"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex1-1" onclick="toggleScenePlay('ex1-1')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex1-1', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex1-1')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour pivoter en 3D</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> Quand un volume chargé tourne autour d'un axe fixe, chaque charge décrit un cercle : sa vitesse est donc tangente au cercle ($\vec{e}_\theta$), ce qui crée un courant circulaire.</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Repère cylindrique &amp; position</span>
+                <div class="step-math">Base directe $(\vec{e}_r, \vec{e}_\theta, \vec{e}_z)$ liée à $(Oz)$, avec $\overrightarrow{OM} = r\,\vec{e}_r + z\,\vec{e}_z$ ($r \le R$).</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">2. Vitesse d'entraînement $\vec{v}(M)$</span>
+                <div class="step-math">$$\vec{v}(M) = \vec{\omega} \wedge \overrightarrow{OM} = (\omega\vec{e}_z) \wedge (r\vec{e}_r + z\vec{e}_z)$$</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">3. Produit vectoriel de la base directe</span>
+                <div class="step-math">Comme $\vec{e}_z \wedge \vec{e}_r = \vec{e}_\theta$ et $\vec{e}_z \wedge \vec{e}_z = \vec{0}$ : $$\vec{v}(M) = \omega r\,\vec{e}_\theta$$</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">4. Densité volumique de courant $\vec{j}$</span>
+                <div class="step-math">$$\vec{j}(M) = \rho\,\vec{v}(M) = \begin{cases} \rho\,\omega\,r\,\vec{e}_\theta &amp; \text{si } r \le R \\ \vec{0} &amp; \text{si } r &gt; R \end{cases}$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">Piège de signe</span>
+                Si $\rho &gt; 0$ et $\omega &gt; 0$, $\vec{j}$ pointe dans le sens $+\vec{e}_\theta$. Si $\rho &lt; 0$, $\vec{j}$ s'inverse ($-\vec{e}_\theta$).
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic pour démarrer seul</span>
+                Dès qu'un solide tourne à $\vec{\omega}$ autour de $(Oz)$, écris d'abord $\vec{v} = \vec{\omega} \wedge \overrightarrow{OM}$ puis multiplie par $\rho$.
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Partie 1.2 -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 1.2 — Symétries &amp; invariances : direction et variables de $\vec{B}$</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex1-2" onclick="toggleStepDone('ex1-2', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex1-2" aria-label="Animation 3D du plan de symétrie horizontal et de la direction axiale de B"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex1-2" onclick="toggleScenePlay('ex1-2')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex1-2', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex1-2')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour pivoter en 3D</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> Les courants tournent dans des tranches horizontales comme les spires d'un solénoïde : par symétrie, le champ magnétique pointe donc le long de l'axe $(Oz)$.</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Invariances géométriques</span>
+                <div class="step-math">Le cylindre est infini selon $Oz$ et homogène autour de $Oz$ : invariance par translation ($z$) et par rotation ($\theta$) $\implies \vec{B}(M) = \vec{B}(r)$.</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">2. Plan de symétrie $\Pi$ des courants</span>
+                <div class="step-math">Tout plan horizontal $\Pi(M, \vec{e}_r, \vec{e}_\theta) \perp (Oz)$ laisse $\vec{j} = \rho\omega r\,\vec{e}_\theta$ identique : c'est un plan de symétrie $\Pi$.</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">3. Conséquence sur $\vec{B}$</span>
+                <div class="step-math">$\vec{B}(M)$ est perpendiculaire à tout plan de symétrie des courants ($\vec{B} \perp \Pi$), donc parallèle à $\vec{e}_z$.</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">4. Forme réduite de $\vec{B}(M)$</span>
+                <div class="step-math">$$\vec{B}(M) = B_z(r)\,\vec{e}_z$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">À ne pas confondre</span>
+                Ici $\vec{j} \parallel \vec{e}_\theta \implies \vec{B} \parallel \vec{e}_z$. C'est l'inverse d'un fil rectiligne où $\vec{j} \parallel \vec{e}_z \implies \vec{B} \parallel \vec{e}_\theta$.
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic pour démarrer seul</span>
+                Trace un plan horizontal contenant $M$ : si la flèche $\vec{j}$ reste collée dans ce plan et ne change pas par miroir, alors $\vec{B}$ sort perpendiculairement ($\vec{e}_z$).
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Partie 1.3 -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 1.3 — Relation locale, contour rectangulaire &amp; calcul de $B_{\text{int}}(r)$</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex1-3" onclick="toggleStepDone('ex1-3', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex1-3" aria-label="Animation 3D du contour rectangulaire d'Ampère dans le plan méridien"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex1-3" onclick="toggleScenePlay('ex1-3')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex1-3', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex1-3')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour pivoter en 3D</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> On résout avec l'équation locale $\overrightarrow{\operatorname{rot}}\vec{B} = \mu_0\vec{j}$ (ou un rectangle dans le plan méridien) et on fixe la constante en imposant $B(R) = 0$.</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Relation locale en cylindriques</span>
+                <div class="step-math">Pour $\vec{B} = B_z(r)\vec{e}_z$ : $$\overrightarrow{\operatorname{rot}}\vec{B} = -\frac{dB_z}{dr}\,\vec{e}_\theta = \mu_0\,\vec{j}$$</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">2. À l'extérieur ($r &gt; R$)</span>
+                <div class="step-math">$\vec{j} = \vec{0} \implies -\dfrac{dB_{\text{ext}}}{dr} = 0 \implies B_{\text{ext}}(r) = \text{cte} = 0$ (champ nul à l'infini, modèle solénoïdal).</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">3. Intégration à l'intérieur ($r &lt; R$)</span>
+                <div class="step-math">$$-\frac{dB_{\text{int}}}{dr} = \mu_0\rho\omega r \implies B_{\text{int}}(r) = -\frac{\mu_0\rho\omega}{2}r^2 + C$$</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">4. Constante $C$ par continuité en $r = R$</span>
+                <div class="step-math">$B_{\text{int}}(R) = B_{\text{ext}}(R) = 0 \implies -\dfrac{\mu_0\rho\omega}{2}R^2 + C = 0 \implies C = \dfrac{\mu_0\rho\omega}{2}R^2$.</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">5. Résultat final (et équivalent contour $ABCD$)</span>
+                <div class="step-math">$$\vec{B}_{\text{int}}(r) = \frac{\mu_0\rho\omega}{2}(R^2 - r^2)\,\vec{e}_z \quad (r \le R), \qquad \vec{B}_{\text{ext}} = \vec{0} \quad (r &gt; R)$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">Vigilance sur les hypothèses du corrigé</span>
+                Si on utilise le contour rectangulaire $ABCD$ (longueur $L$ selon $Oz$, un côté en $r$ et l'autre en $r_{\text{ext}} &gt; R$), les côtés radiaux donnent $\vec{B}\cdot d\vec{l} = 0$ et le côté extérieur donne $0$ grâce à l'hypothèse $B_{\text{ext}} = 0$. Ne jamais prendre un contour circulaire ici !
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic pour démarrer seul</span>
+                Écris $-\frac{dB_z}{dr} = \mu_0\rho\omega r$, intègre avec $+C$, puis trouve $C$ en posant $B(R)=0$.
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2. EXERCICE 2 — CÂBLE COAXIAL CYLINDRIQUE -->
+    <section id="ex2" class="td-section">
+      <div class="section-head">
+        <h2 class="section-title">2. Exercice 2 — <strong>Câble coaxial</strong> cylindrique ($R_1 &lt; R_2 &lt; R_3$)</h2>
+        <span class="section-tag">5 parties · 4 zones · Contour circulaire</span>
+      </div>
+
+      <div class="enonce-box">
+        <p class="enonce-text">
+          <strong>Énoncé :</strong> Un câble coaxial infini d'axe $(Oz)$ comporte un conducteur plein central ($r \le R_1$) parcouru par un courant uniforme $+I$ selon $+\vec{e}_z$, un isolant ($R_1 &lt; r &lt; R_2$), et une gaine conductrice extérieure ($R_2 \le r \le R_3$) parcourue par un courant uniforme opposé $-I$ selon $-\vec{e}_z$. Déterminer $\vec{B}(r)$ dans les 4 zones et tracer son allure.
+        </p>
+        <div class="legend-row">
+          <span class="legend-chip"><span class="dot-swatch dot-blue"></span>$\vec{B} = B(r)\vec{e}_\theta$</span>
+          <span class="legend-chip"><span class="dot-swatch dot-violet"></span>$+I$ ($\odot$) &amp; $-I$ ($\otimes$)</span>
+          <span class="legend-chip"><span class="dot-swatch dot-amber"></span>Contour circulaire $\Gamma$</span>
+        </div>
+      </div>
+
+      <!-- Partie 2.1 -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 2.1 — Symétries, contour circulaire &amp; circulation générale</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex2-1" onclick="toggleStepDone('ex2-1', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex2-1" aria-label="Animation 3D du câble coaxial avec courants opposés et contour circulaire d'Ampère"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex2-1" onclick="toggleScenePlay('ex2-1')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex2-1', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex2-1')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour pivoter en 3D</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> Tous les courants coulent parallèlement à $(Oz)$. La circulation $\oint_\Gamma \vec{B}\cdot d\vec{l} = 2\pi r B(r)$ est la même pour les 4 zones : seul $I_{\text{enlacé}}$ change !</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Invariances &amp; plan de symétrie $\Pi$</span>
+                <div class="step-math">Câble infini et axisymétrique $\implies \vec{B}(M) = \vec{B}(r)$. Tout plan méridien $\Pi(M, \vec{e}_r, \vec{e}_z)$ contient $\vec{j} \parallel \vec{e}_z$, donc $\vec{B} \perp \Pi \implies \vec{B}(M) = B(r)\,\vec{e}_\theta$.</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">2. Choix du contour d'Ampère $\Gamma$</span>
+                <div class="step-math">Cercle de rayon $r$ centré sur $(Oz)$, orienté dans le sens $+\vec{e}_\theta$ ($d\vec{l} = r\,d\theta\,\vec{e}_\theta$).</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">3. Produit scalaire &amp; sortie de $B(r)$</span>
+                <div class="step-math">$\vec{B}\cdot d\vec{l} = \bigl(B(r)\vec{e}_\theta\bigr)\cdot\bigl(r\,d\theta\,\vec{e}_\theta\bigr) = B(r)\,r\,d\theta$. Comme $r$ est constant sur $\Gamma$, $B(r)$ sort de l'intégrale.</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">4. Circulation unique pour les 4 zones</span>
+                <div class="step-math">$$\oint_\Gamma \vec{B}\cdot d\vec{l} = B(r)\int_0^{2\pi} r\,d\theta = 2\pi r\,B(r) = \mu_0\,I_{\text{enlacé}}$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">Piège à éviter</span>
+                Ne recalcule pas la circulation à chaque zone : démontre $2\pi r\,B(r)$ une seule fois au début !
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic pour démarrer seul</span>
+                Courant selon $\vec{e}_z \implies$ plan méridien de symétrie $\implies \vec{B} = B(r)\vec{e}_\theta \implies$ contour circulaire de rayon $r$.
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Partie 2.2 : Zone 1 -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 2.2 — Zone 1 ($0 \le r &lt; R_1$) : à l'intérieur du conducteur central</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex2-2" onclick="toggleStepDone('ex2-2', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex2-2" aria-label="Vue en coupe animée pour la zone 1 du câble coaxial"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex2-2" onclick="toggleScenePlay('ex2-2')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex2-2', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex2-2')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour incliner</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> Le cercle $\Gamma$ de rayon $r &lt; R_1$ ne coupe qu'une fraction $\frac{r^2}{R_1^2}$ du conducteur central : $I_{\text{enlacé}}$ grandit donc comme $r^2$.</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Densité de courant uniforme $j_1$</span>
+                <div class="step-math">$$j_1 = \frac{I}{S_1} = \frac{I}{\pi R_1^2}$$</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">2. Courant enlacé par le disque de rayon $r$</span>
+                <div class="step-math">$$I_{\text{enlacé}} = j_1 \cdot \pi r^2 = \frac{I}{\pi R_1^2}\cdot \pi r^2 = I\,\frac{r^2}{R_1^2}$$</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">3. Théorème d'Ampère &amp; champ $\vec{B}(r)$</span>
+                <div class="step-math">$$2\pi r\,B(r) = \mu_0 I\,\frac{r^2}{R_1^2} \implies \vec{B}(r) = \frac{\mu_0 I}{2\pi R_1^2}\,r\,\vec{e}_\theta$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">Piège à éviter</span>
+                Oublier que le courant est réparti sur toute la section $\pi R_1^2$ et écrire $I_{\text{enlacé}} = I$ donne une divergence $1/r$ fausse en $r = 0$.
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic</span>
+                Rapport des surfaces = rapport des rayons au carré : $\frac{\pi r^2}{\pi R_1^2} = \frac{r^2}{R_1^2}$.
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Partie 2.3 : Zone 2 -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 2.3 — Zone 2 ($R_1 \le r &lt; R_2$) : dans l'isolant intermédiaire</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex2-3" onclick="toggleStepDone('ex2-3', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex2-3" aria-label="Vue en coupe animée pour la zone 2 isolante"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex2-3" onclick="toggleScenePlay('ex2-3')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex2-3', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex2-3')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour incliner</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> Entre $R_1$ et $R_2$, il n'y a aucun courant dans l'isolant : le contour enlace exactement tout le courant central $+I$.</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Courant enlacé</span>
+                <div class="step-math">Tout le cœur ($r \le R_1$) est à l'intérieur de $\Gamma$, et l'isolant ne porte aucun courant : $$I_{\text{enlacé}} = +I$$</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">2. Théorème d'Ampère &amp; champ $\vec{B}(r)$</span>
+                <div class="step-math">$$2\pi r\,B(r) = \mu_0 I \implies \vec{B}(r) = \frac{\mu_0 I}{2\pi r}\,\vec{e}_\theta$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">Vérification de continuité</span>
+                En $r = R_1$, la Zone 1 et la Zone 2 donnent toutes deux $B(R_1) = \frac{\mu_0 I}{2\pi R_1}$.
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic</span>
+                Dans le vide ou l'isolant autour d'un conducteur cylindrique, on retrouve la formule du fil infini $\frac{\mu_0 I}{2\pi r}$.
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Partie 2.4 : Zone 3 -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 2.4 — Zone 3 ($R_2 \le r &lt; R_3$) : à l'intérieur de la gaine extérieure</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex2-4" onclick="toggleStepDone('ex2-4', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex2-4" aria-label="Vue en coupe animée pour la zone 3 dans la couronne conductrice"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex2-4" onclick="toggleScenePlay('ex2-4')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex2-4', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex2-4')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour incliner</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> Le contour $\Gamma$ enlace tout le courant positif $+I$ ($\odot$) PLUS une fraction négative $-I'$ ($\otimes$) de la gaine extérieure.</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Densité $j_2$ sur la couronne $R_2 \le r \le R_3$</span>
+                <div class="step-math">Surface totale de la gaine : $S_{\text{gaine}} = \pi(R_3^2 - R_2^2) \implies j_2 = \dfrac{I}{\pi(R_3^2 - R_2^2)}$ (sens $-\vec{e}_z$).</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">2. Fraction de courant de retour $-I'$ enlacée</span>
+                <div class="step-math">Surface enlacée entre $R_2$ et $r$ : $S'(r) = \pi(r^2 - R_2^2)$, donc : $$I' = j_2 \cdot \pi(r^2 - R_2^2) = I\,\frac{r^2 - R_2^2}{R_3^2 - R_2^2}$$</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">3. Somme algébrique $I_{\text{enlacé}} = I - I'$</span>
+                <div class="step-math">$$I_{\text{enlacé}} = I\left(1 - \frac{r^2 - R_2^2}{R_3^2 - R_2^2}\right) = I\,\frac{R_3^2 - r^2}{R_3^2 - R_2^2}$$</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">4. Théorème d'Ampère &amp; champ $\vec{B}(r)$</span>
+                <div class="step-math">$$2\pi r\,B(r) = \mu_0 I\,\frac{R_3^2 - r^2}{R_3^2 - R_2^2} \implies \vec{B}(r) = \frac{\mu_0 I}{2\pi r}\,\frac{R_3^2 - r^2}{R_3^2 - R_2^2}\,\vec{e}_\theta$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">Piège classique de notation</span>
+                Vérifie bien les rayons dans l'aire de la couronne : c'est $\pi(R_3^2 - R_2^2)$ (et non $R_2^2 - R_1^2$). Vérifie les bornes : en $r=R_2$, $I_{\text{enlacé}}=I$ ; en $r=R_3$, $I_{\text{enlacé}}=0$.
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic</span>
+                Toujours écrire $I_{\text{enlacé}} = +I - I'$ et remplacer $I'$ par $I \times \frac{\text{aire enlacée}}{\text{aire totale de la couronne}}$.
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Partie 2.5 : Zone 4 & Allure de B(r) -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 2.5 — Zone 4 ($r \ge R_3$) : extérieur du câble &amp; allure interactive de $B(r)$</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex2-5" onclick="toggleStepDone('ex2-5', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex2-5" aria-label="Vue en coupe animée pour la zone 4 extérieure où les deux courants s'annulent"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex2-5" onclick="toggleScenePlay('ex2-5')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex2-5', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex2-5')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour incliner</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> À l'extérieur du câble, le contour entoure autant de courant sortant ($+I$) que de courant entrant ($-I$) : le champ extérieur est nul (blindage coaxial).</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Courant total enlacé pour $r \ge R_3$</span>
+                <div class="step-math">$$I_{\text{enlacé}} = (+I) + (-I) = 0$$</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">2. Champ extérieur &amp; allure globale</span>
+                <div class="step-math">$$2\pi r\,B(r) = 0 \implies \vec{B}(r) = \vec{0} \quad (r \ge R_3)$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">Continuité aux 3 rayons</span>
+                $B(0)=0$, pic maximal en $r=R_1$ ($B_{\max}=\frac{\mu_0 I}{2\pi R_1}$), décroissance en $1/r$ jusqu'en $R_2$, raccord continu vers $0$ en $R_3$.
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic</span>
+                Un câble coaxial parfait ne rayonne aucun champ magnétique à l'extérieur ($r \ge R_3$).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explorateur interactif de la courbe B(r) -->
+        <div class="coax-explorer">
+          <div class="coax-controls">
+            <div class="slider-field">
+              <label for="coax-r-slider">Tester la position radiale $r / R_1$ (avec $R_2 = 2 R_1$, $R_3 = 2{,}8 R_1$)</label>
+              <input id="coax-r-slider" type="range" min="0" max="3.5" step="0.02" value="0.7" oninput="updateCoaxExplorer(this.value)">
+            </div>
+            <div class="coax-readouts">
+              <div class="readout-tile">
+                <span class="readout-k">Zone active</span>
+                <span id="coax-zone-val" class="readout-v">Zone 1 ($r &lt; R_1$)</span>
+              </div>
+              <div class="readout-tile">
+                <span class="readout-k">$I_{\text{enlacé}} / I$</span>
+                <span id="coax-i-val" class="readout-v">0.49</span>
+              </div>
+              <div class="readout-tile">
+                <span class="readout-k">$B(r) / B_{\max}$</span>
+                <span id="coax-b-val" class="readout-v">0.70</span>
+              </div>
+            </div>
+          </div>
+          <div class="coax-chart-wrap">
+            <svg id="coax-curve-svg" viewBox="0 0 680 230" aria-label="Courbe interactive de B(r) dans un câble coaxial"></svg>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. EXERCICE 3 — DEUX DEMI-SPIRES (a, b) + FILS RECTILIGNES -->
+    <section id="ex3" class="td-section">
+      <div class="section-head">
+        <h2 class="section-title">3. Exercice 3 — <strong>Deux demi-spires</strong> ($a, b$) &amp; fils rectilignes</h2>
+        <span class="section-tag">4 parties · Biot-Savart · Superposition en $O$</span>
+      </div>
+
+      <div class="enonce-box">
+        <p class="enonce-text">
+          <strong>Énoncé :</strong> Un circuit filiforme fermé parcouru par un courant $I$ se compose d'une demi-spire intérieure de rayon $a$, d'une demi-spire extérieure de rayon $b$ ($b &gt; a$) parcourue en sens inverse, et de deux fils rectilignes radiaux (1) et (2) alignés avec le centre commun $O$. Calculer $\vec{B}_T(O)$.
+        </p>
+        <div class="legend-row">
+          <span class="legend-chip"><span class="dot-swatch dot-blue"></span>Champ $\vec{B}(O)$</span>
+          <span class="legend-chip"><span class="dot-swatch dot-violet"></span>Élément $d\vec{l}$ &amp; $\overrightarrow{PO}$</span>
+          <span class="legend-chip"><span class="dot-swatch dot-amber"></span>Courant $I$</span>
+        </div>
+      </div>
+
+      <!-- Partie 3.1 -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 3.1 — Contribution des fils rectilignes radiaux (1) et (2)</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex3-1" onclick="toggleStepDone('ex3-1', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex3-1" aria-label="Animation des deux fils rectilignes alignés avec O"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex3-1" onclick="toggleScenePlay('ex3-1')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex3-1', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex3-1')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour pivoter en 3D</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> Quand la droite qui porte un fil rectiligne passe par le point $O$, les vecteurs $d\vec{l}$ et $\overrightarrow{PO}$ sont colinéaires : leur produit vectoriel est nul.</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Loi de Biot et Savart en $O$</span>
+                <div class="step-math">$$d\vec{B}(O) = \frac{\mu_0 I}{4\pi}\,\frac{d\vec{l} \wedge \overrightarrow{PO}}{PO^3}$$</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">2. Colinéarité sur les segments (1) et (2)</span>
+                <div class="step-math">Pour tout point $P$ des fils radiaux portés par $(Ox)$, $d\vec{l}$ et $\overrightarrow{PO}$ sont portés par l'axe $(Ox)$ (angle $0$ ou $\pi$) : $$d\vec{l} \parallel \overrightarrow{PO} \implies d\vec{l} \wedge \overrightarrow{PO} = \vec{0}$$</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">3. Champ créé par les deux fils en $O$</span>
+                <div class="step-math">$$\vec{B}_1(O) = \vec{B}_2(O) = \vec{0}$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">Piège à éviter</span>
+                Ne pas perdre de temps à intégrer les segments (1) et (2) : vérifie toujours d'abord si la droite du fil passe par $O$ !
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic</span>
+                Fil dirigé vers $O \implies d\vec{l} \wedge \overrightarrow{PO} = \vec{0} \implies \vec{B}(O) = \vec{0}$ immédiatement.
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Partie 3.2 -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 3.2 — Contribution de la demi-spire intérieure (rayon $a$)</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex3-2" onclick="toggleStepDone('ex3-2', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex3-2" aria-label="Animation de l'intégration de Biot-Savart sur la demi-spire de rayon a"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex3-2" onclick="toggleScenePlay('ex3-2')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex3-2', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex3-2')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour pivoter en 3D</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> Le courant parcourt la demi-spire $a$ dans le sens trigonométrique : la règle de la main droite donne un champ sortant ($+\vec{k}$, $\odot$) sur un demi-cercle ($\Delta\varphi = \pi$).</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Élément de courant &amp; vecteur $\overrightarrow{PO}$</span>
+                <div class="step-math">En polaires autour de $O$ : $d\vec{l} = a\,d\varphi\,\vec{e}_\varphi$ ($\varphi \in [0, \pi]$) et $\overrightarrow{PO} = -a\,\vec{e}_r$ ($PO = a$).</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">2. Produit vectoriel</span>
+                <div class="step-math">Comme $\vec{e}_r \wedge \vec{e}_\varphi = \vec{k}$, on a $\vec{e}_\varphi \wedge (-\vec{e}_r) = +\vec{k}$ : $$d\vec{l} \wedge \overrightarrow{PO} = a^2\,d\varphi\,\vec{k}$$</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">3. Intégration sur la demi-spire ($\varphi \in [0, \pi]$)</span>
+                <div class="step-math">$$\vec{B}_a(O) = \frac{\mu_0 I}{4\pi}\int_0^{\pi}\frac{a^2\,d\varphi}{a^3}\,\vec{k} = \frac{\mu_0 I}{4\pi a}\,[\varphi]_0^\pi\,\vec{k}$$</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">4. Champ créé par la demi-spire $a$</span>
+                <div class="step-math">$$\vec{B}_a(O) = +\frac{\mu_0 I}{4a}\,\vec{k} \quad (\odot \text{ sortant})$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">Piège à éviter</span>
+                Une spire complète donne $\frac{\mu_0 I}{2a}$, donc une demi-spire donne la moitié : $\frac{\mu_0 I}{4a}$ (ne pas oublier le facteur $4$ au dénominateur !).
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic</span>
+                Pour un arc d'angle $\alpha$, retiens $B = \frac{\mu_0 I}{4\pi R}\alpha$ : pour $\alpha = \pi$, ça donne directement $\frac{\mu_0 I}{4R}$.
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Partie 3.3 -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 3.3 — Contribution de la demi-spire extérieure (rayon $b$, sens inverse)</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex3-3" onclick="toggleStepDone('ex3-3', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex3-3" aria-label="Animation de la demi-spire extérieure de rayon b en sens horaire"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex3-3" onclick="toggleScenePlay('ex3-3')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex3-3', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex3-3')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour pivoter en 3D</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> Le courant parcourt la grande demi-spire $b$ dans le sens horaire (sens inverse de $a$) : son champ en $O$ est donc entrant ($-\vec{k}$, $\otimes$).</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Élément de courant inversé</span>
+                <div class="step-math">Sens horaire $\implies d\vec{l} = -b\,d\varphi\,\vec{e}_\varphi$ ($\varphi$ allant de $\pi$ à $0$, ou avec signe $-$ sur $\vec{e}_\varphi$) et $\overrightarrow{PO} = -b\,\vec{e}_r$.</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">2. Produit vectoriel &amp; orientation</span>
+                <div class="step-math">$$d\vec{l} \wedge \overrightarrow{PO} = (-b\,d\varphi\,\vec{e}_\varphi) \wedge (-b\,\vec{e}_r) = -b^2\,d\varphi\,\vec{k}$$</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">3. Champ créé par la demi-spire $b$</span>
+                <div class="step-math">$$\vec{B}_b(O) = -\frac{\mu_0 I}{4\pi b}\int_0^{\pi} d\varphi\,\vec{k} = -\frac{\mu_0 I}{4b}\,\vec{k} \quad (\otimes \text{ entrant})$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">Piège à éviter</span>
+                Bien vérifier le sens des flèches du courant sur l'arc $b$ par rapport à l'arc $a$ avec la règle de la main droite.
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic</span>
+                Sens opposé à l'arc $a$ $\implies$ signe opposé ($-\vec{k}$, $\otimes$).
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Partie 3.4 -->
+      <article class="part-card">
+        <div class="part-header">
+          <h3 class="part-title">Partie 3.4 — Somme vectorielle totale $\vec{B}_T(O)$ par superposition</h3>
+          <button class="mark-done-btn" type="button" data-step-id="ex3-4" onclick="toggleStepDone('ex3-4', this)">Marquer comme compris</button>
+        </div>
+        <div class="split-grid">
+          <div class="viz-panel">
+            <div class="viz-stage" id="stage-ex3-4" aria-label="Animation de la superposition vectorielle au centre O"></div>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button class="viz-btn" type="button" id="play-ex3-4" onclick="toggleScenePlay('ex3-4')">Pause</button>
+                <button class="viz-btn" type="button" onclick="cycleSceneSpeed('ex3-4', this)">1x</button>
+                <button class="viz-btn" type="button" onclick="resetSceneView('ex3-4')">Vue init.</button>
+              </div>
+              <span class="viz-hint">Glisser pour pivoter en 3D</span>
+            </div>
+          </div>
+
+          <div class="demo-col">
+            <p class="understand-pill"><strong>Comment comprendre :</strong> On additionne les 4 contributions. Comme l'arc $a$ est plus proche de $O$ ($a &lt; b$), son champ $\frac{1}{a}$ l'emporte sur $\frac{1}{b}$.</p>
+            <ul class="steps-list">
+              <li class="step-item">
+                <span class="step-label">1. Principe de superposition</span>
+                <div class="step-math">$$\vec{B}_T(O) = \vec{B}_1(O) + \vec{B}_2(O) + \vec{B}_a(O) + \vec{B}_b(O)$$</div>
+              </li>
+              <li class="step-item">
+                <span class="step-label">2. Remplacement de chaque terme</span>
+                <div class="step-math">$$\vec{B}_T(O) = \vec{0} + \vec{0} + \frac{\mu_0 I}{4a}\,\vec{k} - \frac{\mu_0 I}{4b}\,\vec{k}$$</div>
+              </li>
+              <li class="step-item step-result">
+                <span class="step-label">3. Résultat final</span>
+                <div class="step-math">$$\vec{B}_T(O) = \frac{\mu_0 I}{4}\left(\frac{1}{a} - \frac{1}{b}\right)\vec{k} \quad (\odot \text{ car } a &lt; b)$$</div>
+              </li>
+            </ul>
+            <div class="callouts-row">
+              <div class="callout-box callout-vigilance">
+                <span class="callout-title">Test de cohérence physique</span>
+                Si $b \to \infty$, $\frac{1}{b} \to 0$ et on retrouve une seule demi-spire $\frac{\mu_0 I}{4a}$. Si $b = a$, les deux arcs se superposent en sens inverse et $\vec{B}_T(O) = \vec{0}$ !
+              </div>
+              <div class="callout-box callout-declic">
+                <span class="callout-title">Déclic</span>
+                Découpe tout circuit fermé en arcs de cercle + segments alignés avec $O$, puis somme avec les signes $\odot$ ($+$) et $\otimes$ ($-$).
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. EXERCICES SIMILAIRES (ENTRAÎNEMENT AUTONOME) -->
+    <section id="similaires" class="td-section">
+      <div class="section-head">
+        <h2 class="section-title">4. Exercices similaires — <strong>Entraînement autonome</strong></h2>
+        <span class="section-tag">3 cas proches du TD N°2 · Corrigé dépliable</span>
+      </div>
+
+      <div class="practice-grid">
+        <!-- Mini Ex 1 -->
+        <article class="practice-card">
+          <div class="part-header">
+            <h3 class="part-title">Entraînement 1 — Cylindre plein à courant uniforme</h3>
+            <span class="section-tag">Style Ex. 1 &amp; Ex. 2</span>
+          </div>
+          <div class="practice-svg-box">
+            <svg viewBox="0 0 320 170" aria-label="Cylindre plein de rayon R parcouru par un courant uniforme I selon ez">
+              <defs>
+                <marker id="p-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--data-1)"/>
+                </marker>
+                <marker id="p-arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--data-2)"/>
+                </marker>
+              </defs>
+              <circle cx="95" cy="85" r="52" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+              <circle cx="95" cy="85" r="32" fill="none" stroke="var(--data-3)" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="95" cy="85" r="68" fill="none" stroke="var(--data-1)" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#p-arr-blue)"/>
+              <circle cx="95" cy="85" r="2.5" fill="var(--on-surface)"/>
+              <line x1="95" y1="85" x2="147" y2="85" stroke="var(--on-surface-variant)" stroke-width="1.4"/>
+              <text x="128" y="80" class="svg-txt">R</text>
+              <text x="64" y="54" class="svg-txt svg-txt-amber">r &lt; R</text>
+              <text x="150" y="34" class="svg-txt svg-txt-blue">Γ (r &gt; R)</text>
+              <!-- Symboles sortants I -->
+              <circle cx="78" cy="74" r="6" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="1.4"/>
+              <circle cx="78" cy="74" r="2" fill="var(--data-2)"/>
+              <circle cx="112" cy="100" r="6" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="1.4"/>
+              <circle cx="112" cy="100" r="2" fill="var(--data-2)"/>
+              <text x="190" y="64" class="svg-txt-bold">Courant uniforme I (⊙)</text>
+              <text x="190" y="84" class="svg-txt-muted">j = I / (π R²)</text>
+              <text x="190" y="104" class="svg-txt-muted">Symétrie : B(r) e_θ</text>
+              <text x="190" y="124" class="svg-txt-muted">Contour : cercle de rayon r</text>
+            </svg>
+          </div>
+          <p>Un cylindre infini plein de rayon $R$ est parcouru par un courant total $I$ réparti uniformément selon $+\vec{e}_z$. Déterminer $\vec{B}(r)$ pour $r &lt; R$ et $r &gt; R$.</p>
+          <button class="toggle-sol-btn" type="button" onclick="toggleSolution('sol-1', this)">Afficher le corrigé pas à pas</button>
+          <div id="sol-1" class="solution-drawer">
+            <div class="step-item">
+              <span class="step-label">1. Symétrie &amp; contour</span>
+              <div class="step-math">$\vec{j} \parallel \vec{e}_z \implies \vec{B}(M) = B(r)\vec{e}_\theta$. Contour circulaire $\Gamma(r)$ : $\oint_\Gamma \vec{B}\cdot d\vec{l} = 2\pi r B(r)$.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-label">2. Cas $r &lt; R$</span>
+              <div class="step-math">$I_{\text{enlacé}} = I\dfrac{r^2}{R^2} \implies \vec{B}(r) = \dfrac{\mu_0 I}{2\pi R^2}\,r\,\vec{e}_\theta$.</div>
+            </div>
+            <div class="step-item step-result">
+              <span class="step-label">3. Cas $r &gt; R$</span>
+              <div class="step-math">$I_{\text{enlacé}} = I \implies \vec{B}(r) = \dfrac{\mu_0 I}{2\pi r}\,\vec{e}_\theta$.</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Mini Ex 2 -->
+        <article class="practice-card">
+          <div class="part-header">
+            <h3 class="part-title">Entraînement 2 — Coaxial simplifié (âme + gaine mince)</h3>
+            <span class="section-tag">Style Ex. 2 (2 zones)</span>
+          </div>
+          <div class="practice-svg-box">
+            <svg viewBox="0 0 320 170" aria-label="Câble coaxial à âme filiforme et gaine mince de rayon R">
+              <circle cx="95" cy="85" r="54" fill="none" stroke="var(--data-2)" stroke-width="4"/>
+              <circle cx="95" cy="85" r="32" fill="none" stroke="var(--data-3)" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <circle cx="95" cy="85" r="6" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="1.8"/>
+              <circle cx="95" cy="85" r="2" fill="var(--data-2)"/>
+              <!-- X sur la gaine mince -->
+              <circle cx="149" cy="85" r="6" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="1.4"/>
+              <line x1="146" y1="82" x2="152" y2="88" stroke="var(--data-2)" stroke-width="1.4"/>
+              <line x1="152" y1="82" x2="146" y2="88" stroke="var(--data-2)" stroke-width="1.4"/>
+              <text x="108" y="45" class="svg-txt">R</text>
+              <text x="64" y="64" class="svg-txt svg-txt-amber">r &lt; R</text>
+              <text x="180" y="64" class="svg-txt-bold">Âme : +I (⊙) en r = 0</text>
+              <text x="180" y="86" class="svg-txt-muted">Gaine mince : −I (⊗) en r = R</text>
+              <text x="180" y="108" class="svg-txt-muted">2 zones : r &lt; R et r &gt; R</text>
+            </svg>
+          </div>
+          <p>Un fil rectiligne central fin porte $+I$ selon $+\vec{e}_z$, entouré d'une gaine cylindrique mince de rayon $R$ portant $-I$ selon $-\vec{e}_z$. Calculer $\vec{B}(r)$ pour $r &lt; R$ et $r &gt; R$.</p>
+          <button class="toggle-sol-btn" type="button" onclick="toggleSolution('sol-2', this)">Afficher le corrigé pas à pas</button>
+          <div id="sol-2" class="solution-drawer">
+            <div class="step-item">
+              <span class="step-label">1. Symétrie &amp; contour</span>
+              <div class="step-math">$\vec{B}(r) = B(r)\vec{e}_\theta$ et circulation sur un cercle $\Gamma(r)$ : $2\pi r\,B(r)$.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-label">2. Zone $0 &lt; r &lt; R$</span>
+              <div class="step-math">$I_{\text{enlacé}} = +I \implies \vec{B}(r) = \dfrac{\mu_0 I}{2\pi r}\,\vec{e}_\theta$.</div>
+            </div>
+            <div class="step-item step-result">
+              <span class="step-label">3. Zone $r &gt; R$</span>
+              <div class="step-math">$I_{\text{enlacé}} = +I - I = 0 \implies \vec{B}(r) = \vec{0}$.</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Mini Ex 3 -->
+        <article class="practice-card">
+          <div class="part-header">
+            <h3 class="part-title">Entraînement 3 — Demi-spire ($a$) + quart de spire ($b$)</h3>
+            <span class="section-tag">Style Ex. 3</span>
+          </div>
+          <div class="practice-svg-box">
+            <svg viewBox="0 0 320 170" aria-label="Demi-spire de rayon a et quart de spire de rayon b dans le même sens">
+              <defs>
+                <marker id="p-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--data-3)"/>
+                </marker>
+              </defs>
+              <line x1="25" y1="120" x2="215" y2="120" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="115" y1="20" x2="115" y2="145" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <circle cx="115" cy="120" r="3" fill="var(--on-surface)"/>
+              <text x="102" y="135" class="svg-txt-bold">O</text>
+              <!-- Demi-spire rayon a=42 (de 0 à pi, anti-horaire) -->
+              <path d="M 157 120 A 42 42 0 0 0 73 120" fill="none" stroke="var(--data-3)" stroke-width="2.6" marker-end="url(#p-arr-amber)"/>
+              <!-- Fil radial gauche jusqu'à b=80 ? ou quart de spire de pi à 3pi/2 -->
+              <line x1="73" y1="120" x2="115" y2="120" stroke="var(--data-context)" stroke-width="1.6" stroke-dasharray="2 2"/>
+              <path d="M 35 120 A 80 80 0 0 1 115 40" fill="none" stroke="var(--data-2)" stroke-width="2.6" marker-end="url(#p-arr-violet)"/>
+              <line x1="157" y1="120" x2="195" y2="120" stroke="var(--data-context)" stroke-width="1.8"/>
+              <line x1="115" y1="40" x2="115" y2="80" stroke="var(--data-context)" stroke-width="1.8"/>
+              <text x="133" y="88" class="svg-txt svg-txt-amber">a (π)</text>
+              <text x="45" y="54" class="svg-txt svg-txt-violet">b (π/2)</text>
+              <text x="195" y="58" class="svg-txt-bold">Même sens</text>
+              <text x="195" y="78" class="svg-txt-muted">Arc a : Δφ = π</text>
+              <text x="195" y="96" class="svg-txt-muted">Arc b : Δφ = π/2</text>
+              <text x="195" y="114" class="svg-txt-muted">Fils radiaux : 0</text>
+            </svg>
+          </div>
+          <p>Une demi-spire de rayon $a$ ($\Delta\varphi = \pi$) et un quart de spire de rayon $b$ ($\Delta\varphi = \pi/2$) centrés en $O$ sont parcourus par le même courant $I$ dans le même sens trigonométrique ($\odot$). Calculer $\vec{B}(O)$.</p>
+          <button class="toggle-sol-btn" type="button" onclick="toggleSolution('sol-3', this)">Afficher le corrigé pas à pas</button>
+          <div id="sol-3" class="solution-drawer">
+            <div class="step-item">
+              <span class="step-label">1. Fils radiaux</span>
+              <div class="step-math">Alignés avec $O$ ($d\vec{l} \parallel \overrightarrow{PO}$) $\implies \vec{B}_{\text{fils}}(O) = \vec{0}$.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-label">2. Demi-spire $a$ et quart de spire $b$</span>
+              <div class="step-math">$\vec{B}_a(O) = \dfrac{\mu_0 I}{4a}\,\vec{k}$ ($\Delta\varphi = \pi$) et $\vec{B}_b(O) = \dfrac{\mu_0 I}{8b}\,\vec{k}$ ($\Delta\varphi = \pi/2$, même sens).</div>
+            </div>
+            <div class="step-item step-result">
+              <span class="step-label">3. Superposition totale</span>
+              <div class="step-math">$$\vec{B}_T(O) = \frac{\mu_0 I}{4}\left(\frac{1}{a} + \frac{1}{2b}\right)\vec{k}$$</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. QCM CIBLÉ (20 QUESTIONS) -->
+    <section id="qcm" class="td-section">
+      <div class="section-head">
+        <h2 class="section-title">5. QCM ciblé — <strong>20 questions</strong> réflexes</h2>
+        <span class="section-tag">Signes · Repères · Contours · Zones · Superposition</span>
+      </div>
+
+      <div class="qcm-header-bar">
+        <div class="qcm-score-box">
+          <div>
+            <span class="readout-k">Score actuel</span>
+            <span id="qcm-score-display" class="qcm-score-val">0 / 20</span>
+          </div>
+          <div>
+            <span class="readout-k">Répondues</span>
+            <span id="qcm-answered-display" class="readout-v">0 / 20</span>
+          </div>
+        </div>
+
+        <div class="qcm-filter-row" role="group" aria-label="Filtrer les questions du QCM">
+          <button class="viz-btn is-active" type="button" onclick="filterQcm('all', this)">Tout (20)</button>
+          <button class="viz-btn" type="button" onclick="filterQcm('ex1', this)">Ex. 1</button>
+          <button class="viz-btn" type="button" onclick="filterQcm('ex2', this)">Ex. 2</button>
+          <button class="viz-btn" type="button" onclick="filterQcm('ex3', this)">Ex. 3</button>
+        </div>
+
+        <button id="qcm-reset-btn" class="reset-btn" type="button" onclick="resetQcm(this)">Réinitialiser le QCM</button>
+      </div>
+
+      <div id="qcm-container" class="qcm-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>TD N°2 — Magnétostatique · Fiche interactive de révision</span>
+    <span>Méthode : Repères, symétries, théorème d'Ampère et loi de Biot-Savart</span>
+  </footer>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. GESTION D'ÉTAT (notebookAppApi) & THÈME
+    // =========================================================================
+    const appState = {
+      theme: `light`,
+      completedSteps: {},
+      qcmAnswers: {},
+      coaxR: 0.7
+    };
+
+    const TOTAL_STEPS = 12;
+    const TOTAL_QCM = 20;
+
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignorer silencieusement en environnement hors-hôte
+      }
+    }
+
+    function updateProgressBar() {
+      const stepsDone = Object.keys(appState.completedSteps).filter((k) => appState.completedSteps[k]).length;
+      const qcmDone = Object.keys(appState.qcmAnswers).length;
+      const totalItems = TOTAL_STEPS + TOTAL_QCM;
+      const pct = Math.round(((stepsDone + qcmDone) / totalItems) * 100);
+      const fill = document.getElementById(`global-progress-fill`);
+      const txt = document.getElementById(`global-progress-text`);
+      if (fill) fill.style.width = `${pct}%`;
+      if (txt) txt.textContent = `Progression : ${pct}% (${stepsDone}/${TOTAL_STEPS} parties · ${qcmDone}/${TOTAL_QCM} QCM)`;
+    }
+
+    function applyTheme(themeName) {
+      const t = themeName === `dark` ? `dark` : `light`;
+      appState.theme = t;
+      document.documentElement.setAttribute(`data-theme`, t);
+      const btn = document.getElementById(`theme-toggle`);
+      if (btn) {
+        btn.textContent = t === `dark` ? `Mode Jour` : `Mode Nuit`;
+        btn.setAttribute(`aria-pressed`, t === `dark` ? `true` : `false`);
+      }
+    }
+
+    function toggleTheme() {
+      const next = appState.theme === `dark` ? `light` : `dark`;
+      applyTheme(next);
+      saveAppState();
+    }
+
+    function setActiveTab(el) {
+      const tabs = document.querySelectorAll(`.nav-tab`);
+      tabs.forEach((tab) => tab.classList.remove(`is-active`));
+      if (el) el.classList.add(`is-active`);
+    }
+
+    function toggleStepDone(stepId, btn) {
+      const next = !appState.completedSteps[stepId];
+      appState.completedSteps[stepId] = next;
+      if (btn) {
+        btn.classList.toggle(`is-done`, next);
+        btn.textContent = next ? `Compris ✓` : `Marquer comme compris`;
+      }
+      updateProgressBar();
+      saveAppState();
+    }
+
+    function toggleSolution(drawerId, btn) {
+      const drawer = document.getElementById(drawerId);
+      if (!drawer) return;
+      const open = !drawer.classList.contains(`is-open`);
+      drawer.classList.toggle(`is-open`, open);
+      if (btn) {
+        btn.textContent = open ? `Masquer le corrigé` : `Afficher le corrigé pas à pas`;
+      }
+      if (open) renderLatexIn(drawer);
+    }
+
+    function renderLatexIn(el) {
+      if (!el || typeof window.renderMathInElement !== `function`) return;
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {
+        // Garde LaTeX
+      }
+    }
+
+    // =========================================================================
+    // 2. MOTEUR SVG / 3D UNIFIÉ (anti-NaN, rotation souris/tactile, play/pause)
+    // =========================================================================
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+    const scenes = {};
+    const prefersReducedMotion = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+
+    function safeNum(v, fallback) {
+      return Number.isFinite(v) ? v : (fallback || 0);
+    }
+
+    function project3D(x, y, z, yaw, pitch, cx, cy, scale) {
+      const cyw = Math.cos(yaw);
+      const syw = Math.sin(yaw);
+      const cpt = Math.cos(pitch);
+      const spt = Math.sin(pitch);
+
+      const x1 = x * cyw - y * syw;
+      const y1 = x * syw + y * cyw;
+      const z1 = z;
+
+      const y2 = y1 * cpt - z1 * spt;
+      const z2 = y1 * spt + z1 * cpt;
+
+      const sx = safeNum(cx + x1 * scale, cx);
+      const sy = safeNum(cy - z2 * scale, cy);
+      return { x: sx, y: sy, depth: safeNum(y2, 0) };
+    }
+
+    function svgEl(tag, attrs, textContent) {
+      const el = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach((k) => {
+          el.setAttribute(k, String(attrs[k]));
+        });
+      }
+      if (textContent !== undefined && textContent !== null) {
+        el.textContent = String(textContent);
+      }
+      return el;
+    }
+
+    function buildArrowDefs(svg, prefix) {
+      const defs = svgEl(`defs`);
+      const palette = [
+        { id: `${prefix}-blue`, color: `var(--data-1)` },
+        { id: `${prefix}-violet`, color: `var(--data-2)` },
+        { id: `${prefix}-amber`, color: `var(--data-3)` },
+        { id: `${prefix}-green`, color: `var(--data-4)` },
+        { id: `${prefix}-axis`, color: `var(--data-context)` }
+      ];
+      palette.forEach((m) => {
+        const marker = svgEl(`marker`, {
+          id: m.id,
+          viewBox: `0 0 10 10`,
+          refX: `8`,
+          refY: `5`,
+          markerWidth: `6`,
+          markerHeight: `6`,
+          orient: `auto-start-reverse`
+        });
+        marker.appendChild(svgEl(`path`, { d: `M 0 1.5 L 9 5 L 0 8.5 z`, fill: m.color }));
+        defs.appendChild(marker);
+      });
+      svg.appendChild(defs);
+    }
+
+    function drawSymbolOut(parent, x, y, colorVar, r) {
+      const rad = r || 7;
+      const g = svgEl(`g`);
+      g.appendChild(svgEl(`circle`, {
+        cx: safeNum(x, 0).toFixed(1),
+        cy: safeNum(y, 0).toFixed(1),
+        r: rad,
+        fill: `var(--surface-container-low)`,
+        stroke: colorVar,
+        'stroke-width': `1.6`
+      }));
+      g.appendChild(svgEl(`circle`, {
+        cx: safeNum(x, 0).toFixed(1),
+        cy: safeNum(y, 0).toFixed(1),
+        r: Math.max(2, rad * 0.34).toFixed(1),
+        fill: colorVar
+      }));
+      parent.appendChild(g);
+    }
+
+    function drawSymbolIn(parent, x, y, colorVar, r) {
+      const rad = r || 7;
+      const d = rad * 0.55;
+      const sx = safeNum(x, 0);
+      const sy = safeNum(y, 0);
+      const g = svgEl(`g`);
+      g.appendChild(svgEl(`circle`, {
+        cx: sx.toFixed(1),
+        cy: sy.toFixed(1),
+        r: rad,
+        fill: `var(--surface-container-low)`,
+        stroke: colorVar,
+        'stroke-width': `1.6`
+      }));
+      g.appendChild(svgEl(`line`, {
+        x1: (sx - d).toFixed(1), y1: (sy - d).toFixed(1),
+        x2: (sx + d).toFixed(1), y2: (sy + d).toFixed(1),
+        stroke: colorVar, 'stroke-width': `1.6`
+      }));
+      g.appendChild(svgEl(`line`, {
+        x1: (sx + d).toFixed(1), y1: (sy - d).toFixed(1),
+        x2: (sx - d).toFixed(1), y2: (sy + d).toFixed(1),
+        stroke: colorVar, 'stroke-width': `1.6`
+      }));
+      parent.appendChild(g);
+    }
+
+    function drawVector3D(parent, p1, p2, colorVar, markerId, width, dash) {
+      const attrs = {
+        x1: safeNum(p1.x, 0).toFixed(1),
+        y1: safeNum(p1.y, 0).toFixed(1),
+        x2: safeNum(p2.x, 0).toFixed(1),
+        y2: safeNum(p2.y, 0).toFixed(1),
+        stroke: colorVar,
+        'stroke-width': width || 2.2,
+        'stroke-linecap': `round`
+      };
+      if (markerId) attrs[`marker-end`] = `url(#${markerId})`;
+      if (dash) attrs[`stroke-dasharray`] = dash;
+      parent.appendChild(svgEl(`line`, attrs));
+    }
+
+    function drawRing3D(parent, zVal, radius, yaw, pitch, cx, cy, scale, strokeVar, fillVar, width, dash) {
+      const pts = [];
+      const steps = 42;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const p = project3D(radius * Math.cos(a), radius * Math.sin(a), zVal, yaw, pitch, cx, cy, scale);
+        pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+      }
+      const attrs = {
+        d: `M ${pts.join(` L `)} Z`,
+        stroke: strokeVar,
+        'stroke-width': width || 1.6,
+        fill: fillVar || `none`
+      };
+      if (dash) attrs[`stroke-dasharray`] = dash;
+      parent.appendChild(svgEl(`path`, attrs));
+    }
+
+    function registerScene(id, defaultYaw, defaultPitch, drawFn) {
+      const stage = document.getElementById(`stage-${id}`);
+      if (!stage) return false;
+      const svg = svgEl(`svg`, {
+        viewBox: `0 0 460 330`,
+        role: `img`
+      });
+      buildArrowDefs(svg, id);
+      const layer = svgEl(`g`);
+      svg.appendChild(layer);
+      stage.innerHTML = ``;
+      stage.appendChild(svg);
+
+      const scene = {
+        id,
+        stage,
+        layer,
+        yaw: defaultYaw,
+        pitch: defaultPitch,
+        defaultYaw,
+        defaultPitch,
+        t: 0,
+        playing: !prefersReducedMotion,
+        speed: 1,
+        drawFn,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      };
+
+      stage.addEventListener(`pointerdown`, (ev) => {
+        scene.dragging = true;
+        scene.lastX = ev.clientX;
+        scene.lastY = ev.clientY;
+        if (stage.setPointerCapture) stage.setPointerCapture(ev.pointerId);
+      });
+      stage.addEventListener(`pointermove`, (ev) => {
+        if (!scene.dragging) return;
+        const dx = ev.clientX - scene.lastX;
+        const dy = ev.clientY - scene.lastY;
+        scene.lastX = ev.clientX;
+        scene.lastY = ev.clientY;
+        scene.yaw += dx * 0.012;
+        scene.pitch = Math.max(-1.25, Math.min(1.25, scene.pitch + dy * 0.012));
+        renderSingleScene(scene);
+      });
+      stage.addEventListener(`pointerup`, () => { scene.dragging = false; });
+      stage.addEventListener(`pointercancel`, () => { scene.dragging = false; });
+
+      scenes[id] = scene;
+      renderSingleScene(scene);
+      return true;
+    }
+
+    function renderSingleScene(scene) {
+      try {
+        scene.layer.innerHTML = ``;
+        scene.drawFn(scene.layer, scene);
+      } catch (e) {
+        // Garde anti-crash par scène
+      }
+    }
+
+    function toggleScenePlay(id) {
+      const sc = scenes[id];
+      if (!sc) return;
+      sc.playing = !sc.playing;
+      const btn = document.getElementById(`play-${id}`);
+      if (btn) btn.textContent = sc.playing ? `Pause` : `Lecture`;
+    }
+
+    function cycleSceneSpeed(id, btn) {
+      const sc = scenes[id];
+      if (!sc) return;
+      const speeds = [0.5, 1, 1.5];
+      const idx = speeds.indexOf(sc.speed);
+      sc.speed = speeds[(idx + 1) % speeds.length];
+      if (btn) btn.textContent = `${sc.speed}x`;
+    }
+
+    function resetSceneView(id) {
+      const sc = scenes[id];
+      if (!sc) return;
+      sc.yaw = sc.defaultYaw;
+      sc.pitch = sc.defaultPitch;
+      renderSingleScene(sc);
+    }
+
+    // =========================================================================
+    // 3. DÉFINITION DES 12 SCÈNES SVG/3D ANIMÉES
+    // =========================================================================
+    function initAllScenes() {
+      let okCount = 0;
+
+      // Ex 1.1 : Cylindre en rotation (v = w r e_theta, j = rho v)
+      if (registerScene(`ex1-1`, 0.45, 0.52, (g, s) => {
+        const cx = 225, cy = 175, sc = 56;
+        // Cylindre
+        drawRing3D(g, -1.6, 1.5, s.yaw, s.pitch, cx, cy, sc, `var(--primary)`, `var(--primary-container)`, 1.5);
+        drawRing3D(g, 1.6, 1.5, s.yaw, s.pitch, cx, cy, sc, `var(--primary)`, `var(--primary-container)`, 1.5);
+        const edgeL = project3D(-1.5 * Math.cos(s.yaw), 1.5 * Math.sin(s.yaw), -1.6, s.yaw, s.pitch, cx, cy, sc);
+        const edgeL2 = project3D(-1.5 * Math.cos(s.yaw), 1.5 * Math.sin(s.yaw), 1.6, s.yaw, s.pitch, cx, cy, sc);
+        const edgeR = project3D(1.5 * Math.cos(s.yaw), -1.5 * Math.sin(s.yaw), -1.6, s.yaw, s.pitch, cx, cy, sc);
+        const edgeR2 = project3D(1.5 * Math.cos(s.yaw), -1.5 * Math.sin(s.yaw), 1.6, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, edgeL, edgeL2, `var(--primary)`, null, 1.4);
+        drawVector3D(g, edgeR, edgeR2, `var(--primary)`, null, 1.4);
+
+        // Axe Oz
+        const zBot = project3D(0, 0, -2.1, s.yaw, s.pitch, cx, cy, sc);
+        const zTop = project3D(0, 0, 2.35, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, zBot, zTop, `var(--data-context)`, `${s.id}-axis`, 1.8, `4 3`);
+        g.appendChild(svgEl(`text`, { x: zTop.x + 8, y: zTop.y + 4, class: `svg-txt-bold` }, `z (ω)`));
+
+        // Vecteur omega en haut
+        const w1 = project3D(0, 0, 1.75, s.yaw, s.pitch, cx, cy, sc);
+        const w2 = project3D(0, 0, 2.22, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, w1, w2, `var(--data-3)`, `${s.id}-amber`, 2.8);
+        g.appendChild(svgEl(`text`, { x: w2.x - 36, y: w2.y + 8, class: `svg-txt svg-txt-amber` }, `ω e_z`));
+
+        // Point M en rotation à r = 1.05
+        const th = s.t * 1.1;
+        const rM = 1.05;
+        drawRing3D(g, 0.15, rM, s.yaw, s.pitch, cx, cy, sc, `var(--data-2)`, `none`, 1.4, `4 3`);
+        const pO = project3D(0, 0, 0.15, s.yaw, s.pitch, cx, cy, sc);
+        const pM = project3D(rM * Math.cos(th), rM * Math.sin(th), 0.15, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, pO, pM, `var(--on-surface-variant)`, null, 1.6);
+
+        // e_r
+        const pEr = project3D((rM + 0.55) * Math.cos(th), (rM + 0.55) * Math.sin(th), 0.15, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, pM, pEr, `var(--data-context)`, `${s.id}-axis`, 1.8);
+        g.appendChild(svgEl(`text`, { x: pEr.x + 4, y: pEr.y + 4, class: `svg-txt-muted` }, `e_r`));
+
+        // Vecteur vitesse v et j selon e_theta
+        const tx = -Math.sin(th);
+        const ty = Math.cos(th);
+        const pV = project3D(rM * Math.cos(th) + 1.15 * tx, rM * Math.sin(th) + 1.15 * ty, 0.15, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, pM, pV, `var(--data-2)`, `${s.id}-violet`, 2.8);
+        g.appendChild(svgEl(`circle`, { cx: pM.x, cy: pM.y, r: 4.5, fill: `var(--data-3)` }));
+        g.appendChild(svgEl(`text`, { x: pM.x - 16, y: pM.y - 8, class: `svg-txt-bold` }, `M(r)`));
+        g.appendChild(svgEl(`text`, { x: pV.x + 6, y: pV.y + 4, class: `svg-txt svg-txt-violet` }, `v, j = ρωr e_θ`));
+
+        g.appendChild(svgEl(`text`, { x: 14, y: 24, class: `svg-txt-bold` }, `Rotation ω > 0, ρ > 0`));
+        g.appendChild(svgEl(`text`, { x: 14, y: 314, class: `svg-txt-muted` }, `v = ω × OM tangent au cercle (rayon R)`));
+      })) okCount++;
+
+      // Ex 1.2 : Symétrie plan horizontal Pi -> B axial
+      if (registerScene(`ex1-2`, 0.5, 0.45, (g, s) => {
+        const cx = 225, cy = 170, sc = 56;
+        drawRing3D(g, -1.5, 1.35, s.yaw, s.pitch, cx, cy, sc, `var(--primary)`, `none`, 1.4);
+        drawRing3D(g, 1.5, 1.35, s.yaw, s.pitch, cx, cy, sc, `var(--primary)`, `none`, 1.4);
+
+        // Plan de symétrie horizontal Pi en z = 0
+        const p1 = project3D(-1.9, -1.9, 0, s.yaw, s.pitch, cx, cy, sc);
+        const p2 = project3D(1.9, -1.9, 0, s.yaw, s.pitch, cx, cy, sc);
+        const p3 = project3D(1.9, 1.9, 0, s.yaw, s.pitch, cx, cy, sc);
+        const p4 = project3D(-1.9, 1.9, 0, s.yaw, s.pitch, cx, cy, sc);
+        g.appendChild(svgEl(`polygon`, {
+          points: `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y} ${p4.x},${p4.y}`,
+          fill: `var(--secondary-container)`,
+          'fill-opacity': `0.65`,
+          stroke: `var(--secondary)`,
+          'stroke-width': `1.6`
+        }));
+        g.appendChild(svgEl(`text`, { x: p3.x - 95, y: p3.y - 8, class: `svg-txt svg-txt-violet` }, `Plan Π (symétrie)`));
+
+        // Paires symétriques de courant j(+z) et j(-z)
+        const pulse = 0.75 + 0.25 * Math.sin(s.t * 2);
+        const th = 0.5 + 0.25 * Math.sin(s.t * 0.8);
+        const r0 = 1.05;
+        const tx = -Math.sin(th) * pulse * 0.9;
+        const ty = Math.cos(th) * pulse * 0.9;
+        [0.8, -0.8].forEach((zv) => {
+          const pA = project3D(r0 * Math.cos(th), r0 * Math.sin(th), zv, s.yaw, s.pitch, cx, cy, sc);
+          const pB = project3D(r0 * Math.cos(th) + tx, r0 * Math.sin(th) + ty, zv, s.yaw, s.pitch, cx, cy, sc);
+          drawVector3D(g, pA, pB, `var(--data-2)`, `${s.id}-violet`, 2.4);
+          g.appendChild(svgEl(`text`, { x: pB.x + 6, y: pB.y + 4, class: `svg-txt svg-txt-violet` }, zv > 0 ? `j(P)` : `j(P')`));
+        });
+
+        // Champ B perpendiculaire au plan Pi
+        const m0 = project3D(0, 0, -0.2, s.yaw, s.pitch, cx, cy, sc);
+        const m1 = project3D(0, 0, 1.35, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, m0, m1, `var(--data-1)`, `${s.id}-blue`, 3.2);
+        g.appendChild(svgEl(`text`, { x: m1.x + 8, y: m1.y + 6, class: `svg-txt svg-txt-blue` }, `B(r) e_z ⊥ Π`));
+
+        const bLeft = project3D(-0.7, 0.4, 0, s.yaw, s.pitch, cx, cy, sc);
+        const bLeftTop = project3D(-0.7, 0.4, 1.05, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, bLeft, bLeftTop, `var(--data-1)`, `${s.id}-blue`, 2.2);
+
+        g.appendChild(svgEl(`text`, { x: 14, y: 24, class: `svg-txt-bold` }, `Symétrie : j ∈ Π ⇒ B ⊥ Π`));
+        g.appendChild(svgEl(`text`, { x: 14, y: 314, class: `svg-txt-muted` }, `Invariance en θ et z ⇒ B = B_z(r) e_z`));
+      })) okCount++;
+
+      // Ex 1.3 : Contour rectangulaire ABCD dans plan méridien (r, z)
+      if (registerScene(`ex1-3`, 0.35, 0.38, (g, s) => {
+        const cx = 215, cy = 165, sc = 52;
+        drawRing3D(g, -1.5, 1.35, s.yaw, s.pitch, cx, cy, sc, `var(--primary)`, `none`, 1.4);
+        drawRing3D(g, 1.5, 1.35, s.yaw, s.pitch, cx, cy, sc, `var(--primary)`, `none`, 1.4);
+        const z0 = project3D(0, 0, -1.9, s.yaw, s.pitch, cx, cy, sc);
+        const z1 = project3D(0, 0, 2.0, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, z0, z1, `var(--data-context)`, `${s.id}-axis`, 1.6, `4 3`);
+
+        // Rectangle ABCD dans le plan (x, z) avec r_in = 0.65, r_out = 1.95
+        const A = project3D(0.65, 0, -1.0, s.yaw, s.pitch, cx, cy, sc);
+        const B = project3D(0.65, 0, 1.0, s.yaw, s.pitch, cx, cy, sc);
+        const C = project3D(1.95, 0, 1.0, s.yaw, s.pitch, cx, cy, sc);
+        const D = project3D(1.95, 0, -1.0, s.yaw, s.pitch, cx, cy, sc);
+
+        g.appendChild(svgEl(`polygon`, {
+          points: `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`,
+          fill: `var(--tertiary-container)`,
+          'fill-opacity': `0.45`,
+          stroke: `var(--data-3)`,
+          'stroke-width': `2.2`
+        }));
+        drawVector3D(g, A, B, `var(--data-3)`, `${s.id}-amber`, 2.4);
+        drawVector3D(g, B, C, `var(--data-3)`, `${s.id}-amber`, 2.0);
+        drawVector3D(g, C, D, `var(--data-3)`, `${s.id}-amber`, 2.0);
+        drawVector3D(g, D, A, `var(--data-3)`, `${s.id}-amber`, 2.0);
+
+        // Point animé sur le contour
+        const u = (s.t * 0.4) % 4;
+        let px = 0.65, pz = -1.0;
+        if (u < 1) { px = 0.65; pz = -1 + 2 * u; }
+        else if (u < 2) { px = 0.65 + 1.3 * (u - 1); pz = 1; }
+        else if (u < 3) { px = 1.95; pz = 1 - 2 * (u - 2); }
+        else { px = 1.95 - 1.3 * (u - 3); pz = -1; }
+        const pM = project3D(px, 0, pz, s.yaw, s.pitch, cx, cy, sc);
+        g.appendChild(svgEl(`circle`, { cx: pM.x, cy: pM.y, r: 4.5, fill: `var(--data-3)` }));
+
+        // Vecteur B intérieur le long de AB
+        const b1 = project3D(0.35, 0, -0.6, s.yaw, s.pitch, cx, cy, sc);
+        const b2 = project3D(0.35, 0, 0.85, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, b1, b2, `var(--data-1)`, `${s.id}-blue`, 2.8);
+
+        g.appendChild(svgEl(`text`, { x: A.x - 14, y: A.y + 12, class: `svg-txt svg-txt-amber` }, `A`));
+        g.appendChild(svgEl(`text`, { x: B.x - 14, y: B.y - 4, class: `svg-txt svg-txt-amber` }, `B`));
+        g.appendChild(svgEl(`text`, { x: C.x + 6, y: C.y - 4, class: `svg-txt svg-txt-amber` }, `C`));
+        g.appendChild(svgEl(`text`, { x: D.x + 6, y: D.y + 12, class: `svg-txt svg-txt-amber` }, `D`));
+        g.appendChild(svgEl(`text`, { x: b2.x - 36, y: b2.y - 6, class: `svg-txt svg-txt-blue` }, `B_int`));
+        g.appendChild(svgEl(`text`, { x: C.x + 12, y: (C.y + D.y) / 2, class: `svg-txt-muted` }, `B_ext = 0`));
+
+        g.appendChild(svgEl(`text`, { x: 14, y: 24, class: `svg-txt-bold` }, `Contour rectangulaire ABCD (longueur L)`));
+        g.appendChild(svgEl(`text`, { x: 14, y: 314, class: `svg-txt-muted` }, `Côtés radiaux BC et DA : B · dℓ = 0`));
+      })) okCount++;
+
+      // Ex 2.1 : Câble coaxial 3D + contour circulaire
+      if (registerScene(`ex2-1`, 0.42, 0.5, (g, s) => {
+        const cx = 225, cy = 165, sc = 52;
+        // R3 externe, R2 interne gaine, R1 coeur
+        drawRing3D(g, -1.4, 1.7, s.yaw, s.pitch, cx, cy, sc, `var(--data-2)`, `none`, 1.4);
+        drawRing3D(g, 1.4, 1.7, s.yaw, s.pitch, cx, cy, sc, `var(--data-2)`, `none`, 1.4);
+        drawRing3D(g, -1.4, 0.65, s.yaw, s.pitch, cx, cy, sc, `var(--primary)`, `var(--primary-container)`, 1.4);
+        drawRing3D(g, 1.4, 0.65, s.yaw, s.pitch, cx, cy, sc, `var(--primary)`, `var(--primary-container)`, 1.4);
+
+        // Axe z
+        const z0 = project3D(0, 0, -1.8, s.yaw, s.pitch, cx, cy, sc);
+        const z1 = project3D(0, 0, 2.0, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, z0, z1, `var(--data-context)`, `${s.id}-axis`, 1.5, `4 3`);
+        g.appendChild(svgEl(`text`, { x: z1.x + 6, y: z1.y + 4, class: `svg-txt-bold` }, `z (+I)`));
+
+        // Courants animés +I au centre et -I en périphérie
+        const dz = ((s.t * 0.9) % 2.2) - 1.1;
+        const ic1 = project3D(0.25, 0, dz - 0.35, s.yaw, s.pitch, cx, cy, sc);
+        const ic2 = project3D(0.25, 0, dz + 0.35, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, ic1, ic2, `var(--data-2)`, `${s.id}-violet`, 2.4);
+
+        const oc1 = project3D(-1.45, 0, -dz + 0.35, s.yaw, s.pitch, cx, cy, sc);
+        const oc2 = project3D(-1.45, 0, -dz - 0.35, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, oc1, oc2, `var(--data-2)`, `${s.id}-violet`, 2.2);
+        g.appendChild(svgEl(`text`, { x: oc2.x - 28, y: oc2.y + 4, class: `svg-txt svg-txt-violet` }, `-I`));
+
+        // Contour d'Ampère circulaire en z = 0
+        drawRing3D(g, 0, 1.05, s.yaw, s.pitch, cx, cy, sc, `var(--data-3)`, `none`, 2.2, `5 3`);
+        const th = s.t * 1.1;
+        const pM = project3D(1.05 * Math.cos(th), 1.05 * Math.sin(th), 0, s.yaw, s.pitch, cx, cy, sc);
+        const pB = project3D(1.05 * Math.cos(th) - 0.8 * Math.sin(th), 1.05 * Math.sin(th) + 0.8 * Math.cos(th), 0, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, pM, pB, `var(--data-1)`, `${s.id}-blue`, 2.8);
+        g.appendChild(svgEl(`circle`, { cx: pM.x, cy: pM.y, r: 4, fill: `var(--data-3)` }));
+        g.appendChild(svgEl(`text`, { x: pB.x + 6, y: pB.y + 4, class: `svg-txt svg-txt-blue` }, `B(r) e_θ`));
+
+        g.appendChild(svgEl(`text`, { x: 14, y: 24, class: `svg-txt-bold` }, `Câble coaxial : contour circulaire Γ(r)`));
+        g.appendChild(svgEl(`text`, { x: 14, y: 314, class: `svg-txt-muted` }, `Courants selon z ⇒ B orthoradial (e_θ)`));
+      })) okCount++;
+
+      // Helper vue en coupe coaxiale (Zones 1..4)
+      function drawCoaxCrossSection(g, s, zoneNum) {
+        const cx = 230, cy = 165, sc = 55;
+        const R1 = 0.72, R2 = 1.4, R3 = 1.95;
+        const rGamma = zoneNum === 1 ? 0.45 : zoneNum === 2 ? 1.06 : zoneNum === 3 ? 1.7 : 2.32;
+
+        // Gaine extérieure R3 -> R2
+        drawRing3D(g, 0, R3, s.yaw, s.pitch, cx, cy, sc, `var(--data-2)`, `var(--secondary-container)`, 1.6);
+        drawRing3D(g, 0, R2, s.yaw, s.pitch, cx, cy, sc, `var(--data-2)`, `var(--svg-bg)`, 1.5);
+        // Cœur R1
+        drawRing3D(g, 0, R1, s.yaw, s.pitch, cx, cy, sc, `var(--primary)`, `var(--primary-container)`, 1.8);
+
+        // Contour d'Ampère rGamma
+        drawRing3D(g, 0.04, rGamma, s.yaw, s.pitch, cx, cy, sc, `var(--data-3)`, `none`, 2.4, `5 3`);
+
+        // Symboles courants (+I sortants au coeur, -I entrants en couronne)
+        const pCenter = project3D(0, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        drawSymbolOut(g, pCenter.x, pCenter.y, `var(--data-1)`, 6.5);
+        [0, 1.57, 3.14, 4.71].forEach((a) => {
+          const pk = project3D(1.68 * Math.cos(a), 1.68 * Math.sin(a), 0, s.yaw, s.pitch, cx, cy, sc);
+          drawSymbolIn(g, pk.x, pk.y, `var(--data-2)`, 6);
+        });
+
+        // Vecteurs B sur le contour (sauf zone 4 où B = 0)
+        if (zoneNum < 4) {
+          const baseTh = s.t * 0.9;
+          [0, 2.09, 4.18].forEach((off) => {
+            const a = baseTh + off;
+            const p0 = project3D(rGamma * Math.cos(a), rGamma * Math.sin(a), 0.04, s.yaw, s.pitch, cx, cy, sc);
+            const len = zoneNum === 1 ? 0.55 : zoneNum === 2 ? 0.85 : 0.45;
+            const p1 = project3D(rGamma * Math.cos(a) - len * Math.sin(a), rGamma * Math.sin(a) + len * Math.cos(a), 0.04, s.yaw, s.pitch, cx, cy, sc);
+            drawVector3D(g, p0, p1, `var(--data-1)`, `${s.id}-blue`, 2.4);
+          });
+        }
+
+        const pLabelG = project3D(rGamma * 0.72, rGamma * 0.72, 0.04, s.yaw, s.pitch, cx, cy, sc);
+        g.appendChild(svgEl(`text`, { x: pLabelG.x + 8, y: pLabelG.y, class: `svg-txt svg-txt-amber` }, `Γ(r)`));
+
+        const titles = {
+          1: `Zone 1 (r < R₁) : I_enlacé = I (r² / R₁²)`,
+          2: `Zone 2 (R₁ ≤ r < R₂) : I_enlacé = +I`,
+          3: `Zone 3 (R₂ ≤ r < R₃) : I_enlacé = I − I'`,
+          4: `Zone 4 (r ≥ R₃) : I_enlacé = +I − I = 0`
+        };
+        const subs = {
+          1: `B(r) croît linéairement depuis 0`,
+          2: `Isolant : décroissance en 1/r`,
+          3: `Le courant de retour (−I') réduit le champ`,
+          4: `Blindage parfait : B_ext = 0`
+        };
+        g.appendChild(svgEl(`text`, { x: 14, y: 24, class: `svg-txt-bold` }, titles[zoneNum]));
+        g.appendChild(svgEl(`text`, { x: 14, y: 314, class: `svg-txt-muted` }, subs[zoneNum]));
+      }
+
+      if (registerScene(`ex2-2`, 0.12, 1.05, (g, s) => drawCoaxCrossSection(g, s, 1))) okCount++;
+      if (registerScene(`ex2-3`, 0.12, 1.05, (g, s) => drawCoaxCrossSection(g, s, 2))) okCount++;
+      if (registerScene(`ex2-4`, 0.12, 1.05, (g, s) => drawCoaxCrossSection(g, s, 3))) okCount++;
+      if (registerScene(`ex2-5`, 0.12, 1.05, (g, s) => drawCoaxCrossSection(g, s, 4))) okCount++;
+
+      // Ex 3.1 : Fils rectilignes alignés avec O
+      if (registerScene(`ex3-1`, 0.0, 1.28, (g, s) => {
+        const cx = 230, cy = 175, sc = 56;
+        // Axe Ox
+        const xL = project3D(-3.3, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const xR = project3D(3.3, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, xL, xR, `var(--data-context)`, `${s.id}-axis`, 1.4, `4 3`);
+
+        // Demi-spires en fond léger
+        const arcA = [];
+        const arcB = [];
+        for (let i = 0; i <= 30; i++) {
+          const a = (i / 30) * Math.PI;
+          const pa = project3D(1.0 * Math.cos(a), 1.0 * Math.sin(a), 0, s.yaw, s.pitch, cx, cy, sc);
+          const pb = project3D(2.2 * Math.cos(a), 2.2 * Math.sin(a), 0, s.yaw, s.pitch, cx, cy, sc);
+          arcA.push(`${pa.x.toFixed(1)},${pa.y.toFixed(1)}`);
+          arcB.push(`${pb.x.toFixed(1)},${pb.y.toFixed(1)}`);
+        }
+        g.appendChild(svgEl(`path`, { d: `M ${arcA.join(" L ")}`, fill: `none`, stroke: `var(--outline)`, "stroke-width": `2` }));
+        g.appendChild(svgEl(`path`, { d: `M ${arcB.join(" L ")}`, fill: `none`, stroke: `var(--outline)`, "stroke-width": `2` }));
+
+        // Fils radiaux 1 et 2 en surbrillance
+        const pB1 = project3D(2.2, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const pA1 = project3D(1.0, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const pA2 = project3D(-1.0, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const pB2 = project3D(-2.2, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, pB1, pA1, `var(--data-3)`, `${s.id}-amber`, 3.2);
+        drawVector3D(g, pA2, pB2, `var(--data-3)`, `${s.id}-amber`, 3.2);
+
+        // Centre O et point animé P sur fil (1)
+        const pO = project3D(0, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        g.appendChild(svgEl(`circle`, { cx: pO.x, cy: pO.y, r: 4.5, fill: `var(--on-surface)` }));
+        g.appendChild(svgEl(`text`, { x: pO.x - 5, y: pO.y + 18, class: `svg-txt-bold` }, `O`));
+
+        const xP = 1.95 - 0.7 * (0.5 + 0.5 * Math.sin(s.t * 1.4));
+        const pP = project3D(xP, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const pDl = project3D(xP - 0.55, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const pPO = project3D(xP - 0.95, 0, 0.25, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, pP, pDl, `var(--data-2)`, `${s.id}-violet`, 2.6);
+        g.appendChild(svgEl(`circle`, { cx: pP.x, cy: pP.y, r: 4.5, fill: `var(--data-2)` }));
+        g.appendChild(svgEl(`text`, { x: pP.x - 4, y: pP.y + 18, class: `svg-txt svg-txt-violet` }, `P`));
+        g.appendChild(svgEl(`text`, { x: pPO.x - 22, y: pPO.y - 8, class: `svg-txt svg-txt-violet` }, `dℓ ∥ PO`));
+
+        g.appendChild(svgEl(`text`, { x: pA1.x + 18, y: pA1.y + 18, class: `svg-txt svg-txt-amber` }, `Fil (1)`));
+        g.appendChild(svgEl(`text`, { x: pB2.x + 10, y: pB2.y + 18, class: `svg-txt svg-txt-amber` }, `Fil (2)`));
+        g.appendChild(svgEl(`text`, { x: 14, y: 24, class: `svg-txt-bold` }, `Fils radiaux (1) et (2) alignés avec O`));
+        g.appendChild(svgEl(`text`, { x: 14, y: 314, class: `svg-txt-muted` }, `Angle = 0 ou π ⇒ dℓ ∧ PO = 0 ⇒ B₁(O) = B₂(O) = 0`));
+      })) okCount++;
+
+      // Ex 3.2 : Demi-spire intérieure a (sortant +k)
+      if (registerScene(`ex3-2`, 0.2, 0.92, (g, s) => {
+        const cx = 230, cy = 185, sc = 65;
+        const aR = 1.25;
+        const arc = [];
+        for (let i = 0; i <= 36; i++) {
+          const a = (i / 36) * Math.PI;
+          const p = project3D(aR * Math.cos(a), aR * Math.sin(a), 0, s.yaw, s.pitch, cx, cy, sc);
+          arc.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+        }
+        g.appendChild(svgEl(`path`, { d: `M ${arc.join(" L ")}`, fill: `none`, stroke: `var(--data-3)`, "stroke-width": `3` }));
+
+        const pO = project3D(0, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const phi = 0.35 + ((s.t * 0.7) % (Math.PI - 0.7));
+        const pP = project3D(aR * Math.cos(phi), aR * Math.sin(phi), 0, s.yaw, s.pitch, cx, cy, sc);
+        const pDl = project3D(aR * Math.cos(phi) - 0.65 * Math.sin(phi), aR * Math.sin(phi) + 0.65 * Math.cos(phi), 0, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, pP, pO, `var(--data-2)`, `${s.id}-violet`, 2.0, `4 3`);
+        drawVector3D(g, pP, pDl, `var(--data-3)`, `${s.id}-amber`, 2.6);
+        g.appendChild(svgEl(`circle`, { cx: pP.x, cy: pP.y, r: 4.5, fill: `var(--data-3)` }));
+        g.appendChild(svgEl(`text`, { x: pP.x + 8, y: pP.y - 6, class: `svg-txt svg-txt-amber` }, `dℓ (e_φ)`));
+        g.appendChild(svgEl(`text`, { x: (pP.x + pO.x) / 2 + 8, y: (pP.y + pO.y) / 2, class: `svg-txt svg-txt-violet` }, `PO = −a e_r`));
+
+        // Champ Ba(O) sortant (+k)
+        const pBtop = project3D(0, 0, 1.35, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, pO, pBtop, `var(--data-1)`, `${s.id}-blue`, 3.2);
+        drawSymbolOut(g, pO.x, pO.y, `var(--data-1)`, 7);
+        g.appendChild(svgEl(`text`, { x: pO.x - 16, y: pO.y + 18, class: `svg-txt-bold` }, `O`));
+        g.appendChild(svgEl(`text`, { x: pBtop.x + 8, y: pBtop.y + 6, class: `svg-txt svg-txt-blue` }, `B_a(O) = +μ₀I / (4a) k`));
+
+        g.appendChild(svgEl(`text`, { x: 14, y: 24, class: `svg-txt-bold` }, `Demi-spire a (sens trigonométrique)`));
+        g.appendChild(svgEl(`text`, { x: 14, y: 314, class: `svg-txt-muted` }, `Main droite : doigts sur I ⇒ pouce sortant (+k, ⊙)`));
+      })) okCount++;
+
+      // Ex 3.3 : Demi-spire extérieure b (sens horaire, entrant -k)
+      if (registerScene(`ex3-3`, 0.2, 0.92, (g, s) => {
+        const cx = 230, cy = 185, sc = 56;
+        const bR = 2.05;
+        const arc = [];
+        for (let i = 0; i <= 36; i++) {
+          const a = (i / 36) * Math.PI;
+          const p = project3D(bR * Math.cos(a), bR * Math.sin(a), 0, s.yaw, s.pitch, cx, cy, sc);
+          arc.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+        }
+        g.appendChild(svgEl(`path`, { d: `M ${arc.join(" L ")}`, fill: `none`, stroke: `var(--data-2)`, "stroke-width": `3` }));
+
+        const pO = project3D(0, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const phi = Math.PI - 0.35 - ((s.t * 0.65) % (Math.PI - 0.7));
+        const pP = project3D(bR * Math.cos(phi), bR * Math.sin(phi), 0, s.yaw, s.pitch, cx, cy, sc);
+        // Sens horaire : +sin(phi), -cos(phi)
+        const pDl = project3D(bR * Math.cos(phi) + 0.75 * Math.sin(phi), bR * Math.sin(phi) - 0.75 * Math.cos(phi), 0, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, pP, pO, `var(--data-context)`, `${s.id}-axis`, 1.8, `4 3`);
+        drawVector3D(g, pP, pDl, `var(--data-2)`, `${s.id}-violet`, 2.6);
+        g.appendChild(svgEl(`circle`, { cx: pP.x, cy: pP.y, r: 4.5, fill: `var(--data-2)` }));
+        g.appendChild(svgEl(`text`, { x: pP.x + 8, y: pP.y - 6, class: `svg-txt svg-txt-violet` }, `dℓ (−e_φ)`));
+
+        // Champ Bb(O) entrant (-k)
+        const pBbot = project3D(0, 0, -1.05, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, pO, pBbot, `var(--data-1)`, `${s.id}-blue`, 3.0);
+        drawSymbolIn(g, pO.x, pO.y, `var(--data-1)`, 7);
+        g.appendChild(svgEl(`text`, { x: pO.x - 16, y: pO.y - 10, class: `svg-txt-bold` }, `O`));
+        g.appendChild(svgEl(`text`, { x: pBbot.x + 8, y: pBbot.y + 4, class: `svg-txt svg-txt-blue` }, `B_b(O) = −μ₀I / (4b) k`));
+
+        g.appendChild(svgEl(`text`, { x: 14, y: 24, class: `svg-txt-bold` }, `Demi-spire b (sens horaire inverse)`));
+        g.appendChild(svgEl(`text`, { x: 14, y: 314, class: `svg-txt-muted` }, `Main droite : doigts sur I ⇒ pouce entrant (−k, ⊗)`));
+      })) okCount++;
+
+      // Ex 3.4 : Superposition complète au centre O
+      if (registerScene(`ex3-4`, 0.25, 0.85, (g, s) => {
+        const cx = 225, cy = 190, sc = 55;
+        const aR = 1.0, bR = 2.0;
+        const arcA = [], arcB = [];
+        for (let i = 0; i <= 32; i++) {
+          const a = (i / 32) * Math.PI;
+          const pa = project3D(aR * Math.cos(a), aR * Math.sin(a), 0, s.yaw, s.pitch, cx, cy, sc);
+          const pb = project3D(bR * Math.cos(a), bR * Math.sin(a), 0, s.yaw, s.pitch, cx, cy, sc);
+          arcA.push(`${pa.x.toFixed(1)},${pa.y.toFixed(1)}`);
+          arcB.push(`${pb.x.toFixed(1)},${pb.y.toFixed(1)}`);
+        }
+        g.appendChild(svgEl(`path`, { d: `M ${arcA.join(" L ")}`, fill: `none`, stroke: `var(--data-3)`, "stroke-width": `2.6` }));
+        g.appendChild(svgEl(`path`, { d: `M ${arcB.join(" L ")}`, fill: `none`, stroke: `var(--data-2)`, "stroke-width": `2.6` }));
+        const p1a = project3D(aR, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const p1b = project3D(bR, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const p2a = project3D(-aR, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const p2b = project3D(-bR, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        drawVector3D(g, p1b, p1a, `var(--data-context)`, null, 2.0);
+        drawVector3D(g, p2a, p2b, `var(--data-context)`, null, 2.0);
+
+        // Charge/courant animé sur la boucle fermée
+        const u = (s.t * 0.55) % 4;
+        let qx = 1.5, qy = 0;
+        if (u < 1) { qx = bR - (bR - aR) * u; qy = 0; }
+        else if (u < 2) { const a = (u - 1) * Math.PI; qx = aR * Math.cos(a); qy = aR * Math.sin(a); }
+        else if (u < 3) { qx = -aR - (bR - aR) * (u - 2); qy = 0; }
+        else { const a = Math.PI - (u - 3) * Math.PI; qx = bR * Math.cos(a); qy = bR * Math.sin(a); }
+        const pQ = project3D(qx, qy, 0, s.yaw, s.pitch, cx, cy, sc);
+        g.appendChild(svgEl(`circle`, { cx: pQ.x, cy: pQ.y, r: 4.5, fill: `var(--data-3)` }));
+
+        // Vecteurs Ba (+), Bb (-), BT (+) en O
+        const pO = project3D(0, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const pBa = project3D(-0.15, 0, 1.5, s.yaw, s.pitch, cx, cy, sc);
+        const pBb = project3D(0.15, 0, -0.75, s.yaw, s.pitch, cx, cy, sc);
+        const pBT = project3D(0, 0, 0.85, s.yaw, s.pitch, cx, cy, sc);
+        const pO_l = project3D(-0.15, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+        const pO_r = project3D(0.15, 0, 0, s.yaw, s.pitch, cx, cy, sc);
+
+        drawVector3D(g, pO_l, pBa, `var(--data-3)`, `${s.id}-amber`, 2.0, `3 2`);
+        drawVector3D(g, pO_r, pBb, `var(--data-2)`, `${s.id}-violet`, 2.0, `3 2`);
+        drawVector3D(g, pO, pBT, `var(--data-1)`, `${s.id}-blue`, 3.4);
+        drawSymbolOut(g, pO.x, pO.y, `var(--data-1)`, 6.5);
+
+        g.appendChild(svgEl(`text`, { x: pBa.x - 45, y: pBa.y, class: `svg-txt svg-txt-amber` }, `B_a (+)`));
+        g.appendChild(svgEl(`text`, { x: pBb.x + 8, y: pBb.y, class: `svg-txt svg-txt-violet` }, `B_b (−)`));
+        g.appendChild(svgEl(`text`, { x: pBT.x + 8, y: pBT.y - 4, class: `svg-txt svg-txt-blue` }, `B_T (+k)`));
+
+        g.appendChild(svgEl(`text`, { x: 14, y: 24, class: `svg-txt-bold` }, `Superposition : B_T(O) = (μ₀I / 4)(1/a − 1/b) k`));
+        g.appendChild(svgEl(`text`, { x: 14, y: 314, class: `svg-txt-muted` }, `Comme a < b, 1/a > 1/b ⇒ B_T est sortant (⊙)`));
+      })) okCount++;
+
+      const badge = document.getElementById(`svg-health-badge`);
+      if (badge) badge.textContent = `${okCount}/12 SVG/3D OK`;
+    }
+
+    let lastTick = 0;
+    function animationTick(ts) {
+      if (!lastTick) lastTick = ts;
+      const dt = Math.min(0.05, Math.max(0, (ts - lastTick) / 1000));
+      lastTick = ts;
+      Object.keys(scenes).forEach((k) => {
+        const sc = scenes[k];
+        if (sc && sc.playing) {
+          sc.t += dt * sc.speed;
+          renderSingleScene(sc);
+        }
+      });
+      requestAnimationFrame(animationTick);
+    }
+
+    // =========================================================================
+    // 4. EXPLORATEUR INTERACTIF COURBE B(r) — CÂBLE COAXIAL
+    // =========================================================================
+    function computeCoaxMetrics(rRatio) {
+      const r = Math.max(0, Math.min(3.5, safeNum(parseFloat(rRatio), 0.7)));
+      const R1 = 1.0, R2 = 2.0, R3 = 2.8;
+      let zone = ``;
+      let iFrac = 0;
+      let bFrac = 0;
+      if (r < R1) {
+        zone = `Zone 1 (r < R₁)`;
+        iFrac = (r * r) / (R1 * R1);
+        bFrac = r / R1;
+      } else if (r < R2) {
+        zone = `Zone 2 (R₁ ≤ r < R₂)`;
+        iFrac = 1;
+        bFrac = R1 / r;
+      } else if (r < R3) {
+        zone = `Zone 3 (R₂ ≤ r < R₃)`;
+        iFrac = (R3 * R3 - r * r) / (R3 * R3 - R2 * R2);
+        bFrac = (R1 / r) * iFrac;
+      } else {
+        zone = `Zone 4 (r ≥ R₃)`;
+        iFrac = 0;
+        bFrac = 0;
+      }
+      return { r, zone, iFrac, bFrac, R1, R2, R3 };
+    }
+
+    function updateCoaxExplorer(val) {
+      const m = computeCoaxMetrics(val);
+      appState.coaxR = m.r;
+      const zEl = document.getElementById(`coax-zone-val`);
+      const iEl = document.getElementById(`coax-i-val`);
+      const bEl = document.getElementById(`coax-b-val`);
+      if (zEl) zEl.textContent = m.zone;
+      if (iEl) iEl.textContent = m.iFrac.toFixed(2);
+      if (bEl) bEl.textContent = m.bFrac.toFixed(2);
+      drawCoaxCurveSvg(m);
+      saveAppState();
+    }
+
+    function drawCoaxCurveSvg(m) {
+      const svg = document.getElementById(`coax-curve-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      const x0 = 60, x1 = 640, y0 = 190, y1 = 28;
+      const rMax = 3.5;
+      const mapX = (r) => x0 + (r / rMax) * (x1 - x0);
+      const mapY = (b) => y0 - b * (y0 - y1);
+
+      // Zones ombrées légères
+      const xR1 = mapX(m.R1), xR2 = mapX(m.R2), xR3 = mapX(m.R3);
+      svg.appendChild(svgEl(`rect`, { x: x0, y: y1, width: xR1 - x0, height: y0 - y1, fill: `var(--primary-container)`, 'fill-opacity': `0.35` }));
+      svg.appendChild(svgEl(`rect`, { x: xR2, y: y1, width: xR3 - xR2, height: y0 - y1, fill: `var(--secondary-container)`, 'fill-opacity': `0.35` }));
+
+      // Grille horizontale
+      [0.25, 0.5, 0.75, 1.0].forEach((bv) => {
+        const yy = mapY(bv);
+        svg.appendChild(svgEl(`line`, { x1: x0, y1: yy, x2: x1, y2: yy, stroke: `var(--svg-grid)`, 'stroke-width': `1` }));
+        svg.appendChild(svgEl(`text`, { x: x0 - 34, y: yy + 4, class: `svg-txt-muted` }, bv.toFixed(2)));
+      });
+
+      // Axes
+      svg.appendChild(svgEl(`line`, { x1: x0, y1: y0, x2: x1, y2: y0, stroke: `var(--on-surface-variant)`, 'stroke-width': `1.5` }));
+      svg.appendChild(svgEl(`line`, { x1: x0, y1: y0, x2: x0, y2: y1 - 8, stroke: `var(--on-surface-variant)`, 'stroke-width': `1.5` }));
+
+      // Repères R1, R2, R3
+      [{ r: m.R1, lbl: `R₁` }, { r: m.R2, lbl: `R₂` }, { r: m.R3, lbl: `R₃` }].forEach((tk) => {
+        const xx = mapX(tk.r);
+        svg.appendChild(svgEl(`line`, { x1: xx, y1: y1, x2: xx, y2: y0 + 5, stroke: `var(--outline)`, 'stroke-dasharray': `4 3`, 'stroke-width': `1.2` }));
+        svg.appendChild(svgEl(`text`, { x: xx - 6, y: y0 + 18, class: `svg-txt-bold` }, tk.lbl));
+      });
+      svg.appendChild(svgEl(`text`, { x: x0 - 4, y: y0 + 18, class: `svg-txt-muted` }, `0`));
+      svg.appendChild(svgEl(`text`, { x: x1 - 12, y: y0 + 18, class: `svg-txt-muted` }, `r`));
+      svg.appendChild(svgEl(`text`, { x: 14, y: y1 - 8, class: `svg-txt-bold` }, `B(r) / B_max`));
+
+      // Courbe complète B(r)
+      const pts = [];
+      for (let i = 0; i <= 140; i++) {
+        const r = (i / 140) * rMax;
+        const mm = computeCoaxMetrics(r);
+        pts.push(`${mapX(r).toFixed(1)},${mapY(mm.bFrac).toFixed(1)}`);
+      }
+      svg.appendChild(svgEl(`path`, {
+        d: `M ${pts.join(` L `)}`,
+        fill: `none`,
+        stroke: `var(--data-1)`,
+        'stroke-width': `2.8`,
+        'stroke-linecap': `round`
+      }));
+
+      // Curseur position r actuelle
+      const cx = mapX(m.r);
+      const cy = mapY(m.bFrac);
+      svg.appendChild(svgEl(`line`, { x1: cx, y1: y0, x2: cx, y2: cy, stroke: `var(--data-3)`, 'stroke-width': `1.6`, 'stroke-dasharray': `3 3` }));
+      svg.appendChild(svgEl(`circle`, { cx: cx, cy: cy, r: 6, fill: `var(--data-3)`, stroke: `var(--surface-container-low)`, 'stroke-width': `2` }));
+      svg.appendChild(svgEl(`text`, { x: Math.min(x1 - 75, cx + 8), y: Math.max(y1 + 14, cy - 10), class: `svg-txt svg-txt-amber` }, `r = ${m.r.toFixed(2)} R₁`));
+    }
+
+    // =========================================================================
+    // 5. QCM CIBLÉ — 20 QUESTIONS
+    // =========================================================================
+    const QCM_DATA = [
+      {
+        id: `q1`, tag: `ex1`, label: `Ex. 1 · Repère`,
+        q: `Dans la base cylindrique directe $(\\vec{e}_r, \\vec{e}_\\theta, \\vec{e}_z)$, que vaut $\\vec{e}_z \\wedge \\vec{e}_r$ ?`,
+        opts: [`$+\\vec{e}_\\theta$`, `$-\\vec{e}_\\theta$`, `$+\\vec{e}_r$`, `$\\vec{0}$`],
+        ans: 0,
+        why: `L'ordre cyclique direct $(\\vec{e}_r, \\vec{e}_\\theta, \\vec{e}_z)$ donne $\\vec{e}_z \\wedge \\vec{e}_r = +\\vec{e}_\\theta$.`
+      },
+      {
+        id: `q2`, tag: `ex1`, label: `Ex. 1 · Courant`,
+        q: `Pour un cylindre de densité $\\rho > 0$ tournant à $\\vec{\\omega} = \\omega\\vec{e}_z$ ($\\omega > 0$), quelle est l'expression de $\\vec{j}(r)$ pour $r \\le R$ ?`,
+        opts: [`$\\rho\\omega r\\,\\vec{e}_z$`, `$\\rho\\omega r\\,\\vec{e}_\\theta$`, `$\\rho\\omega R\\,\\vec{e}_r$`, `$-\\rho\\omega r\\,\\vec{e}_\\theta$`],
+        ans: 1,
+        why: `La vitesse $\\vec{v} = \\vec{\\omega}\\wedge\\overrightarrow{OM} = \\omega r\\vec{e}_\\theta$, donc $\\vec{j} = \\rho\\vec{v} = \\rho\\omega r\\vec{e}_\\theta$.`
+      },
+      {
+        id: `q3`, tag: `ex1`, label: `Ex. 1 · Signe`,
+        q: `Dans l'exercice 1, si la densité volumique devient négative ($\\rho < 0$) avec $\\omega > 0$, comment change $\\vec{j}$ ?`,
+        opts: [`Il reste selon $+\\vec{e}_\\theta$`, `Il s'oriente selon $-\\vec{e}_\\theta$`, `Il devient axial selon $+\\vec{e}_z$`, `Il s'annule partout`],
+        ans: 1,
+        why: `Comme $\\vec{j} = \\rho\\vec{v}$ et $\\rho < 0$, $\\vec{j}$ est de sens opposé à $\\vec{v}$, donc selon $-\\vec{e}_\\theta$.`
+      },
+      {
+        id: `q4`, tag: `ex1`, label: `Ex. 1 · Symétrie`,
+        q: `Pour un courant orthoradial $\\vec{j} = j(r)\\vec{e}_\\theta$, tout plan perpendiculaire à $(Oz)$ est un plan de symétrie $\\Pi$. Quelle est la direction de $\\vec{B}$ ?`,
+        opts: [`Orthoradiale ($\\vec{e}_\\theta$)`, `Radiale ($\\vec{e}_r$)`, `Axiale ($\\vec{e}_z$)`, `Nulle partout`],
+        ans: 2,
+        why: `Le champ $\\vec{B}$ est perpendiculaire à tout plan de symétrie $\\Pi$ des courants, donc $\\vec{B} \\parallel \\vec{e}_z$.`
+      },
+      {
+        id: `q5`, tag: `ex1`, label: `Ex. 1 · Contour`,
+        q: `Pourquoi ne doit-on PAS choisir un contour d'Ampère circulaire dans le plan $(r, \\theta)$ pour l'exercice 1 ?`,
+        opts: [`Car $I_{\\text{enlacé}}$ est infini`, `Car $\\vec{B} \\parallel \\vec{e}_z$ est perpendiculaire au cercle ($\\vec{B}\\cdot d\\vec{l} = 0$)`, `Car $r$ varie le long du cercle`, `Car le théorème d'Ampère est faux`],
+        ans: 1,
+        why: `Sur un cercle horizontal, $d\\vec{l} \\parallel \\vec{e}_\\theta$ alors que $\\vec{B} \\parallel \\vec{e}_z$ : la circulation serait $0 = 0$, inutile.`
+      },
+      {
+        id: `q6`, tag: `ex1`, label: `Ex. 1 · Local`,
+        q: `Avec $\\vec{B} = B_z(r)\\vec{e}_z$, que vaut $\\overrightarrow{\\operatorname{rot}}\\vec{B}$ en coordonnées cylindriques ?`,
+        opts: [`$\\dfrac{dB_z}{dr}\\vec{e}_r$`, `$-\\dfrac{dB_z}{dr}\\vec{e}_\\theta$`, `$\\dfrac{1}{r}\\dfrac{d(rB_z)}{dr}\\vec{e}_z$`, `$\\dfrac{dB_z}{dz}\\vec{e}_\\theta$`],
+        ans: 1,
+        why: `Pour un champ purement axial $B_z(r)\\vec{e}_z$, la seule composante non nulle du rotationnel est $-\\frac{dB_z}{dr}\\vec{e}_\\theta$.`
+      },
+      {
+        id: `q7`, tag: `ex1`, label: `Ex. 1 · Constante`,
+        q: `Dans le corrigé de l'exercice 1, comment détermine-t-on la constante d'intégration $C$ de $B_{\\text{int}}(r) = -\\frac{\\mu_0\\rho\\omega}{2}r^2 + C$ ?`,
+        opts: [`En posant $B_{\\text{int}}(0) = 0$`, `Par continuité en $r = R$ avec $B_{\\text{ext}}(R) = 0$`, `En posant $C = 0$ toujours`, `En dérivant par rapport à $\\theta$`],
+        ans: 1,
+        why: `La continuité de $\\vec{B}$ en $r = R$ impose $B_{\\text{int}}(R) = B_{\\text{ext}}(R) = 0$, soit $C = \\frac{\\mu_0\\rho\\omega}{2}R^2$.`
+      },
+      {
+        id: `q8`, tag: `ex2`, label: `Ex. 2 · Symétrie`,
+        q: `Dans un câble coaxial où $\\vec{j} \\parallel \\vec{e}_z$, quel est le plan de symétrie $\\Pi$ qui impose $\\vec{B} = B(r)\\vec{e}_\\theta$ ?`,
+        opts: [`Le plan méridien $(M, \\vec{e}_r, \\vec{e}_z)$`, `Le plan horizontal $(M, \\vec{e}_r, \\vec{e}_\\theta)$`, `Le plan tangent $(M, \\vec{e}_\\theta, \\vec{e}_z)$`, `Aucun plan`],
+        ans: 0,
+        why: `Tout plan méridien contient $\\vec{j} \\parallel \\vec{e}_z$ : c'est un plan de symétrie $\\Pi$, donc $\\vec{B} \\perp \\Pi \\implies \\vec{B} \\parallel \\vec{e}_\\theta$.`
+      },
+      {
+        id: `q9`, tag: `ex2`, label: `Ex. 2 · Circulation`,
+        q: `Pour $\\vec{B} = B(r)\\vec{e}_\\theta$ et un contour circulaire $\\Gamma$ de rayon $r$, que vaut toujours $\\oint_\\Gamma \\vec{B}\\cdot d\\vec{l}$ ?`,
+        opts: [`$\\pi r^2 B(r)$`, `$2\\pi r B(r)$`, `$4\\pi r^2 B(r)$`, `$B(r) L$`],
+        ans: 1,
+        why: `$B(r)$ est constant sur le cercle de périmètre $2\\pi r$ et parallèle à $d\\vec{l}$, donc la circulation vaut $2\\pi r B(r)$.`
+      },
+      {
+        id: `q10`, tag: `ex2`, label: `Ex. 2 · Zone 1`,
+        q: `Dans la Zone 1 ($r < R_1$) du câble coaxial, comment varie le module $B(r)$ avec la distance $r$ ?`,
+        opts: [`Il est constant`, `Il croît linéairement ($\\propto r$)`, `Il décroît en $1/r$`, `Il décroît en $1/r^2$`],
+        ans: 1,
+        why: `Comme $I_{\\text{enlacé}} = I(r^2/R_1^2)$, $2\\pi r B = \\mu_0 I r^2/R_1^2$ donne $B(r) = \\frac{\\mu_0 I}{2\\pi R_1^2} r$, linéaire en $r$.`
+      },
+      {
+        id: `q11`, tag: `ex2`, label: `Ex. 2 · Zone 2`,
+        q: `Dans la gaine isolante (Zone 2 : $R_1 \\le r < R_2$), quel est le courant enlacé $I_{\\text{enlacé}}$ ?`,
+        opts: [`$0$`, `$+I$`, `$-I$`, `$I(R_2^2 - r^2)$`],
+        ans: 1,
+        why: `L'isolant ne conduit pas ; le contour entoure uniquement la totalité du conducteur central $+I$.`
+      },
+      {
+        id: `q12`, tag: `ex2`, label: `Ex. 2 · Zone 3`,
+        q: `Quelle est l'aire totale de la section conductrice de la gaine extérieure ($R_2 \\le r \\le R_3$) ?`,
+        opts: [`$\\pi R_3^2$`, `$\\pi (R_3 - R_2)^2$`, `$\\pi (R_3^2 - R_2^2)$`, `$\\pi (R_2^2 - R_1^2)$`],
+        ans: 2,
+        why: `Une couronne comprise entre $R_2$ et $R_3$ a pour aire $\\pi R_3^2 - \\pi R_2^2 = \\pi(R_3^2 - R_2^2)$.`
+      },
+      {
+        id: `q13`, tag: `ex2`, label: `Ex. 2 · Zone 3`,
+        q: `Dans la Zone 3 ($R_2 \\le r < R_3$), quelle expression donne correctement $I_{\\text{enlacé}}$ ?`,
+        opts: [`$I\\left(1 + \\dfrac{r^2 - R_2^2}{R_3^2 - R_2^2}\\right)$`, `$I\\left(1 - \\dfrac{r^2 - R_2^2}{R_3^2 - R_2^2}\\right)$`, `$I\\dfrac{r^2}{R_3^2}$`, `$0$`],
+        ans: 1,
+        why: `On soustrait la fraction du courant de retour $-I'$ enlacée entre $R_2$ et $r$ : $I_{\\text{enlacé}} = I - I' = I\\frac{R_3^2 - r^2}{R_3^2 - R_2^2}$.`
+      },
+      {
+        id: `q14`, tag: `ex2`, label: `Ex. 2 · Zone 4`,
+        q: `À l'extérieur du câble coaxial ($r \\ge R_3$), que vaut le champ $\\vec{B}(r)$ ?`,
+        opts: [`$\\dfrac{\\mu_0 I}{2\\pi r}\\vec{e}_\\theta$`, `$\\dfrac{\\mu_0 I}{\\pi r}\\vec{e}_\\theta$`, `$\\vec{0}$`, `$\\dfrac{\\mu_0 I}{2R_3}\\vec{k}$`],
+        ans: 2,
+        why: `Le contour entoure $+I$ et $-I$ : $I_{\\text{enlacé}} = I - I = 0 \\implies \\vec{B}(r) = \\vec{0}$.`
+      },
+      {
+        id: `q15`, tag: `ex2`, label: `Ex. 2 · Allure`,
+        q: `Où le champ magnétique $B(r)$ du câble coaxial atteint-il sa valeur maximale ?`,
+        opts: [`Au centre $r = 0$`, `À la surface du cœur $r = R_1$`, `Au milieu de la gaine $r = R_2$`, `À l'extérieur $r = R_3$`],
+        ans: 1,
+        why: `$B(r)$ croît linéairement de $0$ à $R_1$, puis décroît ensuite partout pour $r > R_1$ : le pic est en $r = R_1$.`
+      },
+      {
+        id: `q16`, tag: `ex3`, label: `Ex. 3 · Fils radiaux`,
+        q: `Dans l'exercice 3, pourquoi les deux segments rectilignes radiaux donnent-ils $\\vec{B}_1(O) = \\vec{B}_2(O) = \\vec{0}$ ?`,
+        opts: [`Car $I = 0$ dans ces fils`, `Car $d\\vec{l}$ et $\\overrightarrow{PO}$ sont colinéaires ($d\\vec{l} \\wedge \\overrightarrow{PO} = \\vec{0}$)`, `Car ils sont à l'infini`, `Car leurs longueurs sont égales`],
+        ans: 1,
+        why: `Tout fil rectiligne dont la droite passe par $O$ vérifie $d\\vec{l} \\parallel \\overrightarrow{PO}$, donc le produit vectoriel est nul.`
+      },
+      {
+        id: `q17`, tag: `ex3`, label: `Ex. 3 · Demi-spire`,
+        q: `Quel est le module du champ créé au centre $O$ par une demi-spire de rayon $R$ parcourue par $I$ ?`,
+        opts: [`$\\dfrac{\\mu_0 I}{2R}$`, `$\\dfrac{\\mu_0 I}{4R}$`, `$\\dfrac{\\mu_0 I}{8R}$`, `$\\dfrac{\\mu_0 I}{2\\pi R}$`],
+        ans: 1,
+        why: `Pour un arc d'angle $\\alpha$, $B = \\frac{\\mu_0 I}{4\\pi R}\\alpha$. Pour une demi-spire ($\\alpha = \\pi$), $B = \\frac{\\mu_0 I}{4R}$.`
+      },
+      {
+        id: `q18`, tag: `ex3`, label: `Ex. 3 · Produit vectoriel`,
+        q: `Pour une demi-spire de rayon $a$ parcourue dans le sens $+\\vec{e}_\\varphi$ avec $\\overrightarrow{PO} = -a\\vec{e}_r$, que vaut $\\vec{e}_\\varphi \\wedge (-\\vec{e}_r)$ ?`,
+        opts: [`$+\\vec{k}$ ($\\odot$ sortant)`, `$-\\vec{k}$ ($\\otimes$ entrant)`, `$+\\vec{e}_r$`, `$\\vec{0}$`],
+        ans: 0,
+        why: `Comme $\\vec{e}_r \\wedge \\vec{e}_\\varphi = \\vec{k}$, on a $\\vec{e}_\\varphi \\wedge \\vec{e}_r = -\\vec{k}$, donc $\\vec{e}_\\varphi \\wedge (-\\vec{e}_r) = +\\vec{k}$.`
+      },
+      {
+        id: `q19`, tag: `ex3`, label: `Ex. 3 · Superposition`,
+        q: `Si la demi-spire $a$ est parcourue dans le sens trigonométrique ($\\odot$) et la demi-spire $b > a$ dans le sens horaire ($\\otimes$), quel est le sens de $\\vec{B}_T(O)$ ?`,
+        opts: [`Entrant ($-\\vec{k}$)`, `Sortant ($+\\vec{k}$)`, `Nul`, `Selon $+\\vec{i}$`],
+        ans: 1,
+        why: `$a < b \\implies \\frac{1}{a} > \\frac{1}{b}$, donc le champ sortant de la petite demi-spire $a$ domine.`
+      },
+      {
+        id: `q20`, tag: `ex3`, label: `Ex. 3 · Cas limite`,
+        q: `Si un quart de spire ($\\Delta\\varphi = \\pi/2$) de rayon $b$ est parcouru dans le même sens que la demi-spire $a$, quelle contribution donne-t-il en $O$ ?`,
+        opts: [`$+\\dfrac{\\mu_0 I}{4b}\\vec{k}$`, `$+\\dfrac{\\mu_0 I}{8b}\\vec{k}$`, `$-\\dfrac{\\mu_0 I}{8b}\\vec{k}$`, `$+\\dfrac{\\mu_0 I}{2b}\\vec{k}$`],
+        ans: 1,
+        why: `Un quart de spire correspond à $\\alpha = \\pi/2$, donc $\\frac{\\mu_0 I}{4\\pi b}\\cdot\\frac{\\pi}{2} = \\frac{\\mu_0 I}{8b}$ avec le même signe $+\\vec{k}$.`
+      }
+    ];
+
+    let activeQcmFilter = `all`;
+
+    function renderQcm() {
+      const container = document.getElementById(`qcm-container`);
+      if (!container) return;
+      container.innerHTML = ``;
+
+      const filtered = QCM_DATA.filter((item) => activeQcmFilter === `all` || item.tag === activeQcmFilter);
+      filtered.forEach((item) => {
+        const card = document.createElement(`article`);
+        card.className = `qcm-card`;
+
+        const meta = document.createElement(`div`);
+        meta.className = `qcm-meta`;
+        meta.innerHTML = `<span>${item.id.toUpperCase()} · ${item.label}</span>`;
+        card.appendChild(meta);
+
+        const qEl = document.createElement(`p`);
+        qEl.className = `qcm-q`;
+        qEl.innerHTML = item.q;
+        card.appendChild(qEl);
+
+        const optsWrap = document.createElement(`div`);
+        optsWrap.className = `qcm-options`;
+        const userChoice = appState.qcmAnswers[item.id];
+        const answered = userChoice !== undefined;
+
+        item.opts.forEach((optText, idx) => {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `qcm-opt`;
+          btn.innerHTML = optText;
+          if (answered) {
+            btn.disabled = true;
+            if (idx === item.ans) btn.classList.add(`is-correct`);
+            else if (idx === userChoice) btn.classList.add(`is-wrong`);
+          }
+          btn.onclick = () => selectQcmAnswer(item.id, idx);
+          optsWrap.appendChild(btn);
+        });
+        card.appendChild(optsWrap);
+
+        const fb = document.createElement(`div`);
+        fb.className = `qcm-feedback` + (answered ? ` is-visible` : ``);
+        fb.innerHTML = answered
+          ? (userChoice === item.ans ? `<strong>Correct :</strong> ` : `<strong>À revoir :</strong> `) + item.why
+          : ``;
+        card.appendChild(fb);
+
+        container.appendChild(card);
+      });
+
+      updateQcmScoreDisplay();
+      renderLatexIn(container);
+    }
+
+    function selectQcmAnswer(qId, optIdx) {
+      if (appState.qcmAnswers[qId] !== undefined) return;
+      appState.qcmAnswers[qId] = optIdx;
+      renderQcm();
+      updateProgressBar();
+      saveAppState();
+    }
+
+    function updateQcmScoreDisplay() {
+      let score = 0;
+      let answered = 0;
+      QCM_DATA.forEach((item) => {
+        const ch = appState.qcmAnswers[item.id];
+        if (ch !== undefined) {
+          answered++;
+          if (ch === item.ans) score++;
+        }
+      });
+      const scEl = document.getElementById(`qcm-score-display`);
+      const anEl = document.getElementById(`qcm-answered-display`);
+      if (scEl) scEl.textContent = `${score} / ${TOTAL_QCM}`;
+      if (anEl) anEl.textContent = `${answered} / ${TOTAL_QCM}`;
+    }
+
+    function filterQcm(tag, btn) {
+      activeQcmFilter = tag;
+      const row = document.querySelector(`.qcm-filter-row`);
+      if (row) {
+        row.querySelectorAll(`.viz-btn`).forEach((b) => b.classList.remove(`is-active`));
+      }
+      if (btn) btn.classList.add(`is-active`);
+      renderQcm();
+    }
+
+    function resetQcm(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmer la réinitialisation`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Réinitialiser le QCM`;
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Réinitialiser le QCM`;
+      }
+      appState.qcmAnswers = {};
+      renderQcm();
+      updateProgressBar();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // 6. INITIALISATION GLOBALE
+    // =========================================================================
+    function restoreSavedUI(saved) {
+      if (!saved || typeof saved !== `object`) return;
+      if (saved.theme === `dark` || saved.theme === `light`) {
+        applyTheme(saved.theme);
+      }
+      if (saved.completedSteps && typeof saved.completedSteps === `object`) {
+        appState.completedSteps = saved.completedSteps;
+        document.querySelectorAll(`.mark-done-btn`).forEach((btn) => {
+          const sid = btn.getAttribute(`data-step-id`);
+          if (sid && appState.completedSteps[sid]) {
+            btn.classList.add(`is-done`);
+            btn.textContent = `Compris ✓`;
+          }
+        });
+      }
+      if (saved.qcmAnswers && typeof saved.qcmAnswers === `object`) {
+        appState.qcmAnswers = saved.qcmAnswers;
+      }
+      if (Number.isFinite(saved.coaxR)) {
+        appState.coaxR = saved.coaxR;
+        const slider = document.getElementById(`coax-r-slider`);
+        if (slider) slider.value = String(saved.coaxR);
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, async () => {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          restoreSavedUI(saved);
+        }
+      } catch (e) {
+        // Premier lancement ou hors-hôte
+      }
+
+      applyTheme(appState.theme);
+      initAllScenes();
+      updateCoaxExplorer(appState.coaxR);
+      renderQcm();
+      updateProgressBar();
+      renderLatexIn(document.body);
+      requestAnimationFrame(animationTick);
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (e) {
+        // Hors-hôte
+      }
+    });
+  </script>
+</body>
+</html>

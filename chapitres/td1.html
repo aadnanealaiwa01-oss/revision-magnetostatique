@@ -1,0 +1,3235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="haven">
+  <title>Chapitre I &amp; TD N°1 — Magnétostatique · Révision FSA Taroudant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Haven) */
+      --background: #f5f6f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #e3ebe2;
+      --surface-container-high: #dbe2dd;
+
+      /* Ink */
+      --on-surface: #23272a;
+      --on-surface-variant: #5c6468;
+
+      /* Rules */
+      --outline: #c9d0cc;
+      --outline-variant: #dde2df;
+
+      /* Accents */
+      --primary: #3c5a6e;
+      --on-primary: #ffffff;
+      --primary-container: #e2e9ee;
+      --on-primary-container: #2a4152;
+      --secondary: #4f6b53;
+      --tertiary: #5f7c63;
+      --error: #a63d32;
+      --on-error: #ffffff;
+      --error-container: #f4e3e1;
+
+      /* Data series */
+      --data-1: #3c5a6e;
+      --data-2: #5f7c63;
+      --data-3: #a8694a;
+      --data-4: #8a7a68;
+      --data-context: #c3cac6;
+
+      /* Semantic */
+      --positive: var(--secondary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Fonts */
+      --font-headline: 'Outfit', sans-serif;
+      --font-body: 'Hanken Grotesk', sans-serif;
+      --font-label: 'Outfit', sans-serif;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.15rem, 1.35rem + 2.6vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.15rem);
+      --subhead-size: clamp(1.15rem, 1.02rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.09375rem);
+      --label-size: clamp(0.78rem, 0.75rem + 0.12vw, 0.85rem);
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #1c2023;
+      --surface-container-low: #24292d;
+      --surface-container: #27322b;
+      --surface-container-high: #30373c;
+      --on-surface: #e6e9e7;
+      --on-surface-variant: #a9b2b6;
+      --outline: #4a5358;
+      --outline-variant: #343b40;
+      --primary: #9db8cc;
+      --on-primary: #1c2023;
+      --primary-container: #2a3944;
+      --on-primary-container: #d3e3ee;
+      --secondary: #a6c2aa;
+      --tertiary: #7ba381;
+      --error: #e38277;
+      --on-error: #1c2023;
+      --error-container: #3d2624;
+      --data-1: #9db8cc;
+      --data-2: #7ba381;
+      --data-3: #d49677;
+      --data-4: #b8a896;
+      --data-context: #4a5358;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      scroll-behavior: smooth;
+      transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out);
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+    }
+
+    /* Compact Header */
+    .site-header {
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      padding: var(--space-md) 0;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .brand-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--secondary);
+      letter-spacing: 0.015em;
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      letter-spacing: -0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .header-progress-row {
+      margin-top: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .progress-bar-wrap {
+      flex: 1 1 240px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: var(--rounded-full);
+      background: var(--outline-variant);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .progress-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      border: var(--hairline-control);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+      color: var(--on-primary);
+      border-color: var(--on-primary-container);
+    }
+
+    .btn-soft {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: transparent;
+    }
+
+    .btn-soft:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .btn-danger-outline {
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--error-container);
+    }
+
+    /* Typography */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .display-title {
+      font-size: var(--display-size);
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+    }
+
+    .subhead-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .label-text {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      color: var(--on-surface-variant);
+    }
+
+    .caption-sage {
+      font-family: var(--font-body);
+      font-weight: 500;
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    .prose-limit {
+      max-width: 66ch;
+    }
+
+    /* Sections */
+    .main-flow {
+      padding: var(--space-xl) 0 var(--space-3xl) 0;
+    }
+
+    .hero-block {
+      padding: var(--space-lg) 0 var(--space-xl) 0;
+    }
+
+    .hero-lede {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.2rem);
+      color: var(--on-surface-variant);
+      margin: var(--space-md) 0 var(--space-lg) 0;
+      max-width: 64ch;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--elevation);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .panel-sage {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .section {
+      padding-top: var(--space-2xl);
+      margin-top: var(--space-2xl);
+      border-top: var(--hairline);
+    }
+
+    .section-header {
+      margin-bottom: var(--space-xl);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+
+    .tag-slate {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tag-warn {
+      background: var(--surface-container-high);
+      color: var(--data-3);
+    }
+
+    /* Course Cards & Two-Column Content + Visual */
+    .lesson-block {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      margin-bottom: var(--space-xl);
+    }
+
+    .lesson-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .formula-box {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      margin: var(--space-md) 0;
+      overflow-x: auto;
+    }
+
+    .formula-box-plain {
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      margin: var(--space-md) 0;
+      background: var(--background);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      overflow-x: auto;
+    }
+
+    .step-list {
+      margin: var(--space-sm) 0 0 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .step-list li {
+      padding-left: var(--space-xs);
+    }
+
+    .callout-note {
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--secondary);
+      background: var(--background);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      font-size: 0.95rem;
+    }
+
+    .callout-warn {
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--data-3);
+      background: var(--background);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      font-size: 0.95rem;
+    }
+
+    .callout-declic {
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      font-size: 0.95rem;
+    }
+
+    /* SVG Figure Stage */
+    .svg-stage {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .svg-frame {
+      width: 100%;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+
+    .svg-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .svg-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-top: var(--space-xs);
+    }
+
+    .control-field {
+      flex: 1 1 180px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .control-field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .control-field input[type="range"] {
+      width: 100%;
+      min-height: 36px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .svg-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+
+    .svg-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+
+    .swatch-i { background: var(--data-1); }
+    .swatch-pm { background: var(--data-3); }
+    .swatch-db { background: var(--data-2); }
+    .swatch-axis { background: var(--on-surface-variant); }
+
+    /* TD Exercises */
+    .exercise-group {
+      margin-top: var(--space-2xl);
+    }
+
+    .exercise-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .part-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+
+    .part-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+
+    .mastery-check {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .mastery-check input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+    }
+
+    .mastery-check.is-checked {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    .part-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .rubric-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .rubric-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    /* Accordion / Collapsible Course Questions */
+    .qa-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .qa-item {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+
+    .qa-trigger {
+      width: 100%;
+      min-height: 52px;
+      padding: var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      background: transparent;
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+
+    .qa-trigger:hover {
+      background: var(--surface-container-high);
+    }
+
+    .qa-answer {
+      padding: 0 var(--space-md) var(--space-md) var(--space-md);
+      border-top: var(--hairline);
+      color: var(--on-surface-variant);
+      display: none;
+    }
+
+    .qa-answer.is-open {
+      display: block;
+      padding-top: var(--space-md);
+    }
+
+    /* QCM Section */
+    .qcm-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .qcm-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .qcm-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+
+    .qcm-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .qcm-option {
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--background);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .qcm-option:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .qcm-option.is-correct {
+      background: var(--surface-container);
+      border-color: var(--secondary);
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    .qcm-option.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .qcm-feedback {
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: none;
+    }
+
+    .qcm-feedback.is-visible {
+      display: block;
+    }
+
+    /* Written Mock Exams */
+    .exams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .exam-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .timer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+
+    .timer-display {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .exam-textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--background);
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .exam-textarea:focus {
+      border-color: var(--primary);
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    .exam-correction {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      display: none;
+    }
+
+    .exam-correction.is-revealed {
+      display: block;
+    }
+
+    .exam-status-msg {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--hairline);
+      padding: var(--space-xl) 0;
+      margin-top: var(--space-2xl);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    /* SVG Text Helpers */
+    .svg-txt {
+      font-family: 'Hanken Grotesk', sans-serif;
+      font-size: 13px;
+      fill: var(--on-surface);
+    }
+    .svg-txt-muted {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      fill: var(--on-surface-variant);
+    }
+    .svg-txt-i {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      fill: var(--data-1);
+    }
+    .svg-txt-pm {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      fill: var(--data-3);
+    }
+    .svg-txt-db {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      fill: var(--data-2);
+    }
+
+    @media (max-width: 820px) {
+      .lesson-block,
+      .part-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 var(--space-md);
+      }
+      .part-card,
+      .exam-card,
+      .qcm-card {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand-group">
+          <span class="brand-kicker">FSA Taroudant · Pr. A. Belmajdoub</span>
+          <span class="brand-title">Chapitre I &amp; TD N°1 — Magnétostatique</span>
+        </div>
+        <div class="header-actions">
+          <nav class="nav-links" aria-label="Navigation principale">
+            <a class="nav-link" href="#partie-1">1. Cours utile</a>
+            <a class="nav-link" href="#partie-2">2. TD N°1</a>
+            <a class="nav-link" href="#partie-3">3. Entraînement</a>
+          </nav>
+          <button type="button" class="btn" id="theme-toggle" onclick="toggleTheme()" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span id="theme-label">Mode sombre</span>
+          </button>
+        </div>
+      </div>
+      <div class="header-progress-row">
+        <div class="progress-bar-wrap">
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="global-progress-fill"></div>
+          </div>
+          <span class="progress-label" id="global-progress-label">0 / 9 parties maîtrisées · QCM 0 / 15</span>
+        </div>
+        <span class="tag" id="svg-status-badge">12 / 12 schémas interactifs actifs</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-flow">
+    <section class="hero-block" aria-labelledby="page-title">
+      <h1 class="headline display-title" id="page-title">
+        Comprendre le <strong>TD N°1</strong> pas à pas avec l'essentiel du Chapitre I
+      </h1>
+      <p class="hero-lede">
+        Tout ce dont vous avez besoin pour résoudre les trois exercices de Biot et Savart sans blocage : les outils du cours utiles au TD N°1, chaque étape illustrée par un schéma interactif, puis des questions de cours, un QCM ciblé et deux examens blancs écrits.
+      </p>
+      <div class="summary-grid">
+        <div class="panel">
+          <span class="label-text">Partie 1 · Outils du cours</span>
+          <h2 class="subhead-title" style="margin-top: var(--space-xs);">3 réflexes de base</h2>
+          <p class="caption-sage">Poser $I\,d\vec{\ell}$ et $\overrightarrow{PM}$, trouver le sens avec $\otimes / \odot$, choisir le bon repère et voir les symétries.</p>
+        </div>
+        <div class="panel">
+          <span class="label-text">Partie 2 · TD N°1 simplifié</span>
+          <h2 class="subhead-title" style="margin-top: var(--space-xs);">3 exercices · 9 schémas</h2>
+          <p class="caption-sage">Segment $AB$ et fil infini, spire circulaire sur $(Oz)$, deux demi-spires $(a,b)$ et fils radiaux.</p>
+        </div>
+        <div class="panel">
+          <span class="label-text">Partie 3 · Entraînement</span>
+          <h2 class="subhead-title" style="margin-top: var(--space-xs);">Cours, 15 QCM &amp; 2 DS</h2>
+          <p class="caption-sage">Définitions du Chapitre I, pièges de calcul du TD N°1 et deux examens blancs chronométrés de 30 min.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PARTIE 1 : COURS ESSENTIEL STRICTEMENT UTILE POUR LE TD 1 -->
+    <!-- ========================================================= -->
+    <section class="section" id="partie-1" aria-labelledby="title-p1">
+      <div class="section-header">
+        <span class="tag tag-slate">Partie 1 · Cours essentiel</span>
+        <h2 class="headline section-title" id="title-p1" style="margin-top: var(--space-sm);">
+          Uniquement ce qui sert à <strong>résoudre le TD N°1</strong>
+        </h2>
+        <p class="prose-limit" style="color: var(--on-surface-variant); margin-top: var(--space-sm);">
+          Pas de notions hors-TD ici : ces trois outils suffisent pour démarrer et terminer n'importe quel exercice de la Série N°1. (Les définitions complémentaires du Chapitre I sont regroupées dans les questions de cours en Partie 3.)
+        </p>
+      </div>
+
+      <!-- Bloc 1.1 : Biot & Savart -->
+      <article class="lesson-block">
+        <div class="panel">
+          <span class="label-text">Outil 1.1 · Loi de Biot et Savart (forme filiforme)</span>
+          <h3 class="subhead-title" style="margin-top: var(--space-xs);">Poser l'élément de courant $I\,d\vec{\ell}$ et le vecteur $\overrightarrow{PM}$</h3>
+          <p class="prose-limit" style="margin-top: var(--space-sm);">
+            Un fil parcouru par un courant $I$ est découpé en tout petits morceaux $d\vec{\ell}$ situés en un point $P$ du fil. Chaque morceau crée au point d'observation $M$ un champ élémentaire $d\vec{B}(M)$ :
+          </p>
+          <div class="formula-box">
+            $$d\vec{B}(M) = \frac{\mu_0}{4\pi}\frac{I\,d\vec{\ell}\wedge\overrightarrow{PM}}{PM^3}, \qquad \vec{B}(M) = \int_{P\in L} d\vec{B}(M)$$
+          </div>
+          <ol class="step-list">
+            <li><strong>$P$ est sur le fil</strong> (la source), <strong>$M$ est le point</strong> où l'on cherche le champ.</li>
+            <li><strong>$d\vec{\ell}$ est tangent au fil</strong> en $P$, orienté dans le <strong>sens du courant $I$</strong>.</li>
+            <li><strong>$\overrightarrow{PM}$ part toujours de $P$ vers $M$</strong> : $\overrightarrow{PM} = \overrightarrow{PO} + \overrightarrow{OM}$.</li>
+            <li><strong>Constante du vide</strong> : $\mu_0 = 4\pi \cdot 10^{-7}\text{ H}\cdot\text{m}^{-1}$.</li>
+          </ol>
+          <div class="callout-warn">
+            <strong>Cas particulier très fréquent (Ex. 3) :</strong> si le point $M$ est aligné avec le fil rectiligne, alors $d\vec{\ell} \parallel \overrightarrow{PM}$, donc $d\vec{\ell}\wedge\overrightarrow{PM} = \vec{0}$ et $d\vec{B}(M) = \vec{0}$.
+          </div>
+        </div>
+
+        <div class="svg-stage">
+          <span class="label-text">Schéma interactif 1.1 · Élément $I\,d\vec{\ell}$ et vecteur $\overrightarrow{PM}$</span>
+          <div class="svg-frame">
+            <svg id="svg-c1" viewBox="0 0 600 320" role="img" aria-label="Schéma interactif de la loi de Biot et Savart sur un fil">
+              <defs>
+                <marker id="arr-i-c1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 z" fill="var(--data-1)"/>
+                </marker>
+                <marker id="arr-pm-c1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 z" fill="var(--data-3)"/>
+                </marker>
+              </defs>
+              <!-- Fil conducteur courbe ou aligné -->
+              <path id="c1-wire" d="M 80,250 Q 220,170 400,220" fill="none" stroke="var(--outline)" stroke-width="3"/>
+              <path id="c1-straight" d="M 70,130 L 420,130" fill="none" stroke="var(--outline)" stroke-width="3" style="display:none;"/>
+              <!-- Direction courant -->
+              <text id="c1-i-label" x="92" y="228" class="svg-txt-i">Fil (courant I)</text>
+              <!-- Vecteur PM -->
+              <line id="c1-pm-line" x1="210" y1="196" x2="430" y2="130" stroke="var(--data-3)" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#arr-pm-c1)"/>
+              <text id="c1-pm-label" x="320" y="148" class="svg-txt-pm">PM</text>
+              <!-- Élément dl -->
+              <line id="c1-dl-line" x1="210" y1="196" x2="266" y2="188" stroke="var(--data-1)" stroke-width="3.5" marker-end="url(#arr-i-c1)"/>
+              <text id="c1-dl-label" x="242" y="214" class="svg-txt-i">I dℓ</text>
+              <!-- Points P et M -->
+              <circle id="c1-pt-p" cx="210" cy="196" r="5" fill="var(--data-1)"/>
+              <text id="c1-p-txt" x="195" y="218" class="svg-txt">P</text>
+              <circle id="c1-pt-m" cx="430" cy="130" r="5.5" fill="var(--on-surface)"/>
+              <text x="442" y="126" class="svg-txt">M (point d'observation)</text>
+              <!-- Symbole dB en M -->
+              <g id="c1-db-badge" transform="translate(430, 175)">
+                <circle cx="0" cy="0" r="13" fill="var(--background)" stroke="var(--data-2)" stroke-width="2"/>
+                <line x1="-6" y1="-6" x2="6" y2="6" stroke="var(--data-2)" stroke-width="2"/>
+                <line x1="6" y1="-6" x2="-6" y2="6" stroke="var(--data-2)" stroke-width="2"/>
+                <text x="20" y="5" class="svg-txt-db" id="c1-db-txt">dB(M) entrant (⊗)</text>
+              </g>
+            </svg>
+          </div>
+          <div class="svg-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-i"></span>$I\,d\vec{\ell}$ (sur le fil)</span>
+            <span class="legend-item"><span class="legend-swatch swatch-pm"></span>$\overrightarrow{PM}$ (vers $M$)</span>
+            <span class="legend-item"><span class="legend-swatch swatch-db"></span>$d\vec{B}(M)$</span>
+          </div>
+          <div class="svg-controls">
+            <div class="control-field">
+              <label for="slider-c1-t">Position de $P$ sur le fil <span id="val-c1-t">45 %</span></label>
+              <input type="range" id="slider-c1-t" min="10" max="85" value="45" oninput="updateC1()">
+            </div>
+            <button type="button" class="btn" id="btn-c1-mode" onclick="toggleC1Mode()">Voir cas aligné ($d\vec{\ell}\parallel\overrightarrow{PM}$)</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Bloc 1.2 : Trièdre direct & Main droite -->
+      <article class="lesson-block">
+        <div class="panel">
+          <span class="label-text">Outil 1.2 · Trièdre direct, main droite &amp; symboles $\otimes / \odot$</span>
+          <h3 class="subhead-title" style="margin-top: var(--space-xs);">Trouver le sens de $d\vec{B}$ sans hésiter</h3>
+          <p class="prose-limit" style="margin-top: var(--space-sm);">
+            Le produit vectoriel $I\,d\vec{\ell} \wedge \overrightarrow{PM}$ impose que le triplet $(I\,d\vec{\ell},\,\overrightarrow{PM},\,d\vec{B})$ soit un <strong>trièdre direct</strong>. Le vecteur $d\vec{B}$ est toujours perpendiculaire au plan contenant $d\vec{\ell}$ et $\overrightarrow{PM}$.
+          </p>
+          <div class="formula-box-plain">
+            $$\vec{i}\wedge\vec{j}=\vec{k}, \qquad \vec{j}\wedge\vec{k}=\vec{i}, \qquad \vec{k}\wedge\vec{i}=\vec{j}$$
+          </div>
+          <ol class="step-list">
+            <li><strong>Règle de la main droite :</strong> placez le <strong>pouce</strong> dans le sens du courant $I$. Vos <strong>doigts qui s'enroulent</strong> donnent le sens de $\vec{B}$ autour du fil.</li>
+            <li><strong>Symbole $\otimes$ (entrant) :</strong> comme l'arrière d'une flèche qui s'enfonce dans la feuille (s'éloigne de vous).</li>
+            <li><strong>Symbole $\odot$ (sortant) :</strong> comme la pointe d'une flèche qui sort de la feuille vers vos yeux.</li>
+          </ol>
+          <div class="callout-note">
+            <strong>Astuce examen :</strong> vérifiez toujours comment l'axe $\vec{k}$ est orienté sur la figure ! Si $\vec{i}$ va vers la droite et $\vec{j}$ vers le bas sur votre dessin, alors $\vec{k} = \vec{i}\wedge\vec{j}$ est <strong>entrant ($\otimes$)</strong>.
+          </div>
+        </div>
+
+        <div class="svg-stage">
+          <span class="label-text">Schéma interactif 1.2 · Sens du courant, lignes de champ et $\otimes / \odot$</span>
+          <div class="svg-frame">
+            <svg id="svg-c2" viewBox="0 0 600 320" role="img" aria-label="Sens du champ magnétique autour d'un fil rectiligne">
+              <defs>
+                <marker id="arr-i-c2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 z" fill="var(--data-1)"/>
+                </marker>
+                <marker id="arr-b-c2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 z" fill="var(--data-2)"/>
+                </marker>
+              </defs>
+              <!-- Fil horizontal central -->
+              <line x1="70" y1="160" x2="530" y2="160" stroke="var(--outline)" stroke-width="4"/>
+              <line id="c2-i-vec" x1="230" y1="160" x2="365" y2="160" stroke="var(--data-1)" stroke-width="4" marker-end="url(#arr-i-c2)"/>
+              <text id="c2-i-txt" x="288" y="146" class="svg-txt-i">I (vers la droite)</text>
+
+              <!-- Zone au-dessus du fil -->
+              <rect x="115" y="42" width="370" height="74" rx="8" fill="none" stroke="var(--outline-variant)" stroke-dasharray="4 4"/>
+              <g id="c2-top-symbol" transform="translate(210, 79)">
+                <circle cx="0" cy="0" r="14" fill="var(--background)" stroke="var(--data-2)" stroke-width="2.2"/>
+                <circle id="c2-top-dot" cx="0" cy="0" r="4" fill="var(--data-2)"/>
+                <g id="c2-top-cross" style="display:none;">
+                  <line x1="-6" y1="-6" x2="6" y2="6" stroke="var(--data-2)" stroke-width="2.2"/>
+                  <line x1="6" y1="-6" x2="-6" y2="6" stroke="var(--data-2)" stroke-width="2.2"/>
+                </g>
+              </g>
+              <text id="c2-top-txt" x="240" y="84" class="svg-txt-db">Au-dessus : B sortant (⊙)</text>
+
+              <!-- Zone en-dessous du fil -->
+              <rect x="115" y="204" width="370" height="74" rx="8" fill="none" stroke="var(--outline-variant)" stroke-dasharray="4 4"/>
+              <g id="c2-bot-symbol" transform="translate(210, 241)">
+                <circle cx="0" cy="0" r="14" fill="var(--background)" stroke="var(--data-2)" stroke-width="2.2"/>
+                <circle id="c2-bot-dot" cx="0" cy="0" r="4" fill="var(--data-2)" style="display:none;"/>
+                <g id="c2-bot-cross">
+                  <line x1="-6" y1="-6" x2="6" y2="6" stroke="var(--data-2)" stroke-width="2.2"/>
+                  <line x1="6" y1="-6" x2="-6" y2="6" stroke="var(--data-2)" stroke-width="2.2"/>
+                </g>
+              </g>
+              <text id="c2-bot-txt" x="240" y="246" class="svg-txt-db">En-dessous : B entrant (⊗)</text>
+
+              <!-- Anneau animé autour du fil -->
+              <ellipse cx="450" cy="160" rx="22" ry="52" fill="none" stroke="var(--data-2)" stroke-width="1.8" stroke-dasharray="6 4"/>
+              <circle id="c2-pulse-dot" cx="450" cy="108" r="4.5" fill="var(--data-2)"/>
+              <text x="480" y="164" class="svg-txt-muted">Enroulement</text>
+            </svg>
+          </div>
+          <div class="svg-controls">
+            <button type="button" class="btn btn-soft" onclick="toggleC2Dir()" id="btn-c2-dir">Inverser le sens de $I$</button>
+            <button type="button" class="btn" onclick="toggleAnim()" id="btn-anim-toggle">Pause animation</button>
+            <span class="svg-readout" id="c2-readout">Pouce à droite → dessus ⊙, dessous ⊗</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Bloc 1.3 : Repères & Symétrie -->
+      <article class="lesson-block">
+        <div class="panel">
+          <span class="label-text">Outil 1.3 · Repères du TD N°1 &amp; Réflexe de symétrie</span>
+          <h3 class="subhead-title" style="margin-top: var(--space-xs);">Choisir entre cartésien et cylindrique</h3>
+          <p class="prose-limit" style="margin-top: var(--space-sm);">
+            Le bon repère évite 80 % des erreurs de calcul. Dans le TD N°1, vous n'utilisez que deux repères :
+          </p>
+          <ol class="step-list">
+            <li><strong>Fil droit / segment $AB$ (Ex. 1) → Repère cartésien $(\vec{i},\vec{j},\vec{k})$ :</strong> $d\vec{\ell} = dx\,\vec{i}$ et $\overrightarrow{PM} = -x\vec{i} + a\vec{j}$.</li>
+            <li><strong>Spire ou demi-spire (Ex. 2 et 3) → Repère cylindrique $(\vec{e}_r,\vec{e}_\varphi,\vec{k})$ :</strong> $d\vec{\ell} = R\,d\varphi\,\vec{e}_\varphi$ avec les produits directs :</li>
+          </ol>
+          <div class="formula-box-plain">
+            $$\vec{e}_r\wedge\vec{e}_\varphi = \vec{k}, \qquad \vec{e}_\varphi\wedge\vec{k} = \vec{e}_r, \qquad \vec{k}\wedge\vec{e}_r = \vec{e}_\varphi$$
+          </div>
+          <div class="callout-note">
+            <strong>Réflexe de symétrie (indispensable en Ex. 2) :</strong> sur un cercle centré sur l'axe $(Oz)$, chaque point $P(\varphi)$ possède un point opposé $P'(\varphi+\pi)$. Leurs composantes radiales $d\vec{B}_r$ sont exactement opposées et s'annulent ($d\vec{B}_r + d\vec{B}'_r = \vec{0}$). Seule la composante selon $\vec{k}$ reste !
+          </div>
+        </div>
+
+        <div class="svg-stage">
+          <span class="label-text">Schéma interactif 1.3 · Comparer les deux repères et voir la symétrie</span>
+          <div class="svg-frame">
+            <svg id="svg-c3" viewBox="0 0 600 320" role="img" aria-label="Repère cartésien pour le segment et repère cylindrique pour la spire">
+              <defs>
+                <marker id="arr-ax-c3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 z" fill="var(--on-surface-variant)"/>
+                </marker>
+                <marker id="arr-db-c3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 z" fill="var(--data-2)"/>
+                </marker>
+                <marker id="arr-rad-c3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,1 L9,5 L0,9 z" fill="var(--data-3)"/>
+                </marker>
+              </defs>
+
+              <!-- Vue Cartésien -->
+              <g id="c3-cart">
+                <text x="40" y="34" class="svg-txt-muted">Repère cartésien (Ex. 1 : segment rectiligne)</text>
+                <line x1="90" y1="220" x2="500" y2="220" stroke="var(--outline)" stroke-width="3"/>
+                <circle cx="290" cy="220" r="4" fill="var(--on-surface)"/>
+                <text x="285" y="242" class="svg-txt">H</text>
+                <!-- Axes i et j -->
+                <line x1="290" y1="220" x2="365" y2="220" stroke="var(--data-1)" stroke-width="2.5" marker-end="url(#arr-ax-c3)"/>
+                <text x="372" y="224" class="svg-txt-i">i</text>
+                <line x1="290" y1="220" x2="290" y2="85" stroke="var(--data-3)" stroke-width="2.5" marker-end="url(#arr-rad-c3)"/>
+                <text x="298" y="88" class="svg-txt-pm">j (vers M)</text>
+                <!-- Point P et M -->
+                <circle cx="170" cy="220" r="5" fill="var(--data-1)"/>
+                <text x="165" y="242" class="svg-txt">P(x)</text>
+                <circle cx="290" cy="110" r="5" fill="var(--on-surface)"/>
+                <text x="302" y="114" class="svg-txt">M(0, a)</text>
+                <line x1="170" y1="220" x2="286" y2="114" stroke="var(--data-3)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-rad-c3)"/>
+                <text x="180" y="156" class="svg-txt-pm">PM = -x i + a j</text>
+                <!-- k entrant -->
+                <g transform="translate(460, 95)">
+                  <circle cx="0" cy="0" r="13" fill="var(--background)" stroke="var(--data-2)" stroke-width="2"/>
+                  <line x1="-5" y1="-5" x2="5" y2="5" stroke="var(--data-2)" stroke-width="2"/>
+                  <line x1="5" y1="-5" x2="-5" y2="5" stroke="var(--data-2)" stroke-width="2"/>
+                  <text x="20" y="5" class="svg-txt-db">k = i ∧ j</text>
+                </g>
+              </g>
+
+              <!-- Vue Cylindrique + Symétrie -->
+              <g id="c3-cyl" style="display:none;">
+                <text x="40" y="34" class="svg-txt-muted">Repère cylindrique &amp; annulation radiale (Ex. 2 : spire)</text>
+                <!-- Axe Oz -->
+                <line x1="300" y1="275" x2="300" y2="40" stroke="var(--outline)" stroke-width="1.8" stroke-dasharray="4 4" marker-end="url(#arr-ax-c3)"/>
+                <text x="310" y="50" class="svg-txt">z (k)</text>
+                <!-- Spire en perspective -->
+                <ellipse cx="300" cy="225" rx="150" ry="38" fill="none" stroke="var(--data-1)" stroke-width="3"/>
+                <circle cx="300" cy="225" r="3.5" fill="var(--on-surface)"/>
+                <text x="307" y="238" class="svg-txt">O</text>
+                <!-- Points symétriques P et P' -->
+                <circle cx="150" cy="225" r="5" fill="var(--data-1)"/>
+                <text x="116" y="230" class="svg-txt">P(φ)</text>
+                <circle cx="450" cy="225" r="5" fill="var(--data-1)"/>
+                <text x="460" y="230" class="svg-txt">P'(φ+π)</text>
+                <!-- Point M sur Oz -->
+                <circle cx="300" cy="120" r="5" fill="var(--on-surface)"/>
+                <text x="312" y="122" class="svg-txt">M</text>
+                <!-- Rayons PM et P'M -->
+                <line x1="150" y1="225" x2="300" y2="120" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="450" y1="225" x2="300" y2="120" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <!-- Composantes radiales opposées qui s'annulent -->
+                <line x1="300" y1="120" x2="215" y2="120" stroke="var(--data-3)" stroke-width="2.5" marker-end="url(#arr-rad-c3)"/>
+                <text x="165" y="108" class="svg-txt-pm">dB_r(P)</text>
+                <line x1="300" y1="120" x2="385" y2="120" stroke="var(--data-3)" stroke-width="2.5" marker-end="url(#arr-rad-c3)"/>
+                <text x="390" y="108" class="svg-txt-pm">dB_r(P') → 0</text>
+                <!-- Composantes axiales qui s'additionnent -->
+                <line x1="300" y1="120" x2="300" y2="62" stroke="var(--data-2)" stroke-width="3" marker-end="url(#arr-db-c3)"/>
+                <text x="312" y="76" class="svg-txt-db">2 dB_z (s'additionnent)</text>
+              </g>
+            </svg>
+          </div>
+          <div class="svg-controls">
+            <button type="button" class="btn btn-soft" id="btn-c3-cart" onclick="setC3Mode('cart')">Repère cartésien (Ex. 1)</button>
+            <button type="button" class="btn" id="btn-c3-cyl" onclick="setC3Mode('cyl')">Repère cylindrique &amp; symétrie (Ex. 2)</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PARTIE 2 : TD N°1 (EXERCICES 1, 2 ET 3 PAR PARTIES)       -->
+    <!-- ========================================================= -->
+    <section class="section" id="partie-2" aria-labelledby="title-p2">
+      <div class="section-header">
+        <span class="tag">Partie 2 · TD N°1 (Série N°1)</span>
+        <h2 class="headline section-title" id="title-p2" style="margin-top: var(--space-sm);">
+          Les 3 exercices découpés <strong>partie par partie</strong>
+        </h2>
+        <p class="prose-limit" style="color: var(--on-surface-variant); margin-top: var(--space-sm);">
+          Chaque partie possède son schéma indépendant, l'explication courte, la démonstration simplifiée, le piège d'examen et le déclic pour démarrer seul. Cochez chaque partie dès que vous savez la refaire sans aide.
+        </p>
+      </div>
+
+      <!-- EXERCICE 1 -->
+      <div class="exercise-group" id="exo-1">
+        <div class="exercise-banner">
+          <div>
+            <span class="tag tag-slate">Exercice 1</span>
+            <h3 class="headline subhead-title" style="margin-top: var(--space-xs); font-size: var(--headline-size);">
+              Segment rectiligne <strong>$AB$</strong> &amp; fil rectiligne infini
+            </h3>
+            <p class="prose-limit" style="color: var(--on-surface-variant); margin-top: var(--space-xs);">
+              <strong>Énoncé :</strong> Calculer le champ magnétique $\vec{B}(M)$ créé par un conducteur rectiligne $AB$ parcouru par un courant $I$, en un point $M$ situé à la distance $a$ du fil. Déduire le cas symétrique ($L$) et le cas du fil infini.
+            </p>
+          </div>
+        </div>
+
+        <!-- Ex 1 - Partie 1.1 -->
+        <article class="part-card">
+          <div class="part-head">
+            <div>
+              <span class="label-text">Exercice 1 · Partie 1 / 3</span>
+              <h4 class="subhead-title">Poser le repère, $d\vec{\ell}$, $\overrightarrow{PM}$ et le produit vectoriel</h4>
+            </div>
+            <label class="mastery-check" id="lbl-m-1">
+              <input type="checkbox" id="chk-m-1" onchange="toggleMastery('m1', this.checked)">
+              <span>Partie maîtrisée</span>
+            </label>
+          </div>
+          <div class="part-grid">
+            <div class="svg-stage">
+              <span class="label-text">Schéma Ex 1.1 · Déplacer $P(x)$ le long du segment $AB$</span>
+              <div class="svg-frame">
+                <svg id="svg-ex1-1" viewBox="0 0 560 320" role="img" aria-label="Segment AB avec élément dx i, vecteur PM et dB entrant">
+                  <defs>
+                    <marker id="arr-i-e11" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 z" fill="var(--data-1)"/>
+                    </marker>
+                    <marker id="arr-pm-e11" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 z" fill="var(--data-3)"/>
+                    </marker>
+                    <marker id="arr-ax-e11" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 z" fill="var(--on-surface-variant)"/>
+                    </marker>
+                  </defs>
+                  <!-- Fil AB -->
+                  <line x1="70" y1="240" x2="490" y2="240" stroke="var(--outline)" stroke-width="3.5"/>
+                  <circle cx="95" cy="240" r="4" fill="var(--on-surface)"/>
+                  <text x="90" y="264" class="svg-txt">A</text>
+                  <circle cx="465" cy="240" r="4" fill="var(--on-surface)"/>
+                  <text x="460" y="264" class="svg-txt">B</text>
+                  <!-- Sens du courant I -->
+                  <line x1="115" y1="240" x2="155" y2="240" stroke="var(--data-1)" stroke-width="3" marker-end="url(#arr-i-e11)"/>
+                  <text x="128" y="226" class="svg-txt-i">I</text>
+                  <!-- H et M -->
+                  <circle cx="280" cy="240" r="4" fill="var(--on-surface)"/>
+                  <text x="275" y="264" class="svg-txt">H</text>
+                  <line x1="280" y1="240" x2="280" y2="85" stroke="var(--outline-variant)" stroke-width="1.8" stroke-dasharray="5 4"/>
+                  <text x="288" y="165" class="svg-txt-muted">a</text>
+                  <circle cx="280" cy="85" r="5" fill="var(--on-surface)"/>
+                  <text x="292" y="88" class="svg-txt">M(0, a)</text>
+                  <!-- Axes i et j en H -->
+                  <line x1="280" y1="240" x2="335" y2="240" stroke="var(--on-surface-variant)" stroke-width="2" marker-end="url(#arr-ax-e11)"/>
+                  <text x="340" y="256" class="svg-txt-muted">i</text>
+                  <line x1="280" y1="240" x2="280" y2="195" stroke="var(--on-surface-variant)" stroke-width="2" marker-end="url(#arr-ax-e11)"/>
+                  <text x="262" y="198" class="svg-txt-muted">j</text>
+                  <!-- P mobile, dl et PM -->
+                  <circle id="e11-p" cx="195" cy="240" r="5" fill="var(--data-1)"/>
+                  <text id="e11-p-txt" x="188" y="264" class="svg-txt">P(x)</text>
+                  <line id="e11-dl" x1="195" y1="240" x2="238" y2="240" stroke="var(--data-1)" stroke-width="3.5" marker-end="url(#arr-i-e11)"/>
+                  <text id="e11-dl-txt" x="204" y="226" class="svg-txt-i">dx i</text>
+                  <line id="e11-pm" x1="195" y1="240" x2="276" y2="90" stroke="var(--data-3)" stroke-width="2.4" stroke-dasharray="5 3" marker-end="url(#arr-pm-e11)"/>
+                  <text id="e11-pm-txt" x="195" y="155" class="svg-txt-pm">PM = -x i + a j</text>
+                  <!-- Angle theta en M -->
+                  <text id="e11-theta-txt" x="248" y="132" class="svg-txt-muted">θ</text>
+                  <!-- dB entrant en M -->
+                  <g transform="translate(380, 85)">
+                    <circle cx="0" cy="0" r="13" fill="var(--background)" stroke="var(--data-2)" stroke-width="2"/>
+                    <line x1="-5" y1="-5" x2="5" y2="5" stroke="var(--data-2)" stroke-width="2"/>
+                    <line x1="5" y1="-5" x2="-5" y2="5" stroke="var(--data-2)" stroke-width="2"/>
+                    <text x="20" y="5" class="svg-txt-db">dB(M) suivant k (⊗)</text>
+                  </g>
+                </svg>
+              </div>
+              <div class="svg-controls">
+                <div class="control-field">
+                  <label for="slider-e11-x">Position $x = HP$ (en cm) <span id="val-e11-x">-5 cm</span></label>
+                  <input type="range" id="slider-e11-x" min="-10" max="10" step="1" value="-5" oninput="updateEx11()">
+                </div>
+                <span class="svg-readout" id="readout-e11">θ = -45°</span>
+              </div>
+            </div>
+
+            <div class="rubric-stack">
+              <div>
+                <p class="rubric-title">1. Comment comprendre</p>
+                <p style="margin:0;">On projette $M$ perpendiculairement sur le fil en $H$ ($HM = a$), puis on repère n'importe quel point $P$ du fil par son abscisse $x = HP$ pour calculer $d\vec{\ell}\wedge\overrightarrow{PM}$.</p>
+              </div>
+              <div>
+                <p class="rubric-title">2. Comment appliquer (démo simplifiée)</p>
+                <ol class="step-list">
+                  <li>Élément de courant : $d\vec{\ell} = dx\,\vec{i}$.</li>
+                  <li>Vecteur position : $\overrightarrow{PM} = \overrightarrow{PH}+\overrightarrow{HM} = -x\vec{i}+a\vec{j}$ et $PM = \sqrt{x^2+a^2}$.</li>
+                  <li>Produit vectoriel : $d\vec{\ell}\wedge\overrightarrow{PM} = (dx\,\vec{i})\wedge(-x\vec{i}+a\vec{j}) = a\,dx\,\vec{k}$ (car $\vec{i}\wedge\vec{i}=\vec{0}$ et $\vec{i}\wedge\vec{j}=\vec{k}$).</li>
+                  <li>Donc : $$d\vec{B}(M) = \frac{\mu_0 I}{4\pi}\frac{a\,dx}{(x^2+a^2)^{3/2}}\vec{k}$$</li>
+                </ol>
+              </div>
+              <div class="callout-warn" style="margin-top:0;">
+                <strong>À retenir pour l'examen :</strong> le signe moins dans $\overrightarrow{PM} = -x\vec{i}+a\vec{j}$ ! Si vous écrivez $+x\vec{i}$, ce serait $\overrightarrow{HM}+\overrightarrow{HP}$, qui est faux.
+              </div>
+              <div class="callout-declic" style="margin-top:0;">
+                <strong>Déclic pour le faire seul :</strong> commencez toujours par tracer $H$ (pied de la perpendiculaire), posez $P$ d'abscisse $x$, puis écrivez $\overrightarrow{PM} = \overrightarrow{OM}-\overrightarrow{OP} = a\vec{j}-x\vec{i}$.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Ex 1 - Partie 1.2 -->
+        <article class="part-card">
+          <div class="part-head">
+            <div>
+              <span class="label-text">Exercice 1 · Partie 2 / 3</span>
+              <h4 class="subhead-title">Changement de variable $x = a\tan\theta$, bornes $[-\theta_1, +\theta_2]$ et intégration</h4>
+            </div>
+            <label class="mastery-check" id="lbl-m-2">
+              <input type="checkbox" id="chk-m-2" onchange="toggleMastery('m2', this.checked)">
+              <span>Partie maîtrisée</span>
+            </label>
+          </div>
+          <div class="part-grid">
+            <div class="svg-stage">
+              <span class="label-text">Schéma Ex 1.2 · Régler les angles limites $\theta_1$ (en $A$) et $\theta_2$ (en $B$)</span>
+              <div class="svg-frame">
+                <svg id="svg-ex1-2" viewBox="0 0 560 320" role="img" aria-label="Angles limites theta 1 et theta 2 du segment AB vu depuis M">
+                  <!-- Ligne support et verticale HM -->
+                  <line x1="60" y1="245" x2="500" y2="245" stroke="var(--outline-variant)" stroke-width="2" stroke-dasharray="4 4"/>
+                  <line x1="280" y1="245" x2="280" y2="70" stroke="var(--outline)" stroke-width="1.8" stroke-dasharray="5 4"/>
+                  <circle cx="280" cy="245" r="4" fill="var(--on-surface)"/>
+                  <text x="275" y="268" class="svg-txt">H</text>
+                  <circle cx="280" cy="70" r="5" fill="var(--on-surface)"/>
+                  <text x="292" y="74" class="svg-txt">M</text>
+                  <!-- Secteur angulaire balayé -->
+                  <polygon id="e12-sector" points="280,70 140,245 420,245" fill="var(--primary-container)" fill-opacity="0.55"/>
+                  <!-- Segment AB actif -->
+                  <line id="e12-ab" x1="140" y1="245" x2="420" y2="245" stroke="var(--data-1)" stroke-width="4.5"/>
+                  <circle id="e12-a" cx="140" cy="245" r="5" fill="var(--data-1)"/>
+                  <text id="e12-a-txt" x="132" y="268" class="svg-txt-i">A (-θ₁)</text>
+                  <circle id="e12-b" cx="420" cy="245" r="5" fill="var(--data-1)"/>
+                  <text id="e12-b-txt" x="412" y="268" class="svg-txt-i">B (+θ₂)</text>
+                  <!-- Rayons MA et MB -->
+                  <line id="e12-ma" x1="280" y1="70" x2="140" y2="245" stroke="var(--data-3)" stroke-width="2"/>
+                  <line id="e12-mb" x1="280" y1="70" x2="420" y2="245" stroke="var(--data-3)" stroke-width="2"/>
+                  <!-- Labels angles -->
+                  <text id="e12-t1-lbl" x="218" y="135" class="svg-txt-pm">θ₁ = 39°</text>
+                  <text id="e12-t2-lbl" x="305" y="135" class="svg-txt-pm">θ₂ = 39°</text>
+                  <text x="290" y="185" class="svg-txt-muted">a</text>
+                </svg>
+              </div>
+              <div class="svg-controls">
+                <div class="control-field">
+                  <label for="slider-e12-t1">Angle $\theta_1$ (côté $A$) <span id="val-e12-t1">40°</span></label>
+                  <input type="range" id="slider-e12-t1" min="10" max="85" value="40" oninput="updateEx12()">
+                </div>
+                <div class="control-field">
+                  <label for="slider-e12-t2">Angle $\theta_2$ (côté $B$) <span id="val-e12-t2">40°</span></label>
+                  <input type="range" id="slider-e12-t2" min="10" max="85" value="40" oninput="updateEx12()">
+                </div>
+                <span class="svg-readout" id="readout-e12">sin θ₁ + sin θ₂ = 1.29</span>
+              </div>
+            </div>
+
+            <div class="rubric-stack">
+              <div>
+                <p class="rubric-title">1. Comment comprendre</p>
+                <p style="margin:0;">L'intégrale en $x$ avec $(x^2+a^2)^{3/2}$ est lourde : en passant à l'angle $\theta$ (vu depuis $M$), tout se simplifie en un simple $\cos\theta\,d\theta$.</p>
+              </div>
+              <div>
+                <p class="rubric-title">2. Comment appliquer (démo simplifiée)</p>
+                <ol class="step-list">
+                  <li>Dans le triangle $HPM$ rectangle en $H$ : $\tan\theta = \frac{x}{a} \implies x = a\tan\theta$.</li>
+                  <li>On dérive : $dx = \frac{a\,d\theta}{\cos^2\theta}$, et $(x^2+a^2)^{3/2} = \frac{a^3}{\cos^3\theta}$.</li>
+                  <li>On remplace dans $d\vec{B}$ : tout se simplifie en $d\vec{B}(M) = \frac{\mu_0 I}{4\pi a}\cos\theta\,d\theta\,\vec{k}$.</li>
+                  <li>Bornes : en $A$ (avant $H$), $\theta = -\theta_1$ ; en $B$ (après $H$), $\theta = +\theta_2$.</li>
+                  <li>On intègre : $$\vec{B}(M) = \frac{\mu_0 I}{4\pi a}\Big[\sin\theta\Big]_{-\theta_1}^{+\theta_2}\vec{k} = \frac{\mu_0 I}{4\pi a}\bigl(\sin\theta_2+\sin\theta_1\bigr)\vec{k}$$</li>
+                </ol>
+              </div>
+              <div class="callout-warn" style="margin-top:0;">
+                <strong>À retenir pour l'examen :</strong> la dérivée de $a\tan\theta$ est $\frac{a}{\cos^2\theta}\,d\theta$ (exposant $1$ sur $a$, pas $a^2$) et la borne inférieure est $-\theta_1$, donc $\sin(\theta_2) - \sin(-\theta_1) = \sin\theta_2 + \sin\theta_1$.
+              </div>
+              <div class="callout-declic" style="margin-top:0;">
+                <strong>Déclic pour le faire seul :</strong> dès que vous voyez $(x^2+a^2)^{3/2}$ au dénominateur, posez immédiatement $x = a\tan\theta$ et pensez « il ne doit rester que $\cos\theta\,d\theta$ ».
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Ex 1 - Partie 1.3 -->
+        <article class="part-card">
+          <div class="part-head">
+            <div>
+              <span class="label-text">Exercice 1 · Partie 3 / 3</span>
+              <h4 class="subhead-title">Cas symétrique ($L$), limite du fil infini &amp; courbe $B(r)$ en $1/r$</h4>
+            </div>
+            <label class="mastery-check" id="lbl-m-3">
+              <input type="checkbox" id="chk-m-3" onchange="toggleMastery('m3', this.checked)">
+              <span>Partie maîtrisée</span>
+            </label>
+          </div>
+          <div class="part-grid">
+            <div class="svg-stage">
+              <span class="label-text">Schéma Ex 1.3 · Courbe $B(r) = \frac{\mu_0 I}{2\pi r}$ (fil infini) et sonde de distance $r$</span>
+              <div class="svg-frame">
+                <svg id="svg-ex1-3" viewBox="0 0 560 320" role="img" aria-label="Courbe de décroissance en 1/r du champ magnétique d'un fil infini">
+                  <!-- Grille horizontale -->
+                  <line x1="70" y1="60" x2="510" y2="60" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <line x1="70" y1="125" x2="510" y2="125" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <line x1="70" y1="190" x2="510" y2="190" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <!-- Axes -->
+                  <line x1="70" y1="255" x2="515" y2="255" stroke="var(--on-surface)" stroke-width="2"/>
+                  <line x1="70" y1="255" x2="70" y2="35" stroke="var(--on-surface)" stroke-width="2"/>
+                  <text x="502" y="278" class="svg-txt">r (cm)</text>
+                  <text x="20" y="45" class="svg-txt">B(r)</text>
+                  <!-- Graduations X -->
+                  <text x="115" y="275" class="svg-txt-muted">1</text>
+                  <text x="205" y="275" class="svg-txt-muted">2</text>
+                  <text x="295" y="275" class="svg-txt-muted">3</text>
+                  <text x="385" y="275" class="svg-txt-muted">4</text>
+                  <text x="475" y="275" class="svg-txt-muted">5</text>
+                  <!-- Courbe 1/r générée par JS -->
+                  <path id="e13-curve" d="" fill="none" stroke="var(--data-1)" stroke-width="3" stroke-linecap="round"/>
+                  <!-- Point mobile sur la courbe -->
+                  <line id="e13-vline" x1="205" y1="255" x2="205" y2="150" stroke="var(--data-2)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <line id="e13-hline" x1="70" y1="150" x2="205" y2="150" stroke="var(--data-2)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <circle id="e13-dot" cx="205" cy="150" r="6" fill="var(--data-2)"/>
+                  <text id="e13-label" x="220" y="138" class="svg-txt-db">B(r) ∝ 1/r</text>
+                </svg>
+              </div>
+              <div class="svg-controls">
+                <div class="control-field">
+                  <label for="slider-e13-r">Distance $r$ au fil (en cm) pour $I = 10\text{ A}$ <span id="val-e13-r">2.0 cm</span></label>
+                  <input type="range" id="slider-e13-r" min="1.0" max="5.0" step="0.2" value="2.0" oninput="updateEx13()">
+                </div>
+                <span class="svg-readout" id="readout-e13">B = 0.100 mT</span>
+              </div>
+            </div>
+
+            <div class="rubric-stack">
+              <div>
+                <p class="rubric-title">1. Comment comprendre</p>
+                <p style="margin:0;">Si $M$ est au milieu du segment (cas symétrique), $\theta_1=\theta_2$. Et si le fil devient très long (infini), chaque bout est vu sous un angle droit ($\pi/2$).</p>
+              </div>
+              <div>
+                <p class="rubric-title">2. Comment appliquer (démo simplifiée)</p>
+                <ol class="step-list">
+                  <li><strong>Cas symétrique ($AH = HB = L/2$) :</strong> $\theta_1 = \theta_2 = \theta_0$ avec $\sin\theta_0 = \frac{L/2}{\sqrt{a^2+(L/2)^2}} = \frac{L}{\sqrt{4a^2+L^2}}$.</li>
+                  <li>En remplaçant dans la formule générale : $$\vec{B}(M) = \frac{\mu_0 I L}{2\pi a\sqrt{4a^2+L^2}}\vec{k}$$</li>
+                  <li><strong>Fil infini ($L \to \infty$) :</strong> $\theta_1 \to \frac{\pi}{2}$ et $\theta_2 \to \frac{\pi}{2}$, donc $\sin\theta_1+\sin\theta_2 = 1+1 = 2$ : $$B(a) = \frac{\mu_0 I}{2\pi a} \quad \text{ou} \quad B(r) = \frac{\mu_0 I}{2\pi r}$$</li>
+                </ol>
+              </div>
+              <div class="callout-warn" style="margin-top:0;">
+                <strong>À retenir pour l'examen :</strong> retenez par cœur $B_{\text{infini}} = \frac{\mu_0 I}{2\pi r}$ (décroissance en $1/r$). C'est aussi votre moyen de vérifier la formule du segment : si $\theta_1=\theta_2=\pi/2$, vous devez retrouver $\frac{\mu_0 I}{2\pi a}$ !
+              </div>
+              <div class="callout-declic" style="margin-top:0;">
+                <strong>Déclic pour le faire seul :</strong> pour passer du segment au cas symétrique, remplacez $\sin\theta$ par « côté opposé / hypoténuse » $= \frac{L/2}{\sqrt{a^2+(L/2)^2}}$. Pour l'infini, mettez simplement $\theta_1 = \theta_2 = \pi/2$.
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- EXERCICE 2 -->
+      <div class="exercise-group" id="exo-2">
+        <div class="exercise-banner">
+          <div>
+            <span class="tag tag-slate">Exercice 2</span>
+            <h3 class="headline subhead-title" style="margin-top: var(--space-xs); font-size: var(--headline-size);">
+              <strong>Spire circulaire</strong> sur son axe $(Oz)$
+            </h3>
+            <p class="prose-limit" style="color: var(--on-surface-variant); margin-top: var(--space-xs);">
+              <strong>Énoncé :</strong> Calculer le champ magnétique $\vec{B}(M)$ créé par une spire circulaire de rayon $R$, parcourue par un courant $I$, en un point $M(0,0,z)$ de son axe de révolution $(Oz)$. Tracer et analyser la courbe $B(z)$.
+            </p>
+          </div>
+        </div>
+
+        <!-- Ex 2 - Partie 2.1 -->
+        <article class="part-card">
+          <div class="part-head">
+            <div>
+              <span class="label-text">Exercice 2 · Partie 1 / 3</span>
+              <h4 class="subhead-title">Repère cylindrique, $d\vec{\ell} = R\,d\varphi\,\vec{e}_\varphi$ et produit vectoriel</h4>
+            </div>
+            <label class="mastery-check" id="lbl-m-4">
+              <input type="checkbox" id="chk-m-4" onchange="toggleMastery('m4', this.checked)">
+              <span>Partie maîtrisée</span>
+            </label>
+          </div>
+          <div class="part-grid">
+            <div class="svg-stage">
+              <span class="label-text">Schéma Ex 2.1 · Tourner le point $P(\varphi)$ autour de la spire</span>
+              <div class="svg-frame">
+                <svg id="svg-ex2-1" viewBox="0 0 560 320" role="img" aria-label="Spire circulaire de rayon R avec point P, vecteur PM et dB perpendiculaire">
+                  <defs>
+                    <marker id="arr-i-e21" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 z" fill="var(--data-1)"/>
+                    </marker>
+                    <marker id="arr-pm-e21" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 z" fill="var(--data-3)"/>
+                    </marker>
+                    <marker id="arr-db-e21" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 z" fill="var(--data-2)"/>
+                    </marker>
+                  </defs>
+                  <!-- Axe Oz -->
+                  <line x1="280" y1="285" x2="280" y2="30" stroke="var(--outline)" stroke-width="1.8" stroke-dasharray="4 4"/>
+                  <text x="290" y="42" class="svg-txt">z (k)</text>
+                  <!-- Spire ellipse -->
+                  <ellipse cx="280" cy="230" rx="145" ry="42" fill="none" stroke="var(--data-1)" stroke-width="3"/>
+                  <circle cx="280" cy="230" r="3.5" fill="var(--on-surface)"/>
+                  <text x="288" y="244" class="svg-txt">O</text>
+                  <!-- Point M -->
+                  <circle cx="280" cy="105" r="5" fill="var(--on-surface)"/>
+                  <text x="292" y="102" class="svg-txt">M(0,0,z)</text>
+                  <!-- Rayon R = OP, PM, dl, dB -->
+                  <line id="e21-op" x1="280" y1="230" x2="405" y2="251" stroke="var(--outline)" stroke-width="1.8"/>
+                  <circle id="e21-p" cx="405" cy="251" r="5" fill="var(--data-1)"/>
+                  <text id="e21-p-txt" x="414" y="264" class="svg-txt">P(φ)</text>
+                  <line id="e21-dl" x1="405" y1="251" x2="430" y2="232" stroke="var(--data-1)" stroke-width="3" marker-end="url(#arr-i-e21)"/>
+                  <text id="e21-dl-txt" x="435" y="236" class="svg-txt-i">dℓ</text>
+                  <line id="e21-pm" x1="405" y1="251" x2="284" y2="109" stroke="var(--data-3)" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-pm-e21)"/>
+                  <text id="e21-pm-txt" x="355" y="172" class="svg-txt-pm">PM</text>
+                  <!-- dB total en M + composantes -->
+                  <line id="e21-db" x1="280" y1="105" x2="225" y2="55" stroke="var(--data-2)" stroke-width="2.8" marker-end="url(#arr-db-e21)"/>
+                  <text id="e21-db-txt" x="195" y="54" class="svg-txt-db">dB</text>
+                  <line id="e21-dbz" x1="280" y1="105" x2="280" y2="55" stroke="var(--data-2)" stroke-width="1.8" stroke-dasharray="3 3"/>
+                  <text x="288" y="65" class="svg-txt-db">dB_z</text>
+                  <line id="e21-dbr" x1="280" y1="105" x2="225" y2="105" stroke="var(--data-3)" stroke-width="1.8" stroke-dasharray="3 3"/>
+                  <text id="e21-dbr-txt" x="195" y="122" class="svg-txt-pm">dB_r</text>
+                </svg>
+              </div>
+              <div class="svg-controls">
+                <div class="control-field">
+                  <label for="slider-e21-phi">Angle $\varphi$ du point $P$ <span id="val-e21-phi">35°</span></label>
+                  <input type="range" id="slider-e21-phi" min="0" max="360" step="5" value="35" oninput="updateEx21()">
+                </div>
+                <span class="svg-readout">PM = √(R² + z²) constant</span>
+              </div>
+            </div>
+
+            <div class="rubric-stack">
+              <div>
+                <p class="rubric-title">1. Comment comprendre</p>
+                <p style="margin:0;">Quand $P$ tourne sur le cercle de rayon $R$, sa distance au point $M(0,0,z)$ reste constante : $PM = \sqrt{R^2+z^2}$. Il faut juste exprimer $d\vec{\ell}$ et $\overrightarrow{PM}$ dans la base cylindrique $(\vec{e}_r, \vec{e}_\varphi, \vec{k})$.</p>
+              </div>
+              <div>
+                <p class="rubric-title">2. Comment appliquer (démo simplifiée)</p>
+                <ol class="step-list">
+                  <li>Élément d'arc de cercle : $d\vec{\ell} = R\,d\varphi\,\vec{e}_\varphi$.</li>
+                  <li>Vecteur position : $\overrightarrow{PM} = \overrightarrow{PO}+\overrightarrow{OM} = -R\vec{e}_r + z\vec{k}$.</li>
+                  <li>Produit vectoriel :
+                    $$d\vec{\ell}\wedge\overrightarrow{PM} = (R\,d\varphi\,\vec{e}_\varphi)\wedge(-R\vec{e}_r + z\vec{k}) = R^2 d\varphi\,\vec{k} + Rz\,d\varphi\,\vec{e}_r$$
+                    (car $\vec{e}_\varphi\wedge\vec{e}_r = -\vec{k}$ et $\vec{e}_\varphi\wedge\vec{k} = +\vec{e}_r$).</li>
+                </ol>
+              </div>
+              <div class="callout-warn" style="margin-top:0;">
+                <strong>À retenir pour l'examen :</strong> ne confondez pas $\vec{e}_r\wedge\vec{e}_\varphi = +\vec{k}$ avec $\vec{e}_\varphi\wedge\vec{e}_r = -\vec{k}$ ! Avec le signe moins de $-R\vec{e}_r$, on obtient bien $+R^2 d\varphi\,\vec{k}$.
+              </div>
+              <div class="callout-declic" style="margin-top:0;">
+                <strong>Déclic pour le faire seul :</strong> écrivez toujours le triangle vectoriel $\overrightarrow{PM} = -\overrightarrow{OP}+\overrightarrow{OM} = -R\vec{e}_r + z\vec{k}$ avant de calculer le produit vectoriel.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Ex 2 - Partie 2.2 -->
+        <article class="part-card">
+          <div class="part-head">
+            <div>
+              <span class="label-text">Exercice 2 · Partie 2 / 3</span>
+              <h4 class="subhead-title">Symétrie de la spire (annulation de $d\vec{B}_r$) &amp; calcul de $\vec{B}(M)$</h4>
+            </div>
+            <label class="mastery-check" id="lbl-m-5">
+              <input type="checkbox" id="chk-m-5" onchange="toggleMastery('m5', this.checked)">
+              <span>Partie maîtrisée</span>
+            </label>
+          </div>
+          <div class="part-grid">
+            <div class="svg-stage">
+              <span class="label-text">Schéma Ex 2.2 · Paire symétrique $(P, P')$ et annulation radiale</span>
+              <div class="svg-frame">
+                <svg id="svg-ex2-2" viewBox="0 0 560 320" role="img" aria-label="Annulation par symétrie des composantes radiales dBr sur la spire">
+                  <defs>
+                    <marker id="arr-db-e22" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 z" fill="var(--data-2)"/>
+                    </marker>
+                    <marker id="arr-pm-e22" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 z" fill="var(--data-3)"/>
+                    </marker>
+                  </defs>
+                  <line x1="280" y1="285" x2="280" y2="28" stroke="var(--outline)" stroke-width="1.8" stroke-dasharray="4 4"/>
+                  <text x="290" y="42" class="svg-txt">Axe (Oz)</text>
+                  <ellipse cx="280" cy="235" rx="150" ry="40" fill="none" stroke="var(--data-1)" stroke-width="3"/>
+                  <circle cx="280" cy="125" r="5" fill="var(--on-surface)"/>
+                  <text x="292" y="138" class="svg-txt">M</text>
+                  <!-- P et P' opposés -->
+                  <circle cx="130" cy="235" r="5" fill="var(--data-1)"/>
+                  <text x="95" y="240" class="svg-txt">P(φ)</text>
+                  <circle cx="430" cy="235" r="5" fill="var(--data-1)"/>
+                  <text x="440" y="240" class="svg-txt">P'(φ+π)</text>
+                  <line x1="130" y1="235" x2="280" y2="125" stroke="var(--outline-variant)" stroke-width="1.6" stroke-dasharray="4 3"/>
+                  <line x1="430" y1="235" x2="280" y2="125" stroke="var(--outline-variant)" stroke-width="1.6" stroke-dasharray="4 3"/>
+                  <!-- dBr opposés -->
+                  <line id="e22-dbr1" x1="280" y1="125" x2="185" y2="125" stroke="var(--data-3)" stroke-width="2.6" marker-end="url(#arr-pm-e22)"/>
+                  <text id="e22-dbr1-txt" x="155" y="113" class="svg-txt-pm">dB_r(P)</text>
+                  <line id="e22-dbr2" x1="280" y1="125" x2="375" y2="125" stroke="var(--data-3)" stroke-width="2.6" marker-end="url(#arr-pm-e22)"/>
+                  <text id="e22-dbr2-txt" x="355" y="113" class="svg-txt-pm">dB_r(P')</text>
+                  <!-- dBz total -->
+                  <line x1="280" y1="125" x2="280" y2="55" stroke="var(--data-2)" stroke-width="3.2" marker-end="url(#arr-db-e22)"/>
+                  <text x="292" y="72" class="svg-txt-db">B(M) uniquement sur k</text>
+                  <text id="e22-status" x="165" y="298" class="svg-txt-muted">Somme radiale : dB_r(P) + dB_r(P') = 0</text>
+                </svg>
+              </div>
+              <div class="svg-controls">
+                <button type="button" class="btn btn-soft" id="btn-e22-pair" onclick="toggleEx22Cancel()">Simuler l'annulation radiale</button>
+                <span class="svg-readout" id="readout-e22">Composantes radiales opposées</span>
+              </div>
+            </div>
+
+            <div class="rubric-stack">
+              <div>
+                <p class="rubric-title">1. Comment comprendre</p>
+                <p style="margin:0;">La spire est symétrique autour de $(Oz)$ : toutes les poussées horizontales $d\vec{B}_r$ s'annulent deux à deux. Il ne reste plus qu'à additionner la composante verticale $d\vec{B}_z$ de $\varphi=0$ à $2\pi$.</p>
+              </div>
+              <div>
+                <p class="rubric-title">2. Comment appliquer (démo simplifiée)</p>
+                <ol class="step-list">
+                  <li>Par symétrie de la spire, $\int_0^{2\pi} \vec{e}_r\,d\varphi = \vec{0}$ : les composantes radiales s'annulent.</li>
+                  <li>Il ne reste que la composante sur $(Oz)$ : $$d\vec{B}(M) = d\vec{B}_z(M) = \frac{\mu_0 I}{4\pi}\frac{R^2\,d\varphi}{(R^2+z^2)^{3/2}}\vec{k}$$</li>
+                  <li>On intègre de $0$ à $2\pi$ (tout le reste est constant) :
+                    $$\vec{B}(M) = \frac{\mu_0 I R^2}{4\pi(R^2+z^2)^{3/2}}\left(\int_0^{2\pi}d\varphi\right)\vec{k} = \frac{\mu_0 I R^2}{2(R^2+z^2)^{3/2}}\vec{k}$$</li>
+                </ol>
+              </div>
+              <div class="callout-warn" style="margin-top:0;">
+                <strong>À retenir pour l'examen :</strong> au dénominateur, la constante est $2$ (car $\frac{2\pi}{4\pi} = \frac{1}{2}$) et la puissance est $3/2$. Vérifiez l'homogénéité : $\frac{R^2}{(R^2+z^2)^{3/2}}$ a bien la dimension de $1/\text{longueur}$.
+              </div>
+              <div class="callout-declic" style="margin-top:0;">
+                <strong>Déclic pour le faire seul :</strong> écrivez explicitement « Par symétrie de la spire, $d\vec{B}_r$ s'annule » juste avant d'intégrer, cela évite de calculer l'intégrale inutile de $\vec{e}_r$.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Ex 2 - Partie 2.3 -->
+        <article class="part-card">
+          <div class="part-head">
+            <div>
+              <span class="label-text">Exercice 2 · Partie 3 / 3</span>
+              <h4 class="subhead-title">Étude et tracé de la courbe $B(z)$ (maximum en $z=0$, parité)</h4>
+            </div>
+            <label class="mastery-check" id="lbl-m-6">
+              <input type="checkbox" id="chk-m-6" onchange="toggleMastery('m6', this.checked)">
+              <span>Partie maîtrisée</span>
+            </label>
+          </div>
+          <div class="part-grid">
+            <div class="svg-stage">
+              <span class="label-text">Schéma Ex 2.3 · Courbe $B(z)$ normalisée et sonde en $z/R$</span>
+              <div class="svg-frame">
+                <svg id="svg-ex2-3" viewBox="0 0 560 320" role="img" aria-label="Courbe en cloche B(z) maximale au centre de la spire z = 0">
+                  <!-- Grille horizontale -->
+                  <line x1="60" y1="65" x2="500" y2="65" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <line x1="60" y1="155" x2="500" y2="155" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <!-- Axes -->
+                  <line x1="60" y1="245" x2="505" y2="245" stroke="var(--on-surface)" stroke-width="2"/>
+                  <line x1="280" y1="260" x2="280" y2="35" stroke="var(--on-surface)" stroke-width="2"/>
+                  <text x="485" y="268" class="svg-txt">z / R</text>
+                  <text x="290" y="46" class="svg-txt">B(z) / B(0)</text>
+                  <text x="288" y="62" class="svg-txt-db">Max = 1 en z=0</text>
+                  <text x="125" y="265" class="svg-txt-muted">-2</text>
+                  <text x="200" y="265" class="svg-txt-muted">-1</text>
+                  <text x="275" y="265" class="svg-txt-muted">0</text>
+                  <text x="355" y="265" class="svg-txt-muted">+1</text>
+                  <text x="430" y="265" class="svg-txt-muted">+2</text>
+                  <!-- Courbe B(z) -->
+                  <path id="e23-curve" d="" fill="none" stroke="var(--data-2)" stroke-width="3" stroke-linecap="round"/>
+                  <!-- Point mobile -->
+                  <line id="e23-vline" x1="280" y1="245" x2="280" y2="65" stroke="var(--data-1)" stroke-width="1.6" stroke-dasharray="4 3"/>
+                  <circle id="e23-dot" cx="280" cy="65" r="6" fill="var(--data-1)"/>
+                  <text id="e23-pt-txt" x="294" y="92" class="svg-txt-i">z/R = 0 → B = B_max</text>
+                </svg>
+              </div>
+              <div class="svg-controls">
+                <div class="control-field">
+                  <label for="slider-e23-z">Position relative $z / R$ <span id="val-e23-z">0.0</span></label>
+                  <input type="range" id="slider-e23-z" min="-2.8" max="2.8" step="0.1" value="0" oninput="updateEx23()">
+                </div>
+                <span class="svg-readout" id="readout-e23">B(z) = 1.000 B(0)</span>
+              </div>
+            </div>
+
+            <div class="rubric-stack">
+              <div>
+                <p class="rubric-title">1. Comment comprendre</p>
+                <p style="margin:0;">Le champ est maximal exactement au centre de la spire ($z=0$) parce qu'on y est le plus proche de tous les points du fil. Il diminue de la même façon à gauche et à droite.</p>
+              </div>
+              <div>
+                <p class="rubric-title">2. Comment appliquer (démo simplifiée)</p>
+                <ol class="step-list">
+                  <li><strong>Valeur maximale en $z = 0$ :</strong> $$B(0) = \frac{\mu_0 I R^2}{2(R^2)^{3/2}} = \frac{\mu_0 I}{2R}$$</li>
+                  <li><strong>Parité :</strong> $B(-z) = B(z)$ car $z$ n'apparaît qu'au carré ($z^2$). La courbe est symétrique par rapport à l'axe vertical.</li>
+                  <li><strong>Limites à l'infini :</strong> quand $z \to \pm\infty$, $(R^2+z^2)^{3/2} \to \infty$, donc $B(z) \to 0$.</li>
+                </ol>
+              </div>
+              <div class="callout-warn" style="margin-top:0;">
+                <strong>À retenir pour l'examen :</strong> la valeur au centre d'une spire complète $B(0) = \frac{\mu_0 I}{2R}$ est le point de départ immédiat de l'Exercice 3 !
+              </div>
+              <div class="callout-declic" style="margin-top:0;">
+                <strong>Déclic pour le faire seul :</strong> pour tracer $B(z)$ sans calculatrice, placez 3 repères : maximum en $z=0$ ($\frac{\mu_0 I}{2R}$), symétrie gauche/droite, et tangente horizontale qui retombe vers $0$ des deux côtés.
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- EXERCICE 3 -->
+      <div class="exercise-group" id="exo-3">
+        <div class="exercise-banner">
+          <div>
+            <span class="tag tag-slate">Exercice 3</span>
+            <h3 class="headline subhead-title" style="margin-top: var(--space-xs); font-size: var(--headline-size);">
+              Deux <strong>demi-spires $(a,b)$</strong> et deux fils rectilignes
+            </h3>
+            <p class="prose-limit" style="color: var(--on-surface-variant); margin-top: var(--space-xs);">
+              <strong>Énoncé :</strong> Un circuit fermé est formé de deux demi-spires concentriques de rayons $a$ et $b$ ($a &lt; b$) reliées par deux segments rectilignes alignés avec le centre $O$, parcouru par un courant $I$. Calculer $\vec{B}_T(O)$ au centre $O$.
+            </p>
+          </div>
+        </div>
+
+        <!-- Ex 3 - Partie 3.1 -->
+        <article class="part-card">
+          <div class="part-head">
+            <div>
+              <span class="label-text">Exercice 3 · Partie 1 / 3</span>
+              <h4 class="subhead-title">Contribution nulle des deux fils rectilignes (1) et (2)</h4>
+            </div>
+            <label class="mastery-check" id="lbl-m-7">
+              <input type="checkbox" id="chk-m-7" onchange="toggleMastery('m7', this.checked)">
+              <span>Partie maîtrisée</span>
+            </label>
+          </div>
+          <div class="part-grid">
+            <div class="svg-stage">
+              <span class="label-text">Schéma Ex 3.1 · Pourquoi les fils radiaux (1) et (2) donnent $\vec{B} = \vec{0}$ en $O$</span>
+              <div class="svg-frame">
+                <svg id="svg-ex3-1" viewBox="0 0 560 300" role="img" aria-label="Deux fils rectilignes alignés avec O donnant un produit vectoriel nul">
+                  <defs>
+                    <marker id="arr-i-e31" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 z" fill="var(--data-1)"/>
+                    </marker>
+                    <marker id="arr-pm-e31" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 z" fill="var(--data-3)"/>
+                    </marker>
+                  </defs>
+                  <!-- Axe horizontal -->
+                  <line x1="50" y1="215" x2="510" y2="215" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <!-- Demi-spires en contexte léger -->
+                  <path d="M 205,215 A 75,75 0 0,1 355,215" fill="none" stroke="var(--outline-variant)" stroke-width="2.5"/>
+                  <path d="M 110,215 A 170,170 0 0,1 450,215" fill="none" stroke="var(--outline-variant)" stroke-width="2.5"/>
+                  <!-- Fils rectilignes (1) et (2) mis en valeur -->
+                  <line x1="110" y1="215" x2="205" y2="215" stroke="var(--data-1)" stroke-width="4.5"/>
+                  <text x="142" y="242" class="svg-txt-i">Fil (1)</text>
+                  <line x1="355" y1="215" x2="450" y2="215" stroke="var(--data-1)" stroke-width="4.5"/>
+                  <text x="388" y="242" class="svg-txt-i">Fil (2)</text>
+                  <!-- Centre O -->
+                  <circle cx="280" cy="215" r="5" fill="var(--on-surface)"/>
+                  <text x="275" y="242" class="svg-txt">O</text>
+                  <!-- Vecteurs colinéaires sur le fil choisi -->
+                  <circle id="e31-p" cx="155" cy="215" r="4.5" fill="var(--data-1)"/>
+                  <line id="e31-dl" x1="155" y1="215" x2="195" y2="215" stroke="var(--data-1)" stroke-width="3" marker-end="url(#arr-i-e31)"/>
+                  <text id="e31-dl-txt" x="155" y="196" class="svg-txt-i">dℓ</text>
+                  <line id="e31-po" x1="155" y1="202" x2="274" y2="202" stroke="var(--data-3)" stroke-width="2.5" marker-end="url(#arr-pm-e31)"/>
+                  <text id="e31-po-txt" x="200" y="188" class="svg-txt-pm">PO (même droite !)</text>
+                  <text x="165" y="120" class="svg-txt-db" id="e31-eq">dℓ ∧ PO = 0  ⇒  B₁(O) = B₂(O) = 0</text>
+                </svg>
+              </div>
+              <div class="svg-controls">
+                <button type="button" class="btn btn-soft" onclick="toggleEx31Wire()" id="btn-e31-wire">Inspecter le Fil (2)</button>
+                <span class="svg-readout" id="readout-e31">Angle (dℓ, PO) = 0° → sin(0°) = 0</span>
+              </div>
+            </div>
+
+            <div class="rubric-stack">
+              <div>
+                <p class="rubric-title">1. Comment comprendre</p>
+                <p style="margin:0;">Les deux fils droits pointent directement vers le centre $O$ : comme le produit vectoriel mesure ce qui est « perpendiculaire », deux vecteurs alignés donnent zéro.</p>
+              </div>
+              <div>
+                <p class="rubric-title">2. Comment appliquer (démo simplifiée)</p>
+                <ol class="step-list">
+                  <li>Le circuit possède 4 morceaux : Fil (1), demi-spire $a$, Fil (2), demi-spire $b$.</li>
+                  <li>Pour tout point $P$ des fils (1) et (2), le prolongement passe par $O$, donc $d\vec{\ell} \parallel \overrightarrow{PO}$.</li>
+                  <li>Par conséquent : $$d\vec{\ell}\wedge\overrightarrow{PO} = \vec{0} \implies \vec{B}_1(O) = \vec{B}_2(O) = \vec{0}$$</li>
+                </ol>
+              </div>
+              <div class="callout-warn" style="margin-top:0;">
+                <strong>À retenir pour l'examen :</strong> ne faites jamais l'intégrale du segment de l'Exercice 1 pour un fil qui pointe vers $O$ ! Vérifiez d'abord si la droite porteuse passe par $O$.
+              </div>
+              <div class="callout-declic" style="margin-top:0;">
+                <strong>Déclic pour le faire seul :</strong> numérotez toujours les morceaux du circuit (1, 2, $a$, $b$) et éliminez en premier les fils alignés avec $O$ en écrivant $d\vec{\ell}\parallel\overrightarrow{PO}$.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Ex 3 - Partie 3.2 -->
+        <article class="part-card">
+          <div class="part-head">
+            <div>
+              <span class="label-text">Exercice 3 · Partie 2 / 3</span>
+              <h4 class="subhead-title">Champs des deux demi-spires $a$ et $b$ (sens inverses)</h4>
+            </div>
+            <label class="mastery-check" id="lbl-m-8">
+              <input type="checkbox" id="chk-m-8" onchange="toggleMastery('m8', this.checked)">
+              <span>Partie maîtrisée</span>
+            </label>
+          </div>
+          <div class="part-grid">
+            <div class="svg-stage">
+              <span class="label-text">Schéma Ex 3.2 · Circulation opposée du courant sur les arcs $a$ et $b$</span>
+              <div class="svg-frame">
+                <svg id="svg-ex3-2" viewBox="0 0 560 300" role="img" aria-label="Demi-spire a avec courant trigonométrique et demi-spire b avec courant horaire">
+                  <defs>
+                    <marker id="arr-i-e32" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M0,1 L9,5 L0,9 z" fill="var(--data-1)"/>
+                    </marker>
+                  </defs>
+                  <!-- Circuit complet -->
+                  <line x1="110" y1="225" x2="205" y2="225" stroke="var(--outline)" stroke-width="3"/>
+                  <line x1="355" y1="225" x2="450" y2="225" stroke="var(--outline)" stroke-width="3"/>
+                  <!-- Arc a (rayon 75, sens trigonométrique : droite -> gauche) -->
+                  <path id="e32-arc-a" d="M 355,225 A 75,75 0 0,0 205,225" fill="none" stroke="var(--data-2)" stroke-width="4"/>
+                  <text x="266" y="138" class="svg-txt-db">Arc a (⊙)</text>
+                  <!-- Arc b (rayon 170, sens horaire : gauche -> droite) -->
+                  <path id="e32-arc-b" d="M 110,225 A 170,170 0 0,1 450,225" fill="none" stroke="var(--data-3)" stroke-width="4"/>
+                  <text x="266" y="42" class="svg-txt-pm">Arc b (⊗)</text>
+                  <!-- Flèches de sens -->
+                  <path d="M 328,168 A 75,75 0 0,0 296,152" fill="none" stroke="var(--data-2)" stroke-width="2.5" marker-end="url(#arr-i-e32)"/>
+                  <path d="M 188,82 A 170,170 0 0,1 232,62" fill="none" stroke="var(--data-3)" stroke-width="2.5" marker-end="url(#arr-i-e32)"/>
+                  <!-- Point O -->
+                  <circle cx="280" cy="225" r="5" fill="var(--on-surface)"/>
+                  <text x="275" y="248" class="svg-txt">O</text>
+                  <!-- Particules animées -->
+                  <circle id="e32-pulse-a" cx="280" cy="150" r="5" fill="var(--data-2)"/>
+                  <circle id="e32-pulse-b" cx="280" cy="55" r="5" fill="var(--data-3)"/>
+                </svg>
+              </div>
+              <div class="svg-controls">
+                <button type="button" class="btn btn-soft" onclick="focusEx32('a')">Voir arc $a$ ($+\vec{k}$)</button>
+                <button type="button" class="btn" onclick="focusEx32('b')">Voir arc $b$ ($-\vec{k}$)</button>
+                <button type="button" class="btn" onclick="focusEx32('both')">Les deux</button>
+              </div>
+            </div>
+
+            <div class="rubric-stack">
+              <div>
+                <p class="rubric-title">1. Comment comprendre</p>
+                <p style="margin:0;">Une demi-spire est exactement la moitié d'une spire complète ($\pi$ radians au lieu de $2\pi$). Ici le courant tourne dans un sens sur le petit arc $a$, et dans le sens opposé sur le grand arc $b$.</p>
+              </div>
+              <div>
+                <p class="rubric-title">2. Comment appliquer (démo simplifiée)</p>
+                <ol class="step-list">
+                  <li>Pour un arc d'angle $\pi$ à distance $R$ de $O$ : $B_{\text{demi}} = \frac{1}{2}\left(\frac{\mu_0 I}{2R}\right) = \frac{\mu_0 I}{4R}$.</li>
+                  <li><strong>Demi-spire intérieure ($a$) :</strong> le courant tourne dans le sens direct, donc (main droite) :
+                    $$\vec{B}_a(O) = +\frac{\mu_0 I}{4a}\vec{k}$$</li>
+                  <li><strong>Demi-spire extérieure ($b$) :</strong> le courant tourne en sens inverse, donc :
+                    $$\vec{B}_b(O) = -\frac{\mu_0 I}{4b}\vec{k}$$</li>
+                </ol>
+              </div>
+              <div class="callout-warn" style="margin-top:0;">
+                <strong>À retenir pour l'examen :</strong> le facteur au dénominateur d'une demi-spire est $4R$ (pas $2R$, qui est pour une spire entière !). Suivez le fil avec le doigt pour vérifier si le courant change de sens horaire/trigonométrique.
+              </div>
+              <div class="callout-declic" style="margin-top:0;">
+                <strong>Déclic pour le faire seul :</strong> partez de $B_{\text{spire}}(0) = \frac{\mu_0 I}{2R}$, divisez par $2$ pour une demi-spire ($\frac{\mu_0 I}{4R}$), puis appliquez la main droite sur chaque arc séparément.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Ex 3 - Partie 3.3 -->
+        <article class="part-card">
+          <div class="part-head">
+            <div>
+              <span class="label-text">Exercice 3 · Partie 3 / 3</span>
+              <h4 class="subhead-title">Superposition vectorielle &amp; champ total $\vec{B}_T(O)$</h4>
+            </div>
+            <label class="mastery-check" id="lbl-m-9">
+              <input type="checkbox" id="chk-m-9" onchange="toggleMastery('m9', this.checked)">
+              <span>Partie maîtrisée</span>
+            </label>
+          </div>
+          <div class="part-grid">
+            <div class="svg-stage">
+              <span class="label-text">Schéma Ex 3.3 · Varier les rayons $a$ et $b$ pour observer $\vec{B}_T(O)$</span>
+              <div class="svg-frame">
+                <svg id="svg-ex3-3" viewBox="0 0 560 300" role="img" aria-label="Comparaison des champs Ba, Bb et du champ résultant BT au centre O">
+                  <!-- Barres comparatives Ba, Bb, BT -->
+                  <line x1="60" y1="225" x2="500" y2="225" stroke="var(--on-surface)" stroke-width="1.8"/>
+                  <text x="65" y="40" class="svg-txt-muted">Comparaison des amplitudes relatives (en unités de μ₀I/4)</text>
+
+                  <!-- Ba (+) -->
+                  <rect id="e33-bar-a" x="105" y="85" width="75" height="140" rx="4" fill="var(--data-2)"/>
+                  <text x="118" y="248" class="svg-txt-db">+B_a (+1/a)</text>
+                  <text id="e33-val-a" x="122" y="75" class="svg-txt-db">0.50</text>
+
+                  <!-- Bb (-) -->
+                  <rect id="e33-bar-b" x="242" y="165" width="75" height="60" rx="4" fill="var(--data-3)"/>
+                  <text x="255" y="248" class="svg-txt-pm">-B_b (-1/b)</text>
+                  <text id="e33-val-b" x="260" y="155" class="svg-txt-pm">0.20</text>
+
+                  <!-- BT net -->
+                  <rect id="e33-bar-t" x="380" y="125" width="75" height="100" rx="4" fill="var(--data-1)"/>
+                  <text x="388" y="248" class="svg-txt-i">B_T = B_a - B_b</text>
+                  <text id="e33-val-t" x="398" y="115" class="svg-txt-i">0.30</text>
+                </svg>
+              </div>
+              <div class="svg-controls">
+                <div class="control-field">
+                  <label for="slider-e33-a">Rayon $a$ (cm) <span id="val-e33-a">2.0 cm</span></label>
+                  <input type="range" id="slider-e33-a" min="1.0" max="4.0" step="0.5" value="2.0" oninput="updateEx33()">
+                </div>
+                <div class="control-field">
+                  <label for="slider-e33-b">Rayon $b$ (cm) <span id="val-e33-b">5.0 cm</span></label>
+                  <input type="range" id="slider-e33-b" min="2.0" max="10.0" step="0.5" value="5.0" oninput="updateEx33()">
+                </div>
+                <span class="svg-readout" id="readout-e33">Sens de B_T : +k (imposé par a)</span>
+              </div>
+            </div>
+
+            <div class="rubric-stack">
+              <div>
+                <p class="rubric-title">1. Comment comprendre</p>
+                <p style="margin:0;">D'après le principe de superposition, on additionne simplement les 4 vecteurs trouvés. Comme la demi-spire intérieure ($a$) est plus proche de $O$, elle gagne face à la grande ($b$).</p>
+              </div>
+              <div>
+                <p class="rubric-title">2. Comment appliquer (démo simplifiée)</p>
+                <ol class="step-list">
+                  <li>Somme des 4 contributions : $$\vec{B}_T(O) = \vec{B}_1(O)+\vec{B}_2(O)+\vec{B}_a(O)+\vec{B}_b(O)$$</li>
+                  <li>On remplace : $$\vec{B}_T(O) = \vec{0} + \vec{0} + \frac{\mu_0 I}{4a}\vec{k} - \frac{\mu_0 I}{4b}\vec{k}$$</li>
+                  <li>On factorise : $$\vec{B}_T(O) = \frac{\mu_0 I}{4}\left(\frac{1}{a}-\frac{1}{b}\right)\vec{k}$$</li>
+                </ol>
+              </div>
+              <div class="callout-warn" style="margin-top:0;">
+                <strong>À retenir pour l'examen :</strong> comme $a &lt; b$, on a $\frac{1}{a} &gt; \frac{1}{b}$, donc le facteur $\left(\frac{1}{a}-\frac{1}{b}\right)$ est positif. Vérifiez toujours le signe final !
+              </div>
+              <div class="callout-declic" style="margin-top:0;">
+                <strong>Déclic pour le faire seul :</strong> en fin d'exercice de superposition, demandez-vous quel morceau est le plus proche du point $O$ : c'est lui qui impose toujours le sens de $\vec{B}_{\text{total}}$.
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PARTIE 3 : ENTRAÎNEMENT RAPIDE                            -->
+    <!-- ========================================================= -->
+    <section class="section" id="partie-3" aria-labelledby="title-p3">
+      <div class="section-header">
+        <span class="tag tag-slate">Partie 3 · Entraînement rapide</span>
+        <h2 class="headline section-title" id="title-p3" style="margin-top: var(--space-sm);">
+          Questions de cours, <strong>QCM</strong> et 2 examens blancs
+        </h2>
+        <p class="prose-limit" style="color: var(--on-surface-variant); margin-top: var(--space-sm);">
+          Consolidez les définitions du Chapitre I qui n'apparaissent pas dans le TD N°1, testez vos réflexes sur 15 QCM ciblés, puis entraînez-vous en conditions réelles.
+        </p>
+      </div>
+
+      <!-- 3.1 Questions de cours simples (dépliables) -->
+      <div style="margin-bottom: var(--space-2xl);">
+        <h3 class="subhead-title" style="margin-bottom: var(--space-sm);">3.1 Questions de cours simples (notions du Chapitre I hors TD N°1)</h3>
+        <p class="label-text" style="margin-bottom: var(--space-md);">Cliquez sur une question pour déplier la réponse.</p>
+        <div class="qa-list" id="qa-container"></div>
+      </div>
+
+      <!-- 3.2 QCM ciblé sur les pièges du TD 1 -->
+      <div style="margin-bottom: var(--space-2xl);">
+        <div class="qcm-toolbar">
+          <div>
+            <h3 class="subhead-title">3.2 QCM ciblé sur les pièges du TD N°1 (15 questions)</h3>
+            <p class="label-text" style="margin-top: var(--space-xs);">Correction immédiate avec explication courte en LaTeX.</p>
+          </div>
+          <div class="qcm-stats">
+            <span class="tag" id="qcm-score-tag">Score : 0 / 15</span>
+            <button type="button" class="btn btn-danger-outline" id="btn-qcm-reset" onclick="resetQcm(this)">Réinitialiser le QCM</button>
+          </div>
+        </div>
+        <div id="qcm-container"></div>
+      </div>
+
+      <!-- 3.3 Deux examens blancs écrits -->
+      <div>
+        <h3 class="subhead-title" style="margin-bottom: var(--space-xs);">3.3 Deux Examens Blancs Écrits (30 min chacun)</h3>
+        <p class="label-text" style="margin-bottom: var(--space-lg);">Sujets écrits basés strictement sur le Chapitre I et le TD N°1. Les corrigés restent masqués jusqu'à votre soumission.</p>
+
+        <div class="exams-grid">
+          <!-- Examen Blanc 1 -->
+          <article class="exam-card" id="exam-card-1">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+              <span class="tag tag-slate">Examen Blanc N°1 · Format DS</span>
+              <span class="exam-status-msg" id="exam-1-status">Non soumis</span>
+            </div>
+            <h4 class="subhead-title">Sujet 1 : Questions de cours, segment symétrique &amp; spire</h4>
+
+            <div class="timer-bar">
+              <span class="timer-display" id="timer-1">30:00</span>
+              <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft" onclick="toggleTimer(1)" id="btn-timer-1">Démarrer</button>
+                <button type="button" class="btn" onclick="resetTimer(1)">Remettre 30:00</button>
+              </div>
+            </div>
+
+            <ol class="step-list">
+              <li><strong>Questions de cours :</strong>
+                <br>a) Donner la loi de Biot et Savart pour un circuit filiforme et préciser la règle du trièdre direct.
+                <br>b) Quelle est l'unité de $\vec{B}$ ? Écrire la force magnétique de Lorentz $\vec{F}_m$ subie par une charge $q$ de vitesse $\vec{v}$.</li>
+              <li><strong>Segment rectiligne symétrique :</strong> Un fil rectiligne de longueur $L$ est parcouru par un courant $I$. À l'aide de $x = a\tan\theta$, établir $\vec{B}(M)$ en un point $M$ de la médiatrice situé à la distance $a$ du fil, puis déduire le cas du fil infini.</li>
+              <li><strong>Spire circulaire :</strong> Une spire de rayon $R$ parcourue par $I$ crée un champ en $M(0,0,z)$ sur son axe $(Oz)$. Expliquer par symétrie l'annulation de $d\vec{B}_r$ et calculer $\vec{B}(M)$ puis $B(0)$.</li>
+            </ol>
+
+            <div class="control-field" style="flex:none;">
+              <label for="draft-exam-1">Vos brouillons et étapes de résolution (sauvegardés automatiquement)</label>
+              <textarea id="draft-exam-1" class="exam-textarea" oninput="saveExamDraft(1, this.value)"></textarea>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:center;">
+              <button type="button" class="btn btn-primary" id="btn-submit-1" onclick="submitExam(1)">Soumettre et afficher le corrigé</button>
+              <button type="button" class="btn" id="btn-rehide-1" onclick="resetExamSubmission(1, this)" style="display:none;">Masquer le corrigé</button>
+            </div>
+
+            <div class="exam-correction" id="corr-exam-1">
+              <h5 class="subhead-title" style="color:var(--secondary); margin-bottom:var(--space-sm);">Corrigé détaillé — Examen Blanc N°1</h5>
+              <ol class="step-list">
+                <li><strong>Cours :</strong>
+                  <br>a) $\vec{B}(M) = \int_{P\in L}\frac{\mu_0}{4\pi}\frac{I\,d\vec{\ell}\wedge\overrightarrow{PM}}{PM^3}$ ; le triplet $(I\,d\vec{\ell}, \overrightarrow{PM}, d\vec{B})$ forme un trièdre direct.
+                  <br>b) Unité : le Tesla ($\text{T}$). Force magnétique : $\vec{F}_m = q(\vec{v}\wedge\vec{B})$.</li>
+                <li><strong>Segment symétrique :</strong> Avec $d\vec{\ell}=dx\,\vec{i}$, $\overrightarrow{PM}=-x\vec{i}+a\vec{j}$ et $x=a\tan\theta$, on obtient $d\vec{B}=\frac{\mu_0 I}{4\pi a}\cos\theta\,d\theta\,\vec{k}$. Entre $-\theta_0$ et $+\theta_0$ : $\vec{B}(M)=\frac{\mu_0 I}{2\pi a}\sin\theta_0\,\vec{k} = \frac{\mu_0 I L}{2\pi a\sqrt{4a^2+L^2}}\vec{k}$. Quand $L\to\infty$ ($\theta_0\to\pi/2$), $B=\frac{\mu_0 I}{2\pi a}$.</li>
+                <li><strong>Spire sur $(Oz)$ :</strong> Deux éléments $P(\varphi)$ et $P'(\varphi+\pi)$ créent des composantes radiales opposées $d\vec{B}_r(P)+d\vec{B}_r(P')=\vec{0}$. En intégrant la composante sur $\vec{k}$ de $0$ à $2\pi$ : $\vec{B}(M)=\frac{\mu_0 I R^2}{2(R^2+z^2)^{3/2}}\vec{k}$. En $z=0$, $B(0)=\frac{\mu_0 I}{2R}$.</li>
+              </ol>
+            </div>
+          </article>
+
+          <!-- Examen Blanc 2 -->
+          <article class="exam-card" id="exam-card-2">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+              <span class="tag tag-slate">Examen Blanc N°2 · Synthèse</span>
+              <span class="exam-status-msg" id="exam-2-status">Non soumis</span>
+            </div>
+            <h4 class="subhead-title">Sujet 2 : Règles de sens, segment asymétrique &amp; demi-spires</h4>
+
+            <div class="timer-bar">
+              <span class="timer-display" id="timer-2">30:00</span>
+              <div style="display:flex; gap:var(--space-xs); flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft" onclick="toggleTimer(2)" id="btn-timer-2">Démarrer</button>
+                <button type="button" class="btn" onclick="resetTimer(2)">Remettre 30:00</button>
+              </div>
+            </div>
+
+            <ol class="step-list">
+              <li><strong>Questions de cours :</strong>
+                <br>a) Rappeler l'orientation d'une boussole dans un champ $\vec{B}$ et la règle du Bonhomme d'Ampère.
+                <br>b) Donner la forme des lignes de champ autour d'un conducteur rectiligne parcouru par un courant $I$.</li>
+              <li><strong>Segment asymétrique $AB$ :</strong> Un segment $AB$ vu depuis $M$ (à distance $a$) sous les angles $\theta_1$ (côté $A$) et $\theta_2$ (côté $B$) porte un courant $I$. Donner l'expression vectorielle de $\vec{B}(M)$ puis calculer sa valeur si $I=5\text{ A}$, $a=5\text{ cm}$, $\theta_1=30^\circ$ et $\theta_2=60^\circ$.</li>
+              <li><strong>Deux demi-spires &amp; fils radiaux :</strong> Deux demi-spires de rayons $a$ et $b$ ($a&lt;b$) sont reliées par deux fils droits passant par l'axe de $O$. Calculer $\vec{B}_T(O)$ en justifiant le rôle des fils droits et le sens de chaque arc.</li>
+            </ol>
+
+            <div class="control-field" style="flex:none;">
+              <label for="draft-exam-2">Vos brouillons et étapes de résolution (sauvegardés automatiquement)</label>
+              <textarea id="draft-exam-2" class="exam-textarea" oninput="saveExamDraft(2, this.value)"></textarea>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:center;">
+              <button type="button" class="btn btn-primary" id="btn-submit-2" onclick="submitExam(2)">Soumettre et afficher le corrigé</button>
+              <button type="button" class="btn" id="btn-rehide-2" onclick="resetExamSubmission(2, this)" style="display:none;">Masquer le corrigé</button>
+            </div>
+
+            <div class="exam-correction" id="corr-exam-2">
+              <h5 class="subhead-title" style="color:var(--secondary); margin-bottom:var(--space-sm);">Corrigé détaillé — Examen Blanc N°2</h5>
+              <ol class="step-list">
+                <li><strong>Cours :</strong>
+                  <br>a) L'aiguille s'aligne sur $\vec{B}$ du Sud vers le Nord. Bonhomme d'Ampère : le courant entre par les pieds et sort par la tête ; en regardant $M$, le bras gauche indique le sens de $\vec{B}$.
+                  <br>b) Les lignes de champ sont des cercles concentriques centrés sur le fil dans un plan perpendiculaire au fil.</li>
+                <li><strong>Segment asymétrique :</strong> $\vec{B}(M) = \frac{\mu_0 I}{4\pi a}(\sin\theta_2+\sin\theta_1)\vec{k}$. Numériquement : $\frac{\mu_0}{4\pi} = 10^{-7}$, $I=5$, $a=0{,}05\text{ m}$, $\sin 30^\circ = 0{,}5$, $\sin 60^\circ \approx 0{,}866$, donc $B = \frac{10^{-7}\times 5}{0{,}05}(0{,}5+0{,}866) \approx 1{,}37 \times 10^{-5}\text{ T}$.</li>
+                <li><strong>Demi-spires :</strong> Les deux fils droits sont alignés avec $O$ ($d\vec{\ell}\parallel\overrightarrow{PO} \implies \vec{B}_1=\vec{B}_2=\vec{0}$). L'arc intérieur donne $+\frac{\mu_0 I}{4a}\vec{k}$ et l'arc extérieur (sens inverse) donne $-\frac{\mu_0 I}{4b}\vec{k}$. Total : $\vec{B}_T(O)=\frac{\mu_0 I}{4}\left(\frac{1}{a}-\frac{1}{b}\right)\vec{k}$.</li>
+              </ol>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container site-footer">
+    Sources du notebook : support de cours « Chapitre I : Magnétostatique » et corrigé officiel « Série N°1 — TD 1 d'électromagnétisme », Pr. A. Belmajdoub, FSA Taroudant.
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script>
+    /* ============================================================
+       STATE & DATA (strictly grounded in Chapitre I & TD N°1)
+       ============================================================ */
+    const courseQuestions = [
+      {
+        q: `Quelle est l'unité du champ magnétique $\\vec{B}$ dans le Système International ?`,
+        a: `Le champ magnétique s'exprime en <strong>Tesla ($\\text{T}$)</strong>.`
+      },
+      {
+        q: `Comment une boussole ou aiguille aimantée indique-t-elle le champ $\\vec{B}$ ?`,
+        a: `Sa direction donne celle du vecteur $\\vec{B}$ et son sens est orienté du <strong>pôle Sud vers le pôle Nord</strong> de l'aiguille.`
+      },
+      {
+        q: `Quelle est l'expression de la force de Lorentz subie par une charge $q$ ?`,
+        a: `La force magnétique seule vaut $\\vec{F}_m = q(\\vec{v}\\wedge\\vec{B})$. En présence d'un champ électrique $\\vec{E}$, la force totale de Lorentz est $\\vec{F} = q(\\vec{E} + \\vec{v}\\wedge\\vec{B})$.`
+      },
+      {
+        q: `Comment appliquer la règle du Bonhomme d'Ampère ?`,
+        a: `On place un observateur le long du fil de façon à ce que le courant $I$ entre par ses pieds et sorte par sa tête. En regardant le point $M$, son <strong>bras gauche tendu</strong> indique le sens de $\\vec{B}(M)$.`
+      },
+      {
+        q: `Quel est le champ magnétique créé par une charge ponctuelle $q$ en mouvement à la vitesse $\\vec{v}$ ?`,
+        a: `En un point $M$ situé à la position $\\overrightarrow{PM}$ de la charge en $P$ : $$\\vec{B}_P(M) = \\frac{\\mu_0}{4\\pi}\\frac{q\\,\\vec{v}\\wedge\\overrightarrow{PM}}{PM^3}$$`
+      },
+      {
+        q: `Quelle est la forme des lignes de champ créées par un conducteur rectiligne ?`,
+        a: `Ce sont des <strong>cercles concentriques</strong> centrés sur le fil, situés dans des plans perpendiculaires au conducteur.`
+      },
+      {
+        q: `Qu'est-ce qu'un aimant et comment s'orientent ses lignes de champ ?`,
+        a: `Un aimant attire les matériaux ferromagnétiques (fer, nickel, cobalt). À l'extérieur de l'aimant, les lignes de champ sortent du <strong>pôle Nord</strong> et entrent par le <strong>pôle Sud</strong>.`
+      },
+      {
+        q: `Quels sont quelques ordres de grandeur de $B$ cités dans le cours ?`,
+        a: `Champ magnétique terrestre : $\\approx 0{,}47\\times 10^{-5}\\text{ T}$ ; fil rectiligne ($I=10\\text{ A}$ à $1\\text{ cm}$) : $\\approx 2\\cdot 10^{-5}\\text{ T}$ ; aimant permanent à $1\\text{ mm}$ : $0{,}1\\text{ à }1\\text{ T}$ ; électroaimant : $10\\text{ à }100\\text{ T}$.`
+      }
+    ];
+
+    const qcmItems = [
+      {
+        q: `Dans la loi de Biot et Savart, comment est toujours orienté le vecteur $\\overrightarrow{PM}$ ?`,
+        opts: [`Du point d'observation $M$ vers le fil $P$`, `Du point source $P$ (sur le fil) vers le point $M$`, `Perpendiculairement à $\\vec{k}$ uniquement`, `Dans le sens inverse du courant $I$`],
+        ans: 1,
+        exp: `$\\overrightarrow{PM}$ part toujours de la source $P$ vers le point $M$ où l'on calcule $\\vec{B}(M)$.`
+      },
+      {
+        q: `Dans l'Exercice 1 (segment $AB$), avec $P$ d'abscisse $x$ sur $(H, \\vec{i})$ et $M(0, a)$ sur $(H, \\vec{j})$, que vaut $\\overrightarrow{PM}$ ?`,
+        opts: [`$x\\vec{i} + a\\vec{j}$`, `$-x\\vec{i} + a\\vec{j}$`, `$x\\vec{i} - a\\vec{j}$`, `$-a\\vec{i} + x\\vec{j}$`],
+        ans: 1,
+        exp: `$\\overrightarrow{PM} = \\overrightarrow{PH} + \\overrightarrow{HM} = -x\\vec{i} + a\\vec{j}$.`
+      },
+      {
+        q: `Dans le calcul du segment $AB$, quel changement de variable simplifie $(x^2 + a^2)^{3/2}$ ?`,
+        opts: [`$x = a\\sin\\theta$`, `$x = a\\cos\\theta$`, `$x = a\\tan\\theta$`, `$x = a/\\tan\\theta$`],
+        ans: 2,
+        exp: `Comme $\\tan\\theta = x/a$, on pose $x = a\\tan\\theta$, ce qui donne $x^2+a^2 = a^2/\\cos^2\\theta$.`
+      },
+      {
+        q: `Avec $x = a\\tan\\theta$, que vaut la différentielle $dx$ ?`,
+        opts: [`$\\dfrac{a\\,d\\theta}{\\cos^2\\theta}$`, `$\\dfrac{a^2\\,d\\theta}{\\cos^2\\theta}$`, `$a\\cos^2\\theta\\,d\\theta$`, `$-\\dfrac{a\\,d\\theta}{\\sin^2\\theta}$`],
+        ans: 0,
+        exp: `La dérivée de $\\tan\\theta$ est $1/\\cos^2\\theta$, et $a$ reste à la puissance $1$ : $dx = \\frac{a\\,d\\theta}{\\cos^2\\theta}$.`
+      },
+      {
+        q: `Pour intégrer sur tout le segment $AB$ (avec $A$ avant $H$ et $B$ après $H$), quelles sont les bornes sur $\\theta$ ?`,
+        opts: [`$[0, \\theta_1 + \\theta_2]$`, `$[-\\theta_1, +\\theta_2]$`, `$[\\theta_1, \\theta_2]$`, `$[-\\pi/2, +\\pi/2]$`],
+        ans: 1,
+        exp: `Du côté $A$ ($x < 0$) on a $\\theta = -\\theta_1$, et du côté $B$ ($x > 0$) on a $\\theta = +\\theta_2$.`
+      },
+      {
+        q: `Que vaut le champ d'un fil rectiligne infini à une distance $a$ (ou $r$) du fil ?`,
+        opts: [`$\\dfrac{\\mu_0 I}{4\\pi a}$`, `$\\dfrac{\\mu_0 I}{2\\pi a}$`, `$\\dfrac{\\mu_0 I}{2 a}$`, `$\\dfrac{\\mu_0 I}{2\\pi a^2}$`],
+        ans: 1,
+        exp: `Pour un fil infini, $\\theta_1=\\theta_2=\\pi/2$, donc $\\sin\\theta_1+\\sin\\theta_2=2$, ce qui donne $\\frac{\\mu_0 I}{2\\pi a}$.`
+      },
+      {
+        q: `Dans l'Exercice 2 (spire circulaire de rayon $R$), que vaut l'élément de courant $d\\vec{\\ell}$ en cylindrique ?`,
+        opts: [`$dr\\,\\vec{e}_r$`, `$R\\,d\\varphi\\,\\vec{e}_\\varphi$`, `$d\\varphi\\,\\vec{k}$`, `$R\\,d\\varphi\\,\\vec{e}_r$`],
+        ans: 1,
+        exp: `Un arc élémentaire sur un cercle de rayon $R$ vaut $R\\,d\\varphi$ suivant le vecteur tangent $\\vec{e}_\\varphi$.`
+      },
+      {
+        q: `En base cylindrique directe $(\\vec{e}_r, \\vec{e}_\\varphi, \\vec{k})$, que vaut le produit vectoriel $\\vec{e}_\\varphi \\wedge \\vec{e}_r$ ?`,
+        opts: [`$+\\vec{k}$`, `$-\\vec{k}$`, `$+\\vec{e}_r$`, `$\\vec{0}$`],
+        ans: 1,
+        exp: `Puisque $\\vec{e}_r \\wedge \\vec{e}_\\varphi = +\\vec{k}$, inverser l'ordre change le signe : $\\vec{e}_\\varphi \\wedge \\vec{e}_r = -\\vec{k}$.`
+      },
+      {
+        q: `Sur l'axe $(Oz)$ de la spire circulaire, pourquoi la composante radiale totale $B_r$ est-elle nulle ?`,
+        opts: [`Parce que $\\vec{e}_\\varphi \\wedge \\vec{k} = \\vec{0}$`, `Parce que deux points diamétralement opposés créent des $d\\vec{B}_r$ opposés`, `Parce que $z = 0$`, `Parce que $PM = 0$`],
+        ans: 1,
+        exp: `Par symétrie de révolution de la spire, $d\\vec{B}_r(\\varphi) + d\\vec{B}_r(\\varphi+\\pi) = \\vec{0}$.`
+      },
+      {
+        q: `Quelle est l'expression du champ $\\vec{B}(M)$ sur l'axe $(Oz)$ d'une spire de rayon $R$ ?`,
+        opts: [`$\\dfrac{\\mu_0 I R^2}{2(R^2+z^2)^{3/2}}\\vec{k}$`, `$\\dfrac{\\mu_0 I R}{2(R^2+z^2)}\\vec{k}$`, `$\\dfrac{\\mu_0 I R^2}{4\\pi(R^2+z^2)^{3/2}}\\vec{k}$`, `$\\dfrac{\\mu_0 I z^2}{2(R^2+z^2)^{3/2}}\\vec{k}$`],
+        ans: 0,
+        exp: `L'intégrale de $d\\varphi$ de $0$ à $2\\pi$ simplifie $2\\pi / 4\\pi = 1/2$, donnant $\\frac{\\mu_0 I R^2}{2(R^2+z^2)^{3/2}}\\vec{k}$.`
+      },
+      {
+        q: `Au centre de la spire ($z = 0$), combien vaut $B(0)$ et quelle propriété possède la courbe $B(z)$ ?`,
+        opts: [`$B(0) = \\dfrac{\\mu_0 I}{2R}$, fonction impaire`, `$B(0) = \\dfrac{\\mu_0 I}{2R}$, maximum et fonction paire`, `$B(0) = \\dfrac{\\mu_0 I}{4R}$, minimum en $z=0$`, `$B(0) = 0$`],
+        ans: 1,
+        exp: `En $z=0$, $B(0) = \\frac{\\mu_0 I}{2R}$ est maximal, et $B(-z)=B(z)$ donc la courbe est paire.`
+      },
+      {
+        q: `Dans l'Exercice 3, pourquoi les deux fils rectilignes (1) et (2) donnent-ils $\\vec{B}_1(O)=\\vec{B}_2(O)=\\vec{0}$ ?`,
+        opts: [`Le courant $I$ y est nul`, `Leurs droites passent par $O$, donc $d\\vec{\\ell} \\parallel \\overrightarrow{PO}$`, `Ils sont trop loin de $O$`, `Leurs longueurs sont égales`],
+        ans: 1,
+        exp: `Quand $d\\vec{\\ell}$ et $\\overrightarrow{PO}$ sont colinéaires, leur produit vectoriel $d\\vec{\\ell}\\wedge\\overrightarrow{PO}$ est nul.`
+      },
+      {
+        q: `Quelle est l'amplitude du champ créé au centre $O$ par une seule demi-spire de rayon $R$ ?`,
+        opts: [`$\\dfrac{\\mu_0 I}{2R}$`, `$\\dfrac{\\mu_0 I}{4R}$`, `$\\dfrac{\\mu_0 I}{8R}$`, `$\\dfrac{\\mu_0 I}{2\\pi R}$`],
+        ans: 1,
+        exp: `Une demi-spire couvre $\\pi$ rad, soit la moitié d'une spire complète : $\\frac{1}{2} \\times \\frac{\\mu_0 I}{2R} = \\frac{\\mu_0 I}{4R}$.`
+      },
+      {
+        q: `Dans l'Exercice 3 (avec $a < b$ et courants de sens opposés sur les arcs $a$ et $b$), que vaut $\\vec{B}_T(O)$ ?`,
+        opts: [`$\\dfrac{\\mu_0 I}{4}\\left(\\dfrac{1}{a}+\\dfrac{1}{b}\\right)\\vec{k}$`, `$\\dfrac{\\mu_0 I}{4}\\left(\\dfrac{1}{a}-\\dfrac{1}{b}\\right)\\vec{k}$`, `$\\dfrac{\\mu_0 I}{2}\\left(\\dfrac{1}{a}-\\dfrac{1}{b}\\right)\\vec{k}$`, `$\\vec{0}$`],
+        ans: 1,
+        exp: `Les deux contributions s'opposent : $\\vec{B}_a+\\vec{B}_b = \\frac{\\mu_0 I}{4}\\left(\\frac{1}{a}-\\frac{1}{b}\\right)\\vec{k}$.`
+      },
+      {
+        q: `Que signifient respectivement les symboles $\\otimes$ et $\\odot$ pour un vecteur perpendiculaire à la feuille ?`,
+        opts: [`$\\otimes$ sortant et $\\odot$ entrant`, `$\\otimes$ entrant dans la feuille et $\\odot$ sortant vers vous`, `$\\otimes$ nul et $\\odot$ maximal`, `Ils indiquent uniquement le sens de $I$`],
+        ans: 1,
+        exp: `$\\otimes$ représente l'empennage d'une flèche qui entre dans la page ; $\\odot$ représente la pointe qui sort.`
+      }
+    ];
+
+    let appState = {
+      theme: 'light',
+      mastery: { m1: false, m2: false, m3: false, m4: false, m5: false, m6: false, m7: false, m8: false, m9: false },
+      qcmAnswers: {},
+      exam1: { draft: '', submitted: false },
+      exam2: { draft: '', submitted: false }
+    };
+
+    let c1AlignedMode = false;
+    let c2DirRight = true;
+    let animRunning = true;
+    let animId = null;
+    let animPhase = 0;
+    let ex22Cancelled = false;
+    let ex31Wire = 1;
+    let ex32Focus = 'both';
+
+    const timers = {
+      1: { seconds: 1800, running: false, interval: null },
+      2: { seconds: 1800, running: false, interval: null }
+    };
+
+    /* ============================================================
+       PERSISTENCE HELPERS (notebookAppApi)
+       ============================================================ */
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        /* ignore sandbox persistence error */
+      }
+    }
+
+    async function loadPersistedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.theme === 'dark' || saved.theme === 'light') appState.theme = saved.theme;
+            if (saved.mastery && typeof saved.mastery === 'object') {
+              appState.mastery = Object.assign({}, appState.mastery, saved.mastery);
+            }
+            if (saved.qcmAnswers && typeof saved.qcmAnswers === 'object') {
+              appState.qcmAnswers = saved.qcmAnswers;
+            }
+            if (saved.exam1 && typeof saved.exam1 === 'object') {
+              appState.exam1 = Object.assign({}, appState.exam1, saved.exam1);
+            }
+            if (saved.exam2 && typeof saved.exam2 === 'object') {
+              appState.exam2 = Object.assign({}, appState.exam2, saved.exam2);
+            }
+          }
+        }
+      } catch (e) {
+        /* start fresh if unavailable */
+      }
+    }
+
+    /* ============================================================
+       THEME & PROGRESS
+       ============================================================ */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+      const btn = document.getElementById('theme-toggle');
+      const lbl = document.getElementById('theme-label');
+      if (btn) btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+      if (lbl) lbl.textContent = theme === 'dark' ? 'Mode clair' : 'Mode sombre';
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(appState.theme);
+      persistState();
+    }
+
+    function toggleMastery(key, checked) {
+      appState.mastery[key] = !!checked;
+      syncMasteryUI();
+      updateProgress();
+      persistState();
+    }
+
+    function syncMasteryUI() {
+      for (let i = 1; i <= 9; i++) {
+        const key = 'm' + i;
+        const chk = document.getElementById('chk-m-' + i);
+        const lbl = document.getElementById('lbl-m-' + i);
+        const val = !!appState.mastery[key];
+        if (chk) chk.checked = val;
+        if (lbl) lbl.classList.toggle('is-checked', val);
+      }
+    }
+
+    function updateProgress() {
+      let mastered = 0;
+      for (let i = 1; i <= 9; i++) {
+        if (appState.mastery['m' + i]) mastered++;
+      }
+      let qcmCorrect = 0;
+      let qcmAnswered = 0;
+      qcmItems.forEach(function (item, idx) {
+        const chosen = appState.qcmAnswers[String(idx)];
+        if (typeof chosen === 'number') {
+          qcmAnswered++;
+          if (chosen === item.ans) qcmCorrect++;
+        }
+      });
+      const pct = Math.round(((mastered + qcmCorrect) / (9 + qcmItems.length)) * 100);
+      const fill = document.getElementById('global-progress-fill');
+      const lbl = document.getElementById('global-progress-label');
+      const qcmTag = document.getElementById('qcm-score-tag');
+      if (fill) fill.style.width = pct + '%';
+      if (lbl) lbl.textContent = mastered + ' / 9 parties maîtrisées · QCM ' + qcmCorrect + ' / ' + qcmItems.length;
+      if (qcmTag) qcmTag.textContent = 'Score : ' + qcmCorrect + ' / ' + qcmItems.length + ' (' + qcmAnswered + ' répondues)';
+    }
+
+    /* ============================================================
+       KATEX HELPER
+       ============================================================ */
+    function renderMath(el) {
+      try {
+        if (typeof window.renderMathInElement === 'function' && el) {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      } catch (e) {
+        /* fallback gracefully */
+      }
+    }
+
+    /* ============================================================
+       INTERACTIVE SVG UPDATES (anti-NaN guarded)
+       ============================================================ */
+    function safeNum(v, fallback) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function updateC1() {
+      const slider = document.getElementById('slider-c1-t');
+      const valTxt = document.getElementById('val-c1-t');
+      const wire = document.getElementById('c1-wire');
+      const straight = document.getElementById('c1-straight');
+      const ptP = document.getElementById('c1-pt-p');
+      const pTxt = document.getElementById('c1-p-txt');
+      const dlLine = document.getElementById('c1-dl-line');
+      const dlLabel = document.getElementById('c1-dl-label');
+      const pmLine = document.getElementById('c1-pm-line');
+      const pmLabel = document.getElementById('c1-pm-label');
+      const dbBadge = document.getElementById('c1-db-badge');
+      const dbTxt = document.getElementById('c1-db-txt');
+      if (!slider || !ptP || !dlLine || !pmLine) return;
+
+      const pct = safeNum(slider.value, 45);
+      const t = Math.max(0.1, Math.min(0.85, pct / 100));
+      if (valTxt) valTxt.textContent = Math.round(t * 100) + ' %';
+
+      const mx = 430;
+      const my = 130;
+
+      if (c1AlignedMode) {
+        if (wire) wire.style.display = 'none';
+        if (straight) straight.style.display = '';
+        const px = 80 + t * 290;
+        const py = 130;
+        ptP.setAttribute('cx', px.toFixed(1));
+        ptP.setAttribute('cy', py.toFixed(1));
+        if (pTxt) { pTxt.setAttribute('x', (px - 6).toFixed(1)); pTxt.setAttribute('y', '154'); }
+        dlLine.setAttribute('x1', px.toFixed(1));
+        dlLine.setAttribute('y1', py.toFixed(1));
+        dlLine.setAttribute('x2', (px + 48).toFixed(1));
+        dlLine.setAttribute('y2', py.toFixed(1));
+        if (dlLabel) { dlLabel.setAttribute('x', (px + 14).toFixed(1)); dlLabel.setAttribute('y', '118'); }
+        pmLine.setAttribute('x1', px.toFixed(1));
+        pmLine.setAttribute('y1', (py - 10).toFixed(1));
+        pmLine.setAttribute('x2', (mx - 8).toFixed(1));
+        pmLine.setAttribute('y2', (my - 10).toFixed(1));
+        if (pmLabel) { pmLabel.setAttribute('x', ((px + mx) / 2 - 10).toFixed(1)); pmLabel.setAttribute('y', '104'); }
+        if (dbBadge) dbBadge.style.opacity = '0.45';
+        if (dbTxt) dbTxt.textContent = 'dB(M) = 0 (alignés !)';
+      } else {
+        if (wire) wire.style.display = '';
+        if (straight) straight.style.display = 'none';
+        // Quadratic Bezier P0(80,250), P1(220,170), P2(400,220)
+        const u = 1 - t;
+        const px = u * u * 80 + 2 * u * t * 220 + t * t * 400;
+        const py = u * u * 250 + 2 * u * t * 170 + t * t * 220;
+        const tx = 2 * u * (220 - 80) + 2 * t * (400 - 220);
+        const ty = 2 * u * (170 - 250) + 2 * t * (220 - 170);
+        const norm = Math.hypot(tx, ty) || 1;
+        const ux = tx / norm;
+        const uy = ty / norm;
+
+        ptP.setAttribute('cx', px.toFixed(1));
+        ptP.setAttribute('cy', py.toFixed(1));
+        if (pTxt) { pTxt.setAttribute('x', (px - 14).toFixed(1)); pTxt.setAttribute('y', (py + 22).toFixed(1)); }
+        dlLine.setAttribute('x1', px.toFixed(1));
+        dlLine.setAttribute('y1', py.toFixed(1));
+        dlLine.setAttribute('x2', (px + ux * 52).toFixed(1));
+        dlLine.setAttribute('y2', (py + uy * 52).toFixed(1));
+        if (dlLabel) { dlLabel.setAttribute('x', (px + ux * 28).toFixed(1)); dlLabel.setAttribute('y', (py + uy * 28 + 22).toFixed(1)); }
+        pmLine.setAttribute('x1', px.toFixed(1));
+        pmLine.setAttribute('y1', py.toFixed(1));
+        pmLine.setAttribute('x2', (mx - 6).toFixed(1));
+        pmLine.setAttribute('y2', (my + 2).toFixed(1));
+        if (pmLabel) { pmLabel.setAttribute('x', ((px + mx) / 2 - 12).toFixed(1)); pmLabel.setAttribute('y', ((py + my) / 2 - 10).toFixed(1)); }
+        if (dbBadge) dbBadge.style.opacity = '1';
+        if (dbTxt) dbTxt.textContent = 'dB(M) entrant (⊗)';
+      }
+    }
+
+    function toggleC1Mode() {
+      c1AlignedMode = !c1AlignedMode;
+      const btn = document.getElementById('btn-c1-mode');
+      if (btn) btn.textContent = c1AlignedMode ? 'Revenir au fil quelconque' : 'Voir cas aligné (dℓ ∥ PM)';
+      updateC1();
+    }
+
+    function toggleC2Dir() {
+      c2DirRight = !c2DirRight;
+      const iVec = document.getElementById('c2-i-vec');
+      const iTxt = document.getElementById('c2-i-txt');
+      const topDot = document.getElementById('c2-top-dot');
+      const topCross = document.getElementById('c2-top-cross');
+      const topTxt = document.getElementById('c2-top-txt');
+      const botDot = document.getElementById('c2-bot-dot');
+      const botCross = document.getElementById('c2-bot-cross');
+      const botTxt = document.getElementById('c2-bot-txt');
+      const rd = document.getElementById('c2-readout');
+
+      if (c2DirRight) {
+        if (iVec) { iVec.setAttribute('x1', '230'); iVec.setAttribute('x2', '365'); }
+        if (iTxt) iTxt.textContent = 'I (vers la droite)';
+        if (topDot) topDot.style.display = '';
+        if (topCross) topCross.style.display = 'none';
+        if (topTxt) topTxt.textContent = 'Au-dessus : B sortant (⊙)';
+        if (botDot) botDot.style.display = 'none';
+        if (botCross) botCross.style.display = '';
+        if (botTxt) botTxt.textContent = 'En-dessous : B entrant (⊗)';
+        if (rd) rd.textContent = 'Pouce à droite → dessus ⊙, dessous ⊗';
+      } else {
+        if (iVec) { iVec.setAttribute('x1', '365'); iVec.setAttribute('x2', '230'); }
+        if (iTxt) iTxt.textContent = 'I (vers la gauche)';
+        if (topDot) topDot.style.display = 'none';
+        if (topCross) topCross.style.display = '';
+        if (topTxt) topTxt.textContent = 'Au-dessus : B entrant (⊗)';
+        if (botDot) botDot.style.display = '';
+        if (botCross) botCross.style.display = 'none';
+        if (botTxt) botTxt.textContent = 'En-dessous : B sortant (⊙)';
+        if (rd) rd.textContent = 'Pouce à gauche → dessus ⊗, dessous ⊙';
+      }
+    }
+
+    function setC3Mode(mode) {
+      const cart = document.getElementById('c3-cart');
+      const cyl = document.getElementById('c3-cyl');
+      const b1 = document.getElementById('btn-c3-cart');
+      const b2 = document.getElementById('btn-c3-cyl');
+      if (cart) cart.style.display = mode === 'cart' ? '' : 'none';
+      if (cyl) cyl.style.display = mode === 'cyl' ? '' : 'none';
+      if (b1) b1.className = mode === 'cart' ? 'btn btn-soft' : 'btn';
+      if (b2) b2.className = mode === 'cyl' ? 'btn btn-soft' : 'btn';
+    }
+
+    function updateEx11() {
+      const sl = document.getElementById('slider-e11-x');
+      const val = document.getElementById('val-e11-x');
+      const rd = document.getElementById('readout-e11');
+      const pEl = document.getElementById('e11-p');
+      const pTxt = document.getElementById('e11-p-txt');
+      const dlEl = document.getElementById('e11-dl');
+      const dlTxt = document.getElementById('e11-dl-txt');
+      const pmEl = document.getElementById('e11-pm');
+      const pmTxt = document.getElementById('e11-pm-txt');
+      const tTxt = document.getElementById('e11-theta-txt');
+      if (!sl || !pEl || !dlEl || !pmEl) return;
+
+      const xCm = safeNum(sl.value, -5);
+      if (val) val.textContent = xCm + ' cm';
+      const aCm = 5;
+      const thetaDeg = Math.round((Math.atan2(xCm, aCm) * 180) / Math.PI);
+      if (rd) rd.textContent = 'θ = ' + (thetaDeg >= 0 ? '+' : '') + thetaDeg + '°';
+
+      const px = 280 + xCm * 16;
+      pEl.setAttribute('cx', px.toFixed(1));
+      if (pTxt) pTxt.setAttribute('x', (px - 10).toFixed(1));
+      dlEl.setAttribute('x1', px.toFixed(1));
+      dlEl.setAttribute('x2', (px + 42).toFixed(1));
+      if (dlTxt) dlTxt.setAttribute('x', (px + 10).toFixed(1));
+      pmEl.setAttribute('x1', px.toFixed(1));
+      pmEl.setAttribute('x2', '280');
+      pmEl.setAttribute('y2', '90');
+      if (pmTxt) {
+        pmTxt.setAttribute('x', (xCm <= 0 ? (px + 280) / 2 - 58 : (px + 280) / 2 + 10).toFixed(1));
+        pmTxt.setAttribute('y', '162');
+      }
+      if (tTxt) {
+        tTxt.setAttribute('x', (xCm <= 0 ? 252 : 292).toFixed(1));
+        tTxt.textContent = 'θ = ' + (thetaDeg >= 0 ? '+' : '') + thetaDeg + '°';
+      }
+    }
+
+    function updateEx12() {
+      const s1 = document.getElementById('slider-e12-t1');
+      const s2 = document.getElementById('slider-e12-t2');
+      const v1 = document.getElementById('val-e12-t1');
+      const v2 = document.getElementById('val-e12-t2');
+      const rd = document.getElementById('readout-e12');
+      const sec = document.getElementById('e12-sector');
+      const ab = document.getElementById('e12-ab');
+      const ptA = document.getElementById('e12-a');
+      const ptB = document.getElementById('e12-b');
+      const txtA = document.getElementById('e12-a-txt');
+      const txtB = document.getElementById('e12-b-txt');
+      const ma = document.getElementById('e12-ma');
+      const mb = document.getElementById('e12-mb');
+      const t1L = document.getElementById('e12-t1-lbl');
+      const t2L = document.getElementById('e12-t2-lbl');
+      if (!s1 || !s2) return;
+
+      const t1 = safeNum(s1.value, 40);
+      const t2 = safeNum(s2.value, 40);
+      if (v1) v1.textContent = t1 + '°';
+      if (v2) v2.textContent = t2 + '°';
+
+      const aPx = 175; // from M(280,70) to H(280,245)
+      const rad1 = (t1 * Math.PI) / 180;
+      const rad2 = (t2 * Math.PI) / 180;
+      const ax = Math.max(40, 280 - Math.min(220, aPx * Math.tan(rad1)));
+      const bx = Math.min(520, 280 + Math.min(220, aPx * Math.tan(rad2)));
+
+      if (sec) sec.setAttribute('points', '280,70 ' + ax.toFixed(1) + ',245 ' + bx.toFixed(1) + ',245');
+      if (ab) { ab.setAttribute('x1', ax.toFixed(1)); ab.setAttribute('x2', bx.toFixed(1)); }
+      if (ptA) ptA.setAttribute('cx', ax.toFixed(1));
+      if (ptB) ptB.setAttribute('cx', bx.toFixed(1));
+      if (txtA) txtA.setAttribute('x', (ax - 18).toFixed(1));
+      if (txtB) txtB.setAttribute('x', (bx - 12).toFixed(1));
+      if (ma) ma.setAttribute('x2', ax.toFixed(1));
+      if (mb) mb.setAttribute('x2', bx.toFixed(1));
+      if (t1L) t1L.textContent = 'θ₁ = ' + t1 + '°';
+      if (t2L) t2L.textContent = 'θ₂ = ' + t2 + '°';
+
+      const sumSin = Math.sin(rad1) + Math.sin(rad2);
+      if (rd) rd.textContent = 'sin θ₁ + sin θ₂ = ' + sumSin.toFixed(2);
+    }
+
+    function updateEx13() {
+      const curve = document.getElementById('e13-curve');
+      const sl = document.getElementById('slider-e13-r');
+      const val = document.getElementById('val-e13-r');
+      const rd = document.getElementById('readout-e13');
+      const vline = document.getElementById('e13-vline');
+      const hline = document.getElementById('e13-hline');
+      const dot = document.getElementById('e13-dot');
+      const lbl = document.getElementById('e13-label');
+      if (!curve || !sl) return;
+
+      // Build 1/r curve for r in [0.9, 5.2] cm -> x in [106, 498]
+      const xStart = 70;
+      const yBase = 255;
+      const xScale = 90; // 1 cm = 90px
+      const yMaxH = 195; // at r = 1 cm -> B = 0.2 mT -> y = 255 - 195 = 60
+
+      let d = '';
+      for (let i = 0; i <= 40; i++) {
+        const r = 0.95 + (i / 40) * 4.15;
+        const x = xStart + (r - 0.5) * xScale;
+        const y = yBase - yMaxH * (1 / r);
+        d += (i === 0 ? 'M ' : ' L ') + x.toFixed(1) + ',' + Math.max(40, y).toFixed(1);
+      }
+      curve.setAttribute('d', d);
+
+      const rCur = safeNum(sl.value, 2.0);
+      if (val) val.textContent = rCur.toFixed(1) + ' cm';
+      // For I = 10 A, B = 2e-6 / r(m) = 0.2 / r(cm) mT
+      const bMt = 0.2 / rCur;
+      if (rd) rd.textContent = 'B = ' + bMt.toFixed(3) + ' mT';
+
+      const px = xStart + (rCur - 0.5) * xScale;
+      const py = yBase - yMaxH * (1 / rCur);
+      if (vline) { vline.setAttribute('x1', px.toFixed(1)); vline.setAttribute('x2', px.toFixed(1)); vline.setAttribute('y2', py.toFixed(1)); }
+      if (hline) { hline.setAttribute('y1', py.toFixed(1)); hline.setAttribute('y2', py.toFixed(1)); hline.setAttribute('x2', px.toFixed(1)); }
+      if (dot) { dot.setAttribute('cx', px.toFixed(1)); dot.setAttribute('cy', py.toFixed(1)); }
+      if (lbl) {
+        lbl.setAttribute('x', Math.min(410, px + 12).toFixed(1));
+        lbl.setAttribute('y', Math.max(58, py - 10).toFixed(1));
+        lbl.textContent = 'B(' + rCur.toFixed(1) + ' cm) = ' + bMt.toFixed(3) + ' mT';
+      }
+    }
+
+    function updateEx21() {
+      const sl = document.getElementById('slider-e21-phi');
+      const val = document.getElementById('val-e21-phi');
+      const op = document.getElementById('e21-op');
+      const pEl = document.getElementById('e21-p');
+      const pTxt = document.getElementById('e21-p-txt');
+      const dlEl = document.getElementById('e21-dl');
+      const dlTxt = document.getElementById('e21-dl-txt');
+      const pmEl = document.getElementById('e21-pm');
+      const pmTxt = document.getElementById('e21-pm-txt');
+      const dbEl = document.getElementById('e21-db');
+      const dbTxt = document.getElementById('e21-db-txt');
+      const dbrEl = document.getElementById('e21-dbr');
+      const dbrTxt = document.getElementById('e21-dbr-txt');
+      if (!sl || !pEl) return;
+
+      const deg = safeNum(sl.value, 35);
+      if (val) val.textContent = deg + '°';
+      const rad = (deg * Math.PI) / 180;
+
+      const cx = 280, cy = 230, rx = 145, ry = 42;
+      const mx = 280, my = 105;
+      const px = cx + rx * Math.cos(rad);
+      const py = cy + ry * Math.sin(rad);
+
+      // Tangent direction e_phi
+      const tx = -rx * Math.sin(rad);
+      const ty = ry * Math.cos(rad);
+      const tNorm = Math.hypot(tx, ty) || 1;
+      const ux = tx / tNorm;
+      const uy = ty / tNorm;
+
+      if (op) { op.setAttribute('x2', px.toFixed(1)); op.setAttribute('y2', py.toFixed(1)); }
+      pEl.setAttribute('cx', px.toFixed(1));
+      pEl.setAttribute('cy', py.toFixed(1));
+      if (pTxt) { pTxt.setAttribute('x', (px + 8).toFixed(1)); pTxt.setAttribute('y', (py + 16).toFixed(1)); }
+      if (dlEl) {
+        dlEl.setAttribute('x1', px.toFixed(1));
+        dlEl.setAttribute('y1', py.toFixed(1));
+        dlEl.setAttribute('x2', (px + ux * 38).toFixed(1));
+        dlEl.setAttribute('y2', (py + uy * 38).toFixed(1));
+      }
+      if (dlTxt) { dlTxt.setAttribute('x', (px + ux * 44).toFixed(1)); dlTxt.setAttribute('y', (py + uy * 44 + 4).toFixed(1)); }
+      if (pmEl) { pmEl.setAttribute('x1', px.toFixed(1)); pmEl.setAttribute('y1', py.toFixed(1)); }
+      if (pmTxt) { pmTxt.setAttribute('x', ((px + mx) / 2 + 8).toFixed(1)); pmTxt.setAttribute('y', ((py + my) / 2).toFixed(1)); }
+
+      // Radial projection of dB at M points in +e_r direction (from O toward P horizontally)
+      const rSign = Math.cos(rad);
+      const dbx = mx + rSign * 58;
+      const dby = my - 50;
+      if (dbEl) { dbEl.setAttribute('x2', dbx.toFixed(1)); dbEl.setAttribute('y2', dby.toFixed(1)); }
+      if (dbTxt) { dbTxt.setAttribute('x', (dbx - 8).toFixed(1)); dbTxt.setAttribute('y', (dby - 8).toFixed(1)); }
+      if (dbrEl) { dbrEl.setAttribute('x2', dbx.toFixed(1)); dbrEl.setAttribute('y2', String(my)); }
+      if (dbrTxt) { dbrTxt.setAttribute('x', (dbx - 16).toFixed(1)); dbrTxt.setAttribute('y', String(my + 18)); }
+    }
+
+    function toggleEx22Cancel() {
+      ex22Cancelled = !ex22Cancelled;
+      const r1 = document.getElementById('e22-dbr1');
+      const r2 = document.getElementById('e22-dbr2');
+      const t1 = document.getElementById('e22-dbr1-txt');
+      const t2 = document.getElementById('e22-dbr2-txt');
+      const st = document.getElementById('e22-status');
+      const btn = document.getElementById('btn-e22-pair');
+      const rd = document.getElementById('readout-e22');
+
+      if (ex22Cancelled) {
+        if (r1) r1.style.opacity = '0.2';
+        if (r2) r2.style.opacity = '0.2';
+        if (t1) t1.style.opacity = '0.2';
+        if (t2) t2.style.opacity = '0.2';
+        if (st) st.textContent = 'Annulées ! Il ne reste que la composante sur (Oz).';
+        if (btn) btn.textContent = 'Réafficher les composantes radiales';
+        if (rd) rd.textContent = 'B_r = 0 → B = B_z k';
+      } else {
+        if (r1) r1.style.opacity = '1';
+        if (r2) r2.style.opacity = '1';
+        if (t1) t1.style.opacity = '1';
+        if (t2) t2.style.opacity = '1';
+        if (st) st.textContent = 'Somme radiale : dB_r(P) + dB_r(P\') = 0';
+        if (btn) btn.textContent = 'Simuler l\'annulation radiale';
+        if (rd) rd.textContent = 'Composantes radiales opposées';
+      }
+    }
+
+    function updateEx23() {
+      const curve = document.getElementById('e23-curve');
+      const sl = document.getElementById('slider-e23-z');
+      const val = document.getElementById('val-e23-z');
+      const rd = document.getElementById('readout-e23');
+      const vline = document.getElementById('e23-vline');
+      const dot = document.getElementById('e23-dot');
+      const ptTxt = document.getElementById('e23-pt-txt');
+      if (!curve || !sl) return;
+
+      const xCenter = 280;
+      const yBase = 245;
+      const yMax = 180; // height at z=0 -> y = 65
+      const xScale = 75; // 1 unit z/R = 75px
+
+      let d = '';
+      for (let i = 0; i <= 56; i++) {
+        const zr = -2.8 + (i / 56) * 5.6;
+        const x = xCenter + zr * xScale;
+        const ratio = Math.pow(1 + zr * zr, -1.5);
+        const y = yBase - yMax * ratio;
+        d += (i === 0 ? 'M ' : ' L ') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      curve.setAttribute('d', d);
+
+      const zrCur = safeNum(sl.value, 0);
+      if (val) val.textContent = zrCur.toFixed(1);
+      const ratioCur = Math.pow(1 + zrCur * zrCur, -1.5);
+      if (rd) rd.textContent = 'B(z) = ' + ratioCur.toFixed(3) + ' B(0)';
+
+      const px = xCenter + zrCur * xScale;
+      const py = yBase - yMax * ratioCur;
+      if (vline) { vline.setAttribute('x1', px.toFixed(1)); vline.setAttribute('x2', px.toFixed(1)); vline.setAttribute('y2', py.toFixed(1)); }
+      if (dot) { dot.setAttribute('cx', px.toFixed(1)); dot.setAttribute('cy', py.toFixed(1)); }
+      if (ptTxt) {
+        ptTxt.setAttribute('x', Math.min(390, Math.max(70, px + 10)).toFixed(1));
+        ptTxt.setAttribute('y', Math.max(58, py - 10).toFixed(1));
+        ptTxt.textContent = zrCur === 0 ? 'z/R = 0 → B_max' : 'z/R = ' + zrCur.toFixed(1) + ' → ' + (ratioCur * 100).toFixed(0) + '%';
+      }
+    }
+
+    function toggleEx31Wire() {
+      ex31Wire = ex31Wire === 1 ? 2 : 1;
+      const p = document.getElementById('e31-p');
+      const dl = document.getElementById('e31-dl');
+      const dlT = document.getElementById('e31-dl-txt');
+      const po = document.getElementById('e31-po');
+      const poT = document.getElementById('e31-po-txt');
+      const btn = document.getElementById('btn-e31-wire');
+      const rd = document.getElementById('readout-e31');
+
+      if (ex31Wire === 1) {
+        if (p) p.setAttribute('cx', '155');
+        if (dl) { dl.setAttribute('x1', '155'); dl.setAttribute('x2', '195'); }
+        if (dlT) dlT.setAttribute('x', '155');
+        if (po) { po.setAttribute('x1', '155'); po.setAttribute('x2', '274'); }
+        if (poT) poT.setAttribute('x', '200');
+        if (btn) btn.textContent = 'Inspecter le Fil (2)';
+        if (rd) rd.textContent = 'Fil (1) : Angle (dℓ, PO) = 0° → sin(0°) = 0';
+      } else {
+        if (p) p.setAttribute('cx', '405');
+        if (dl) { dl.setAttribute('x1', '405'); dl.setAttribute('x2', '445'); }
+        if (dlT) dlT.setAttribute('x', '415');
+        if (po) { po.setAttribute('x1', '405'); po.setAttribute('x2', '286'); }
+        if (poT) poT.setAttribute('x', '325');
+        if (btn) btn.textContent = 'Inspecter le Fil (1)';
+        if (rd) rd.textContent = 'Fil (2) : Angle (dℓ, PO) = 180° → sin(180°) = 0';
+      }
+    }
+
+    function focusEx32(mode) {
+      ex32Focus = mode;
+      const a = document.getElementById('e32-arc-a');
+      const b = document.getElementById('e32-arc-b');
+      if (a) a.style.opacity = (mode === 'b') ? '0.2' : '1';
+      if (b) b.style.opacity = (mode === 'a') ? '0.2' : '1';
+    }
+
+    function updateEx33() {
+      const sa = document.getElementById('slider-e33-a');
+      const sb = document.getElementById('slider-e33-b');
+      const va = document.getElementById('val-e33-a');
+      const vb = document.getElementById('val-e33-b');
+      const barA = document.getElementById('e33-bar-a');
+      const barB = document.getElementById('e33-bar-b');
+      const barT = document.getElementById('e33-bar-t');
+      const txtA = document.getElementById('e33-val-a');
+      const txtB = document.getElementById('e33-val-b');
+      const txtT = document.getElementById('e33-val-t');
+      const rd = document.getElementById('readout-e33');
+      if (!sa || !sb || !barA || !barB || !barT) return;
+
+      let a = safeNum(sa.value, 2.0);
+      let b = safeNum(sb.value, 5.0);
+      if (b <= a + 0.5) {
+        b = a + 0.5;
+        sb.value = b.toFixed(1);
+      }
+      if (va) va.textContent = a.toFixed(1) + ' cm';
+      if (vb) vb.textContent = b.toFixed(1) + ' cm';
+
+      const invA = 1 / a;
+      const invB = 1 / b;
+      const invT = Math.max(0, invA - invB);
+
+      const scale = 155; // 1.0 -> 155px height
+      const yBase = 225;
+      const hA = Math.min(170, invA * scale);
+      const hB = Math.min(170, invB * scale);
+      const hT = Math.min(170, invT * scale);
+
+      barA.setAttribute('y', (yBase - hA).toFixed(1));
+      barA.setAttribute('height', hA.toFixed(1));
+      if (txtA) { txtA.setAttribute('y', (yBase - hA - 8).toFixed(1)); txtA.textContent = invA.toFixed(2); }
+
+      barB.setAttribute('y', (yBase - hB).toFixed(1));
+      barB.setAttribute('height', hB.toFixed(1));
+      if (txtB) { txtB.setAttribute('y', (yBase - hB - 8).toFixed(1)); txtB.textContent = invB.toFixed(2); }
+
+      barT.setAttribute('y', (yBase - hT).toFixed(1));
+      barT.setAttribute('height', hT.toFixed(1));
+      if (txtT) { txtT.setAttribute('y', (yBase - hT - 8).toFixed(1)); txtT.textContent = invT.toFixed(2); }
+
+      if (rd) rd.textContent = 'Sens de B_T : +k (imposé par a = ' + a.toFixed(1) + ' cm < b = ' + b.toFixed(1) + ' cm)';
+    }
+
+    /* ============================================================
+       ANIMATION LOOP (single owner, prefers-reduced-motion aware)
+       ============================================================ */
+    function toggleAnim() {
+      animRunning = !animRunning;
+      const btn = document.getElementById('btn-anim-toggle');
+      if (btn) btn.textContent = animRunning ? 'Pause animation' : 'Reprendre animation';
+    }
+
+    function stepAnimations() {
+      try {
+        if (animRunning) {
+          animPhase = (animPhase + 0.025) % (Math.PI * 2);
+
+          // Cours 2 pulse dot around wire ellipse cx=450, cy=160, rx=22, ry=52
+          const c2Dot = document.getElementById('c2-pulse-dot');
+          if (c2Dot) {
+            const dir = c2DirRight ? 1 : -1;
+            const ang = animPhase * dir;
+            c2Dot.setAttribute('cx', (450 + 22 * Math.cos(ang)).toFixed(1));
+            c2Dot.setAttribute('cy', (160 + 52 * Math.sin(ang)).toFixed(1));
+          }
+
+          // Ex 3.2 animated current pulses on semi-spires
+          const pA = document.getElementById('e32-pulse-a');
+          const pB = document.getElementById('e32-pulse-b');
+          const frac = (animPhase / (Math.PI * 2));
+          if (pA) {
+            const angA = frac * Math.PI; // 0 -> pi (counter-clockwise right to left)
+            pA.setAttribute('cx', (280 + 75 * Math.cos(angA)).toFixed(1));
+            pA.setAttribute('cy', (225 - 75 * Math.sin(angA)).toFixed(1));
+          }
+          if (pB) {
+            const angB = Math.PI - frac * Math.PI; // pi -> 0 (clockwise left to right)
+            pB.setAttribute('cx', (280 + 170 * Math.cos(angB)).toFixed(1));
+            pB.setAttribute('cy', (225 - 170 * Math.sin(angB)).toFixed(1));
+          }
+        }
+      } catch (e) {
+        /* never crash animation loop */
+      }
+      animId = window.requestAnimationFrame(stepAnimations);
+    }
+
+    /* ============================================================
+       PARTIE 3 : RENDER QA, QCM, EXAMS
+       ============================================================ */
+    function renderCourseQuestions() {
+      const wrap = document.getElementById('qa-container');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      courseQuestions.forEach(function (item, idx) {
+        const card = document.createElement('div');
+        card.className = 'qa-item';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'qa-trigger';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.innerHTML = '<span>' + (idx + 1) + '. ' + item.q + '</span><span class="label-text" id="qa-ind-' + idx + '">Voir</span>';
+
+        const ans = document.createElement('div');
+        ans.className = 'qa-answer';
+        ans.id = 'qa-ans-' + idx;
+        ans.innerHTML = item.a;
+
+        btn.onclick = function () {
+          const open = ans.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          const ind = document.getElementById('qa-ind-' + idx);
+          if (ind) ind.textContent = open ? 'Masquer' : 'Voir';
+        };
+
+        card.appendChild(btn);
+        card.appendChild(ans);
+        wrap.appendChild(card);
+      });
+      renderMath(wrap);
+    }
+
+    function renderQcm() {
+      const wrap = document.getElementById('qcm-container');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      qcmItems.forEach(function (item, idx) {
+        const card = document.createElement('div');
+        card.className = 'qcm-card';
+
+        const qTitle = document.createElement('div');
+        qTitle.innerHTML = '<span class="label-text">Question ' + (idx + 1) + ' / ' + qcmItems.length + '</span><p style="margin: var(--space-xs) 0 0 0; font-weight: 500;">' + item.q + '</p>';
+        card.appendChild(qTitle);
+
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'qcm-options';
+        const chosen = appState.qcmAnswers[String(idx)];
+        const hasChosen = typeof chosen === 'number';
+
+        item.opts.forEach(function (optText, optIdx) {
+          const optBtn = document.createElement('button');
+          optBtn.type = 'button';
+          optBtn.className = 'qcm-option';
+          optBtn.innerHTML = '<span>' + String.fromCharCode(65 + optIdx) + '.</span><span>' + optText + '</span>';
+
+          if (hasChosen) {
+            optBtn.disabled = true;
+            if (optIdx === item.ans) optBtn.classList.add('is-correct');
+            else if (optIdx === chosen) optBtn.classList.add('is-wrong');
+          }
+
+          optBtn.onclick = function () {
+            selectQcmOption(idx, optIdx);
+          };
+          optsWrap.appendChild(optBtn);
+        });
+        card.appendChild(optsWrap);
+
+        const fb = document.createElement('div');
+        fb.className = 'qcm-feedback' + (hasChosen ? ' is-visible' : '');
+        if (hasChosen) {
+          const ok = chosen === item.ans;
+          fb.innerHTML = '<strong>' + (ok ? 'Exact : ' : 'Attention : ') + '</strong>' + item.exp;
+        }
+        card.appendChild(fb);
+
+        wrap.appendChild(card);
+      });
+
+      renderMath(wrap);
+      updateProgress();
+    }
+
+    function selectQcmOption(qIdx, optIdx) {
+      appState.qcmAnswers[String(qIdx)] = optIdx;
+      renderQcm();
+      persistState();
+    }
+
+    function resetQcm(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Cliquer encore pour confirmer';
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Réinitialiser le QCM';
+      appState.qcmAnswers = {};
+      renderQcm();
+      persistState();
+    }
+
+    /* ============================================================
+       TIMERS & WRITTEN EXAMS
+       ============================================================ */
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+
+    function toggleTimer(num) {
+      const t = timers[num];
+      const btn = document.getElementById('btn-timer-' + num);
+      const disp = document.getElementById('timer-' + num);
+      if (!t || !btn || !disp) return;
+
+      if (t.running) {
+        clearInterval(t.interval);
+        t.running = false;
+        btn.textContent = 'Reprendre';
+      } else {
+        t.running = true;
+        btn.textContent = 'Pause';
+        t.interval = window.setInterval(function () {
+          if (t.seconds > 0) {
+            t.seconds--;
+            disp.textContent = formatTime(t.seconds);
+          } else {
+            clearInterval(t.interval);
+            t.running = false;
+            btn.textContent = 'Temps écoulé';
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer(num) {
+      const t = timers[num];
+      const btn = document.getElementById('btn-timer-' + num);
+      const disp = document.getElementById('timer-' + num);
+      if (!t || !disp) return;
+      if (t.interval) clearInterval(t.interval);
+      t.running = false;
+      t.seconds = 1800;
+      disp.textContent = '30:00';
+      if (btn) btn.textContent = 'Démarrer';
+    }
+
+    function saveExamDraft(num, val) {
+      const key = 'exam' + num;
+      appState[key].draft = val;
+      persistState();
+    }
+
+    function submitExam(num) {
+      const key = 'exam' + num;
+      appState[key].submitted = true;
+      if (timers[num] && timers[num].running) toggleTimer(num);
+      syncExamUI(num);
+      persistState();
+    }
+
+    function resetExamSubmission(num, btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Confirmer masquer le corrigé';
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = 'Masquer le corrigé';
+      }
+      const key = 'exam' + num;
+      appState[key].submitted = false;
+      syncExamUI(num);
+      persistState();
+    }
+
+    function syncExamUI(num) {
+      const key = 'exam' + num;
+      const stateObj = appState[key];
+      const draftEl = document.getElementById('draft-exam-' + num);
+      const corrEl = document.getElementById('corr-exam-' + num);
+      const statusEl = document.getElementById('exam-' + num + '-status');
+      const subBtn = document.getElementById('btn-submit-' + num);
+      const hideBtn = document.getElementById('btn-rehide-' + num);
+
+      if (draftEl && draftEl.value !== stateObj.draft) {
+        draftEl.value = stateObj.draft || '';
+      }
+      if (corrEl) corrEl.classList.toggle('is-revealed', !!stateObj.submitted);
+      if (statusEl) statusEl.textContent = stateObj.submitted ? 'Soumis · Corrigé visible' : 'Non soumis';
+      if (subBtn) subBtn.style.display = stateObj.submitted ? 'none' : '';
+      if (hideBtn) hideBtn.style.display = stateObj.submitted ? '' : 'none';
+    }
+
+    /* ============================================================
+       INITIALIZATION
+       ============================================================ */
+    async function initApp() {
+      await loadPersistedState();
+      applyTheme(appState.theme);
+      syncMasteryUI();
+      renderCourseQuestions();
+      renderQcm();
+      syncExamUI(1);
+      syncExamUI(2);
+      updateProgress();
+
+      // Init all SVGs cleanly
+      updateC1();
+      updateEx11();
+      updateEx12();
+      updateEx13();
+      updateEx21();
+      updateEx23();
+      updateEx33();
+
+      renderMath(document.body);
+
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduceMotion) {
+        if (animId) cancelAnimationFrame(animId);
+        animId = window.requestAnimationFrame(stepAnimations);
+      } else {
+        animRunning = false;
+        const btn = document.getElementById('btn-anim-toggle');
+        if (btn) btn.textContent = 'Animation réduite';
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
