@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="haven">
+  <title>Chapitre II — Induction Électromagnétique</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Palette demandée — Mode Jour reposant */
+      --background: #F3F6FA;
+      --surface-container-low: #FFFFFF;
+      --surface-container: #EBF0F7;
+      --surface-container-high: #E2E8F0;
+
+      /* Encre */
+      --on-surface: #0F172A;
+      --on-surface-variant: #475569;
+
+      /* Bordures & filets */
+      --outline: #B8C7D9;
+      --outline-variant: #D8E1EC;
+
+      /* Accents */
+      --primary: #0F4C81;
+      --on-primary: #FFFFFF;
+      --primary-container: #E0EEF9;
+      --on-primary-container: #0B3A63;
+      --secondary: #6D28D9;
+      --secondary-container: #EFE9FE;
+      --tertiary: #B45309;
+      --tertiary-container: #FEF3C7;
+      --error: #B91C1C;
+      --on-error: #FFFFFF;
+      --error-container: #FEE2E2;
+
+      /* Sémantique */
+      --positive: #15803D;
+      --positive-container: #DCFCE7;
+      --warning: #B45309;
+      --focus: #0F4C81;
+
+      /* Séries schémas SVG */
+      --data-1: #0F4C81;
+      --data-2: #6D28D9;
+      --data-3: #B45309;
+      --data-4: #15803D;
+      --data-context: #94A3B8;
+
+      /* Typographie */
+      --font-headline: 'Outfit', sans-serif;
+      --font-body: 'Hanken Grotesk', sans-serif;
+      --font-label: 'Outfit', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --display-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.6rem);
+      --headline-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      --body-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem);
+
+      /* Rayons & filets */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+
+      /* Échelle d'espacement */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.25rem;
+
+      /* Transitions */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #090E16;
+      --surface-container-low: #111827;
+      --surface-container: #182235;
+      --surface-container-high: #1F2D42;
+      --on-surface: #F1F5F9;
+      --on-surface-variant: #94A3B8;
+      --outline: #334155;
+      --outline-variant: #1E293B;
+      --primary: #60A5FA;
+      --on-primary: #090E16;
+      --primary-container: #172554;
+      --on-primary-container: #BFDBFE;
+      --secondary: #A78BFA;
+      --secondary-container: #2E1065;
+      --tertiary: #FBBF24;
+      --tertiary-container: #451A03;
+      --error: #F87171;
+      --on-error: #090E16;
+      --error-container: #450A0A;
+      --positive: #4ADE80;
+      --positive-container: #052E16;
+      --warning: #FBBF24;
+      --focus: #60A5FA;
+      --data-1: #60A5FA;
+      --data-2: #A78BFA;
+      --data-3: #FBBF24;
+      --data-4: #4ADE80;
+      --data-context: #64748B;
+    }
+
+    /* Reset de base */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.58;
+    }
+    header { position: static !important; }
+    button, input, select { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header compact avec onglets de navigation + barre de progression fine */
+    .site-header {
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+    }
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-badge {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-primary);
+      background: var(--primary);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .nav-tab.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .theme-btn, .anim-global-btn {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .theme-btn:hover, .anim-global-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: var(--surface-container);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Grille principale sans barre latérale fixe */
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1160px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero intro */
+    .hero-block {
+      padding: var(--space-lg) 0 var(--space-sm);
+    }
+    .hero-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      margin: 0 0 var(--space-sm);
+    }
+    .hero-title strong { font-weight: 600; color: var(--primary); }
+    .hero-sub {
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0;
+    }
+
+    /* Bandeau 5 étapes de Faraday */
+    .method-banner {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .method-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .method-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .tag-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-pill--violet {
+      background: var(--secondary-container);
+      color: var(--secondary);
+    }
+    .tag-pill--amber {
+      background: var(--tertiary-container);
+      color: var(--tertiary);
+    }
+    .tag-pill--green {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+
+    .steps-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .step-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .step-tile h3 {
+      font-family: var(--font-headline);
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    .step-tile p {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Sections */
+    .course-section {
+      border-top: var(--hairline);
+      padding-top: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      margin: 0;
+    }
+    .section-title strong { font-weight: 600; }
+
+    /* Cartes côte à côte : explication + schéma SVG animé */
+    .panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .split-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-body {
+      display: grid;
+      gap: var(--space-md);
+      max-width: 65ch;
+    }
+    .card-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .card-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .clean-list li { color: var(--on-surface); }
+    .muted { color: var(--on-surface-variant); }
+
+    .formula-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+    }
+
+    .trap-box {
+      background: var(--tertiary-container);
+      border: var(--hairline);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.94rem;
+    }
+    .trap-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--tertiary);
+      margin-right: var(--space-xs);
+    }
+
+    .trigger-box {
+      background: var(--primary-container);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.94rem;
+    }
+    .trigger-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--on-primary-container);
+      margin-right: var(--space-xs);
+    }
+
+    /* Boîte visuelle SVG + contrôles */
+    .viz-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .viz-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .viz-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .ctrl-btn {
+      min-height: 36px;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .ctrl-btn:hover { background: var(--surface-container-high); }
+    .ctrl-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .svg-stage {
+      width: 100%;
+      display: block;
+      height: auto;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .viz-readout {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .slider-row {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .slider-label-line {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Grille 4 cas du flux */
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .case-mini {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .case-mini:hover { background: var(--surface-container); }
+    .case-mini.is-active {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .case-mini strong {
+      display: block;
+      font-family: var(--font-headline);
+      font-size: 0.92rem;
+    }
+    .case-mini span {
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Grille Maxwell 3 cartes */
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .maxwell-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .maxwell-tile h4 {
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--primary);
+    }
+
+    /* Étapes numérotées dans les exemples */
+    .num-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .num-steps li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .badge-step {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--rounded);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    /* Accordéon Questions de cours / Définitions */
+    .def-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .def-item {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+    .def-trigger {
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-md);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface);
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .def-trigger:hover { background: var(--surface-container); }
+    .def-chevron {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .def-panel {
+      display: none;
+      padding: 0 var(--space-md) var(--space-md);
+      border-top: var(--hairline);
+      padding-top: var(--space-sm);
+      color: var(--on-surface);
+      font-size: 0.96rem;
+    }
+    .def-item.is-open .def-panel { display: block; }
+
+    /* Mini-QCM */
+    .qcm-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .score-pill {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .qcm-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .qcm-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .qcm-question {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      margin: 0;
+    }
+    .qcm-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .qcm-opt {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.94rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .qcm-opt:hover:not(:disabled) { background: var(--surface-container); }
+    .qcm-opt.is-correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .qcm-opt.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+    .qcm-feedback {
+      font-size: 0.92rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      display: none;
+    }
+    .qcm-feedback.is-visible { display: block; }
+    .qcm-feedback.is-ok {
+      background: var(--positive-container);
+      color: var(--on-surface);
+      border-left: 3px solid var(--positive);
+    }
+    .qcm-feedback.is-ko {
+      background: var(--error-container);
+      color: var(--on-surface);
+      border-left: 3px solid var(--error);
+    }
+
+    .footer-note {
+      border-top: var(--hairline);
+      padding: var(--space-lg) 0 var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 860px) {
+      .split-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .header-inner { padding: var(--space-sm) var(--space-md); }
+      .panel { padding: var(--space-md); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="brand-badge">CH. II</span>
+        <h1 class="brand-title">Induction Électromagnétique</h1>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Sections du chapitre">
+        <a class="nav-tab is-active" href="#methode" onclick="setActiveNav(this)">Méthode 5 étapes</a>
+        <a class="nav-tab" href="#partie1" onclick="setActiveNav(this)">1. Flux &amp; Lenz</a>
+        <a class="nav-tab" href="#partie2" onclick="setActiveNav(this)">2. Neumann &amp; Inductances</a>
+        <a class="nav-tab" href="#partie3" onclick="setActiveNav(this)">3. Exemples</a>
+        <a class="nav-tab" href="#partie4" onclick="setActiveNav(this)">4. Définitions &amp; QCM</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="anim-global-btn" id="global-anim-btn" onclick="toggleGlobalAnim()">
+          Pause schémas
+        </button>
+        <button type="button" class="theme-btn" id="theme-toggle-btn" onclick="toggleTheme()">
+          Mode Nuit
+        </button>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="scroll-progress"></div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- INTRO -->
+    <section class="hero-block">
+      <div class="hero-kicker">Synthèse interactive — Électromagnétisme</div>
+      <h2 class="hero-title">Comprendre et maîtriser <strong>l’induction électromagnétique</strong></h2>
+      <p class="hero-sub">
+        Une fiche de révision claire et visuelle : méthode systématique en 5 étapes, schémas SVG animés, formules essentielles en LaTeX, exemples corrigés pas à pas, définitions et mini-QCM.
+      </p>
+    </section>
+
+    <!-- 0. EN-TÊTE : MÉTHODE SYSTÉMATIQUE DE FARADAY -->
+    <section id="methode" class="method-banner" aria-labelledby="methode-heading">
+      <div class="method-header">
+        <h2 id="methode-heading" class="method-title">0. Réflexe d’examen — Méthode systématique de Faraday (5 étapes)</h2>
+        <span class="tag-pill">Toujours dans cet ordre</span>
+      </div>
+      <div class="steps-strip">
+        <article class="step-tile">
+          <span class="step-num">ÉTAPE 01</span>
+          <h3>Orienter le circuit</h3>
+          <p>Choisir arbitrairement un sens de circulation positif pour le courant ($i &gt; 0$).</p>
+        </article>
+        <article class="step-tile">
+          <span class="step-num">ÉTAPE 02</span>
+          <h3>Vecteur normal $\vec{n}$</h3>
+          <p>Appliquer la règle de la main droite associée au sens positif choisi pour obtenir $d\vec{S} = dS\,\vec{n}$.</p>
+        </article>
+        <article class="step-tile">
+          <span class="step-num">ÉTAPE 03</span>
+          <h3>Exprimer $\vec{B}$</h3>
+          <p>Identifier la direction, le sens et la valeur (ou variation) du champ $\vec{B}$ traversant la surface.</p>
+        </article>
+        <article class="step-tile">
+          <span class="step-num">ÉTAPE 04</span>
+          <h3>Calculer le flux $\Phi$</h3>
+          <p>Calculer $\Phi = \iint_S \vec{B}\cdot d\vec{S}$ avec son signe ($\Phi &gt; 0$ si $\vec{B}$ et $\vec{n}$ de même sens, $\Phi &lt; 0$ sinon).</p>
+        </article>
+        <article class="step-tile">
+          <span class="step-num">ÉTAPE 05</span>
+          <h3>Calculer $e$ et $i$</h3>
+          <p>$e = -\dfrac{d\Phi}{dt}$ et $i = \dfrac{e}{R}$. Si $i &gt; 0$, sens réel = sens choisi ; si $i &lt; 0$, sens réel opposé.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 1. PARTIE 1 : FLUX, FARADAY & LOI DE LENZ -->
+    <section id="partie1" class="course-section" aria-labelledby="p1-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Partie 1</span>
+          <h2 id="p1-heading" class="section-title"><strong>Flux magnétique</strong>, loi de Faraday &amp; loi de Lenz</h2>
+        </div>
+        <span class="tag-pill tag-pill--violet">Unités : $\Phi$ en $\text{Wb}$, $e$ en $\text{V}$</span>
+      </div>
+
+      <!-- 1.1 Flux magnétique & 4 cas particuliers -->
+      <article class="panel split-card">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3 class="card-title">1.1 Flux magnétique et 4 cas particuliers</h3>
+            <span class="tag-pill">$\Phi = \vec{B}\cdot\vec{S}$</span>
+          </div>
+          <p>Le flux magnétique mesure la quantité de champ $\vec{B}$ qui traverse une surface orientée $S$ de normale unitaire $\vec{n}$.</p>
+          <div class="formula-box">
+            $$d\Phi = \vec{B}\cdot d\vec{S} = \vec{B}\cdot\vec{n}\,dS \quad\Longrightarrow\quad \Phi = \iint_S \vec{B}\cdot d\vec{S}$$
+            $$\text{Si } \vec{B} \text{ uniforme sur une surface plane } S : \quad \Phi = B\,S\,\cos(\theta)$$
+          </div>
+          <div class="cases-grid" id="flux-cases-btns">
+            <button type="button" class="case-mini is-active" onclick="setFluxPreset(0, this)">
+              <strong>Cas 1 : $\theta = 0$ ($\vec{B} \parallel \vec{n}$)</strong>
+              <span>$\Phi = +B\,S$ (max positif)</span>
+            </button>
+            <button type="button" class="case-mini" onclick="setFluxPreset(55, this)">
+              <strong>Cas 2 : $\theta$ quelconque</strong>
+              <span>$\Phi = B\,S\,\cos(\theta)$ (intermédiaire)</span>
+            </button>
+            <button type="button" class="case-mini" onclick="setFluxPreset(90, this)">
+              <strong>Cas 3 : $\theta = \pi/2$ ($\vec{B} \perp \vec{n}$)</strong>
+              <span>$\Phi = 0$ (flux nul)</span>
+            </button>
+            <button type="button" class="case-mini" onclick="setFluxPreset(180, this)">
+              <strong>Cas 4 : $\theta = \pi$ (opposés)</strong>
+              <span>$\Phi = -B\,S$ (flux négatif)</span>
+            </button>
+          </div>
+          <div class="trap-box">
+            <span class="trap-label">Piège fréquent :</span> L’angle $\theta$ est mesuré entre $\vec{B}$ et la <strong>normale $\vec{n}$</strong> à la surface, pas avec le plan de la spire.
+          </div>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-top">
+            <span class="viz-caption">Schéma interactif — Orientation de $\vec{n}$ et $\vec{B}$</span>
+            <div class="viz-controls">
+              <button type="button" class="ctrl-btn" id="flux-play-btn" onclick="toggleCardAnim('flux')">Auto : On</button>
+              <button type="button" class="ctrl-btn" onclick="cycleSpeed('flux')" id="flux-speed-btn">1×</button>
+            </div>
+          </div>
+          <svg id="svg-flux" class="svg-stage" viewBox="0 0 420 250" role="img" aria-label="Schéma du flux magnétique selon l'angle thêta">
+            <defs>
+              <marker id="arr-b-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-1)"/>
+              </marker>
+              <marker id="arr-n-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-2)"/>
+              </marker>
+            </defs>
+            <!-- Lignes de champ B horizontales -->
+            <g stroke="var(--data-1)" stroke-width="2" opacity="0.85">
+              <line x1="40" y1="65" x2="375" y2="65" marker-end="url(#arr-b-1)"/>
+              <line x1="40" y1="125" x2="375" y2="125" marker-end="url(#arr-b-1)"/>
+              <line x1="40" y1="185" x2="375" y2="185" marker-end="url(#arr-b-1)"/>
+            </g>
+            <text x="355" y="52" fill="var(--data-1)" font-family="var(--font-headline)" font-size="14" font-weight="600">B</text>
+            <!-- Surface orientée qui pivote autour de (210, 125) -->
+            <g id="flux-surface-group" transform="translate(210,125)">
+              <ellipse cx="0" cy="0" rx="18" ry="68" fill="var(--primary-container)" fill-opacity="0.55" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <line x1="0" y1="0" x2="88" y2="0" stroke="var(--data-2)" stroke-width="3" marker-end="url(#arr-n-1)"/>
+              <text x="94" y="-6" fill="var(--data-2)" font-family="var(--font-headline)" font-size="14" font-weight="700">n</text>
+            </g>
+            <!-- Arc d'angle -->
+            <path id="flux-angle-arc" d="M 250 125 A 40 40 0 0 0 250 125" fill="none" stroke="var(--data-3)" stroke-width="2"/>
+            <text id="flux-angle-txt" x="255" y="108" fill="var(--data-3)" font-family="var(--font-mono)" font-size="12" font-weight="600">θ = 0°</text>
+          </svg>
+          <div class="slider-row">
+            <div class="slider-label-line">
+              <label for="flux-theta-slider">Angle $\theta = (\vec{B}, \vec{n})$</label>
+              <span id="flux-theta-val">0°</span>
+            </div>
+            <input type="range" id="flux-theta-slider" min="0" max="180" value="0" oninput="onFluxSlider(this.value)">
+          </div>
+          <div class="viz-readout">
+            <span id="flux-cos-readout">cos(θ) = +1.00</span>
+            <span id="flux-sign-readout">Φ = +B·S (positif)</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.2 Conservation du flux -->
+      <article class="panel split-card">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3 class="card-title">1.2 Conservation du flux (Loi de Gauss magnétique)</h3>
+            <span class="tag-pill tag-pill--green">Surface fermée $S$</span>
+          </div>
+          <p>À travers n’importe quelle surface fermée $S$, le flux net du champ magnétique est rigoureusement nul.</p>
+          <div class="formula-box">
+            $$\oiint_S \vec{B}\cdot d\vec{S} = 0 \quad\Longleftrightarrow\quad \operatorname{div}\vec{B} = 0$$
+          </div>
+          <ul class="clean-list">
+            <li><strong>Signification physique :</strong> il n’existe pas de monopôles magnétiques isolés.</li>
+            <li><strong>Bilan sur $S$ :</strong> autant de lignes de champ entrent ($\Phi_{\text{entrant}} &lt; 0$) que de lignes sortent ($\Phi_{\text{sortant}} &gt; 0$).</li>
+            <li>Les lignes de champ magnétique se referment toujours sur elles-mêmes.</li>
+          </ul>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-top">
+            <span class="viz-caption">Schéma animé — Bilan nul sur une surface fermée</span>
+            <div class="viz-controls">
+              <button type="button" class="ctrl-btn" id="gauss-play-btn" onclick="toggleCardAnim('gauss')">Pause</button>
+            </div>
+          </div>
+          <svg id="svg-gauss" class="svg-stage" viewBox="0 0 420 220" role="img" aria-label="Conservation du flux sur une surface fermée">
+            <defs>
+              <marker id="arr-b-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-1)"/>
+              </marker>
+            </defs>
+            <!-- Surface fermée S -->
+            <ellipse cx="210" cy="110" rx="88" ry="62" fill="var(--primary-container)" fill-opacity="0.45" stroke="var(--on-surface)" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="192" y="38" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="600">Surface fermée S</text>
+            <!-- Lignes fermées passant à travers -->
+            <path d="M 55 75 C 145 60, 275 60, 365 75" fill="none" stroke="var(--data-1)" stroke-width="2.2" marker-end="url(#arr-b-g)"/>
+            <path d="M 45 110 L 375 110" fill="none" stroke="var(--data-1)" stroke-width="2.2" marker-end="url(#arr-b-g)"/>
+            <path d="M 55 145 C 145 160, 275 160, 365 145" fill="none" stroke="var(--data-1)" stroke-width="2.2" marker-end="url(#arr-b-g)"/>
+            <!-- Particules animées le long des lignes -->
+            <circle id="gauss-dot-1" cx="80" cy="72" r="4" fill="var(--data-2)"/>
+            <circle id="gauss-dot-2" cx="80" cy="110" r="4" fill="var(--data-2)"/>
+            <circle id="gauss-dot-3" cx="80" cy="148" r="4" fill="var(--data-2)"/>
+            <!-- Étiquettes entrée / sortie -->
+            <text x="34" y="198" fill="var(--error)" font-family="var(--font-label)" font-size="12" font-weight="600">Entrant : Φ &lt; 0</text>
+            <text x="292" y="198" fill="var(--positive)" font-family="var(--font-label)" font-size="12" font-weight="600">Sortant : Φ &gt; 0</text>
+          </svg>
+          <div class="viz-readout">
+            <span>Lignes entrantes = Lignes sortantes</span>
+            <span>Φ_net = 0 Wb</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.3 Loi de Faraday & Signe négatif (Lenz) -->
+      <article class="panel split-card">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3 class="card-title">1.3 Loi de Faraday et signe négatif (Loi de Lenz)</h3>
+            <span class="tag-pill tag-pill--amber">$e = -\dfrac{d\Phi}{dt}$</span>
+          </div>
+          <p>Toute variation du flux magnétique $\Phi(t)$ à travers un circuit fermé induit une force électromotrice $e(t)$.</p>
+          <div class="formula-box">
+            $$e = -\frac{d\Phi}{dt} \qquad\text{et}\qquad i = \frac{e}{R}$$
+          </div>
+          <ul class="clean-list">
+            <li><strong>Si $\Phi$ augmente ($\dfrac{d\Phi}{dt} &gt; 0$) :</strong> $e &lt; 0$. Le courant induit crée $\vec{B}_{\text{ind}}$ de sens <strong>opposé</strong> à $\vec{B}$ pour freiner l’augmentation.</li>
+            <li><strong>Si $\Phi$ diminue ($\dfrac{d\Phi}{dt} &lt; 0$) :</strong> $e &gt; 0$. Le courant induit crée $\vec{B}_{\text{ind}}$ de <strong>même sens</strong> que $\vec{B}$ pour compenser la baisse.</li>
+          </ul>
+          <div class="viz-controls">
+            <button type="button" class="ctrl-btn is-active" id="lenz-btn-auto" onclick="setLenzMode('auto')">Cycle auto</button>
+            <button type="button" class="ctrl-btn" id="lenz-btn-inc" onclick="setLenzMode('inc')">Approche (dΦ/dt &gt; 0)</button>
+            <button type="button" class="ctrl-btn" id="lenz-btn-dec" onclick="setLenzMode('dec')">Éloignement (dΦ/dt &lt; 0)</button>
+          </div>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-top">
+            <span class="viz-caption">Animation — Opposition de $\vec{B}_{\text{ind}}$ et sens de $i$</span>
+            <div class="viz-controls">
+              <button type="button" class="ctrl-btn" id="lenz-play-btn" onclick="toggleCardAnim('lenz')">Pause</button>
+            </div>
+          </div>
+          <svg id="svg-lenz" class="svg-stage" viewBox="0 0 420 245" role="img" aria-label="Loi de Faraday et loi de Lenz avec aimant et spire">
+            <defs>
+              <marker id="arr-b-l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-1)"/>
+              </marker>
+              <marker id="arr-bind-l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-2)"/>
+              </marker>
+            </defs>
+            <!-- Spire fixe à gauche -->
+            <ellipse cx="115" cy="122" rx="22" ry="64" fill="var(--primary-container)" fill-opacity="0.35" stroke="var(--on-surface)" stroke-width="3"/>
+            <text x="86" y="44" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13" font-weight="600">Spire fixe</text>
+            <!-- Symboles courant haut/bas sur la spire -->
+            <g id="lenz-top-sym" transform="translate(115, 58)">
+              <circle cx="0" cy="0" r="10" fill="var(--surface-container-low)" stroke="var(--data-3)" stroke-width="2"/>
+              <circle id="lenz-top-dot" cx="0" cy="0" r="3" fill="var(--data-3)"/>
+              <g id="lenz-top-cross" opacity="0">
+                <line x1="-5" y1="-5" x2="5" y2="5" stroke="var(--data-3)" stroke-width="2"/>
+                <line x1="5" y1="-5" x2="-5" y2="5" stroke="var(--data-3)" stroke-width="2"/>
+              </g>
+            </g>
+            <g id="lenz-bot-sym" transform="translate(115, 186)">
+              <circle cx="0" cy="0" r="10" fill="var(--surface-container-low)" stroke="var(--data-3)" stroke-width="2"/>
+              <circle id="lenz-bot-dot" cx="0" cy="0" r="3" fill="var(--data-3)" opacity="0"/>
+              <g id="lenz-bot-cross">
+                <line x1="-5" y1="-5" x2="5" y2="5" stroke="var(--data-3)" stroke-width="2"/>
+                <line x1="5" y1="-5" x2="-5" y2="5" stroke="var(--data-3)" stroke-width="2"/>
+              </g>
+            </g>
+            <text x="132" y="62" fill="var(--data-3)" font-family="var(--font-mono)" font-size="12" font-weight="600">i</text>
+
+            <!-- Vecteur B_ind au centre de la spire -->
+            <line id="lenz-bind-vec" x1="115" y1="108" x2="178" y2="108" stroke="var(--data-2)" stroke-width="3" marker-end="url(#arr-bind-l)"/>
+            <text id="lenz-bind-lbl" x="128" y="96" fill="var(--data-2)" font-family="var(--font-headline)" font-size="13" font-weight="700">B_ind</text>
+
+            <!-- Vecteur B extérieur (aimant vers la gauche) -->
+            <line x1="215" y1="140" x2="145" y2="140" stroke="var(--data-1)" stroke-width="3" marker-end="url(#arr-b-l)"/>
+            <text x="165" y="158" fill="var(--data-1)" font-family="var(--font-headline)" font-size="13" font-weight="700">B</text>
+
+            <!-- Aimant mobile -->
+            <g id="lenz-magnet" transform="translate(260, 97)">
+              <rect x="0" y="0" width="54" height="50" fill="var(--primary)" rx="4"/>
+              <rect x="54" y="0" width="54" height="50" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1.5" rx="4"/>
+              <text x="20" y="31" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="16" font-weight="700">N</text>
+              <text x="74" y="31" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="16" font-weight="700">S</text>
+            </g>
+            <text id="lenz-motion-lbl" x="242" y="222" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="12" font-weight="600">L'aimant s'approche</text>
+          </svg>
+          <div class="viz-readout">
+            <span id="lenz-flux-readout">dΦ/dt &gt; 0 (Φ augmente)</span>
+            <span id="lenz-emf-readout">e &lt; 0 — B_ind opposé à B</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.4 Les 3 modes de variation du flux -->
+      <article class="panel split-card">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3 class="card-title">1.4 Les 3 modes de variation du flux $\Phi(t)$</h3>
+          </div>
+          <p>Comme $\Phi(t) = B(t)\,S(t)\,\cos\bigl(\theta(t)\bigr)$, le flux peut varier dans le temps de 3 façons :</p>
+          <ol class="num-steps">
+            <li><span class="badge-step">1</span><div><strong>Variation de $B(t)$ :</strong> circuit fixe dans un champ magnétique variable (induction de Neumann).</div></li>
+            <li><span class="badge-step">2</span><div><strong>Variation de $S(t)$ :</strong> déformation du circuit ou barre mobile sur des rails (induction de Lorentz).</div></li>
+            <li><span class="badge-step">3</span><div><strong>Variation de $\theta(t)$ :</strong> rotation ou déplacement d’une spire dans un champ constant (alternateur).</div></li>
+          </ol>
+          <div class="viz-controls">
+            <button type="button" class="ctrl-btn is-active" id="mode-btn-B" onclick="setVariationMode('B')">1. B(t)</button>
+            <button type="button" class="ctrl-btn" id="mode-btn-S" onclick="setVariationMode('S')">2. S(t)</button>
+            <button type="button" class="ctrl-btn" id="mode-btn-theta" onclick="setVariationMode('theta')">3. θ(t)</button>
+          </div>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-top">
+            <span class="viz-caption" id="mode-caption">Mode 1 — Champ variable B(t)</span>
+            <div class="viz-controls">
+              <button type="button" class="ctrl-btn" id="modes-play-btn" onclick="toggleCardAnim('modes')">Pause</button>
+            </div>
+          </div>
+          <svg id="svg-modes" class="svg-stage" viewBox="0 0 420 220" role="img" aria-label="Les trois modes de variation du flux magnétique">
+            <defs>
+              <marker id="arr-m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-1)"/>
+              </marker>
+            </defs>
+            <!-- Mode B(t) -->
+            <g id="mode-scene-B">
+              <rect x="120" y="55" width="180" height="110" rx="8" fill="var(--primary-container)" fill-opacity="0.35" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <g id="mode-b-symbols" fill="var(--data-1)" font-family="var(--font-mono)" font-size="18" font-weight="700">
+                <text x="155" y="96">⊙</text><text x="205" y="96">⊙</text><text x="255" y="96">⊙</text>
+                <text x="155" y="138">⊙</text><text x="205" y="138">⊙</text><text x="255" y="138">⊙</text>
+              </g>
+              <text x="135" y="192" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="12">Circuit fixe, intensité de B(t) variable</text>
+            </g>
+            <!-- Mode S(t) -->
+            <g id="mode-scene-S" opacity="0">
+              <polyline points="270,55 95,55 95,165 270,165" fill="none" stroke="var(--on-surface)" stroke-width="3"/>
+              <rect id="mode-s-fill" x="95" y="55" width="120" height="110" fill="var(--primary-container)" fill-opacity="0.45"/>
+              <line id="mode-s-bar" x1="215" y1="45" x2="215" y2="175" stroke="var(--data-3)" stroke-width="5" stroke-linecap="round"/>
+              <text x="130" y="114" fill="var(--data-1)" font-family="var(--font-mono)" font-size="15" font-weight="700">⊗ B constant</text>
+              <text x="135" y="195" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="12">Barre mobile : surface S(t) variable</text>
+            </g>
+            <!-- Mode theta(t) -->
+            <g id="mode-scene-theta" opacity="0">
+              <line x1="55" y1="110" x2="365" y2="110" stroke="var(--data-1)" stroke-width="2" marker-end="url(#arr-m-b)"/>
+              <line x1="55" y1="70" x2="365" y2="70" stroke="var(--data-1)" stroke-width="2" marker-end="url(#arr-m-b)"/>
+              <line x1="55" y1="150" x2="365" y2="150" stroke="var(--data-1)" stroke-width="2" marker-end="url(#arr-m-b)"/>
+              <g id="mode-theta-loop" transform="translate(210,110)">
+                <ellipse cx="0" cy="0" rx="16" ry="56" fill="var(--secondary-container)" fill-opacity="0.6" stroke="var(--on-surface)" stroke-width="2.5"/>
+                <line x1="0" y1="0" x2="65" y2="0" stroke="var(--data-2)" stroke-width="2.5"/>
+              </g>
+              <text x="135" y="195" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="12">Spire en rotation : angle θ(t) variable</text>
+            </g>
+          </svg>
+          <div class="viz-readout">
+            <span id="modes-formula-readout">Φ(t) = B(t)·S·cos(θ)</span>
+            <span id="modes-type-readout">Induction de Neumann</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2. PARTIE 2 : NEUMANN, MAXWELL & INDUCTANCES -->
+    <section id="partie2" class="course-section" aria-labelledby="p2-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Partie 2</span>
+          <h2 id="p2-heading" class="section-title"><strong>Neumann</strong>, équations de Maxwell &amp; <strong>inductances</strong></h2>
+        </div>
+        <span class="tag-pill tag-pill--violet">Unité de $L$ et $M$ : Henry ($\text{H}$)</span>
+      </div>
+
+      <!-- 2.1 Champ électromoteur de Neumann -->
+      <article class="panel split-card">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3 class="card-title">2.1 Champ électromoteur de Neumann</h3>
+            <span class="tag-pill">Circuit fermé fixe</span>
+          </div>
+          <p>Un champ magnétique variable $\vec{B}(t)$ crée un champ électrique induit $\vec{E}_m$ qui met les charges en mouvement dans un circuit fixe.</p>
+          <div class="formula-box">
+            $$\vec{B} = \overrightarrow{\operatorname{rot}}\vec{A} \implies \Phi = \iint_S (\overrightarrow{\operatorname{rot}}\vec{A})\cdot d\vec{S} = \oint_C \vec{A}\cdot d\vec{l} \quad\text{(Stokes)}$$
+            $$e = -\frac{d\Phi}{dt} = -\oint_C \frac{\partial\vec{A}}{\partial t}\cdot d\vec{l} = \oint_C \vec{E}_m\cdot d\vec{l} \implies \vec{E}_m = -\frac{\partial\vec{A}}{\partial t}$$
+          </div>
+          <ul class="clean-list">
+            <li>$\vec{A}$ est le <strong>potentiel vecteur</strong> magnétique.</li>
+            <li>$\vec{E}_m$ est <strong>non conservatif</strong> : sa circulation sur un contour fermé $C$ est non nulle ($e \neq 0$).</li>
+          </ul>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-top">
+            <span class="viz-caption">Schéma animé — Potentiel $\vec{A}$ et champ $\vec{E}_m$ sur $C$</span>
+            <div class="viz-controls">
+              <button type="button" class="ctrl-btn" id="neumann-play-btn" onclick="toggleCardAnim('neumann')">Pause</button>
+            </div>
+          </div>
+          <svg id="svg-neumann" class="svg-stage" viewBox="0 0 420 235" role="img" aria-label="Contour C délimitant la surface S avec champ variable B(t) et champ électromoteur Em">
+            <defs>
+              <marker id="arr-em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-4)"/>
+              </marker>
+              <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-2)"/>
+              </marker>
+            </defs>
+            <!-- Surface S et contour C -->
+            <ellipse cx="210" cy="118" rx="115" ry="70" fill="var(--primary-container)" fill-opacity="0.45" stroke="var(--on-surface)" stroke-width="2.5"/>
+            <text x="204" y="124" fill="var(--data-1)" font-family="var(--font-headline)" font-size="14" font-weight="700">S</text>
+            <text x="334" y="118" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="14" font-weight="700">C</text>
+            <!-- Pulsation B(t) au centre -->
+            <g id="neumann-b-pulse" fill="var(--data-1)" font-family="var(--font-mono)" font-size="16" font-weight="700">
+              <text x="165" y="96">⊙</text><text x="242" y="96">⊙</text>
+              <text x="165" y="148">⊙</text><text x="242" y="148">⊙</text>
+            </g>
+            <text x="180" y="72" fill="var(--data-1)" font-family="var(--font-headline)" font-size="13" font-weight="600">B(t) variable</text>
+            <!-- Vecteur A le long de C -->
+            <line x1="210" y1="48" x2="265" y2="52" stroke="var(--data-2)" stroke-width="2.5" marker-end="url(#arr-a)"/>
+            <text x="246" y="38" fill="var(--data-2)" font-family="var(--font-headline)" font-size="13" font-weight="700">A(t)</text>
+            <!-- Vecteur Em tangent opposé -->
+            <line x1="210" y1="188" x2="152" y2="184" stroke="var(--data-4)" stroke-width="2.8" marker-end="url(#arr-em)"/>
+            <text x="138" y="210" fill="var(--data-4)" font-family="var(--font-headline)" font-size="13" font-weight="700">E_m = -∂A/∂t</text>
+            <circle id="neumann-charge" cx="325" cy="118" r="5" fill="var(--data-3)"/>
+          </svg>
+          <div class="viz-readout">
+            <span>Φ(t) = ∮ A·dl</span>
+            <span>e(t) = ∮ E_m·dl</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2.2 Équations de Maxwell -->
+      <article class="panel">
+        <div class="card-title-row" style="margin-bottom: var(--space-md);">
+          <h3 class="card-title">2.2 Les 3 équations de Maxwell du chapitre</h3>
+          <span class="tag-pill tag-pill--violet">Formes locales</span>
+        </div>
+        <div class="card-grid-3">
+          <div class="maxwell-tile">
+            <h4>Maxwell-Gauss (champ $\vec{E}$)</h4>
+            <p class="muted" style="margin:0; font-size:0.92rem;">Création de $\vec{E}$ par les charges électriques (théorème de Gauss + divergence).</p>
+            <div class="formula-box">
+              $$\operatorname{div}\vec{E} = \frac{\rho}{\varepsilon_0}$$
+            </div>
+          </div>
+          <div class="maxwell-tile">
+            <h4>Conservation du flux ($\vec{B}$)</h4>
+            <p class="muted" style="margin:0; font-size:0.92rem;">Absence de monopôles magnétiques isolés ; lignes de champ fermées.</p>
+            <div class="formula-box">
+              $$\operatorname{div}\vec{B} = 0$$
+            </div>
+          </div>
+          <div class="maxwell-tile">
+            <h4>Maxwell-Faraday (induction)</h4>
+            <p class="muted" style="margin:0; font-size:0.92rem;">Une variation temporelle de $\vec{B}$ induit un champ $\vec{E}$ tourbillonnaire.</p>
+            <div class="formula-box">
+              $$\overrightarrow{\operatorname{rot}}\vec{E} = -\frac{\partial\vec{B}}{\partial t}$$
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2.3 Auto-induction (Inductance propre L) -->
+      <article class="panel split-card">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3 class="card-title">2.3 Auto-induction (inductance propre $L$)</h3>
+            <span class="tag-pill">$L &gt; 0$ en $\text{H}$</span>
+          </div>
+          <p>Le courant $I(t)$ circulant dans un circuit $C$ produit son propre champ $\vec{B}$, dont le flux $\Phi_{\text{propre}}$ traverse sa propre surface $S$.</p>
+          <div class="formula-box">
+            $$\Phi_{\text{propre}} = \iint_S \vec{B}\cdot d\vec{S} = L\,I \implies e = -L\frac{dI}{dt}$$
+            $$\text{Formule de Neumann : } L = \frac{\mu_0}{4\pi}\oint_C\oint_C \frac{d\vec{l}_1\cdot d\vec{l}_2}{r_{12}}$$
+          </div>
+          <ul class="clean-list">
+            <li><strong>Propriété :</strong> $L$ ne dépend que de la <strong>géométrie</strong> du circuit et du milieu (pas de $I$).</li>
+            <li><strong>Solénoïde idéal ($L_g \gg R$) :</strong> $B = \mu_0 \dfrac{N}{L_g} I \implies \Phi_{\text{total}} = N(B S) = \dfrac{\mu_0 N^2 S}{L_g} I$, donc :
+              $$L = \frac{\mu_0 N^2 S}{L_g}$$
+            </li>
+          </ul>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-top">
+            <span class="viz-caption">Schéma animé — Solénoïde en auto-induction</span>
+            <div class="viz-controls">
+              <button type="button" class="ctrl-btn" id="self-play-btn" onclick="toggleCardAnim('self')">Pause</button>
+            </div>
+          </div>
+          <svg id="svg-self" class="svg-stage" viewBox="0 0 420 230" role="img" aria-label="Auto-induction dans un solénoïde de longueur Lg et section S">
+            <defs>
+              <marker id="arr-self-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-1)"/>
+              </marker>
+              <marker id="arr-self-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-3)"/>
+              </marker>
+            </defs>
+            <!-- Corps du solénoïde -->
+            <rect x="85" y="72" width="250" height="82" rx="8" fill="var(--primary-container)" fill-opacity="0.3" stroke="var(--outline)" stroke-width="1.5"/>
+            <!-- Spires -->
+            <g stroke="var(--on-surface)" stroke-width="2.5" fill="none">
+              <ellipse cx="110" cy="113" rx="12" ry="42"/>
+              <ellipse cx="148" cy="113" rx="12" ry="42"/>
+              <ellipse cx="186" cy="113" rx="12" ry="42"/>
+              <ellipse cx="224" cy="113" rx="12" ry="42"/>
+              <ellipse cx="262" cy="113" rx="12" ry="42"/>
+              <ellipse cx="300" cy="113" rx="12" ry="42"/>
+            </g>
+            <!-- Champ B interne uniforme -->
+            <line id="self-b-1" x1="100" y1="98" x2="320" y2="98" stroke="var(--data-1)" stroke-width="2.5" marker-end="url(#arr-self-b)"/>
+            <line id="self-b-2" x1="100" y1="128" x2="320" y2="128" stroke="var(--data-1)" stroke-width="2.5" marker-end="url(#arr-self-b)"/>
+            <text x="330" y="117" fill="var(--data-1)" font-family="var(--font-headline)" font-size="14" font-weight="700">B_int</text>
+            <!-- Courant I(t) et f.e.m. e -->
+            <line x1="48" y1="155" x2="105" y2="155" stroke="var(--data-3)" stroke-width="2.5" marker-end="url(#arr-self-i)"/>
+            <text x="45" y="144" fill="var(--data-3)" font-family="var(--font-headline)" font-size="13" font-weight="700">I(t)</text>
+            <text x="168" y="48" fill="var(--on-surface)" font-family="var(--font-label)" font-size="12" font-weight="600">N spires — Longueur L_g, section S</text>
+            <!-- Cote L_g -->
+            <line x1="110" y1="186" x2="300" y2="186" stroke="var(--on-surface-variant)" stroke-width="1.5"/>
+            <line x1="110" y1="180" x2="110" y2="192" stroke="var(--on-surface-variant)" stroke-width="1.5"/>
+            <line x1="300" y1="180" x2="300" y2="192" stroke="var(--on-surface-variant)" stroke-width="1.5"/>
+            <text x="198" y="204" fill="var(--on-surface-variant)" font-family="var(--font-mono)" font-size="12">L_g</text>
+          </svg>
+          <div class="viz-readout">
+            <span id="self-i-readout">I(t) varie</span>
+            <span id="self-e-readout">e = -L·dI/dt s'oppose</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2.4 Induction mutuelle (M) -->
+      <article class="panel split-card">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3 class="card-title">2.4 Induction mutuelle ($M$) et matrice d’inductance</h3>
+            <span class="tag-pill tag-pill--violet">$M_{12} = M_{21} = M$</span>
+          </div>
+          <p>Deux circuits $(C_1)$ et $(C_2)$ parcourus par $I_1$ et $I_2$ s’influencent mutuellement : une part du flux créé par l’un traverse l’autre.</p>
+          <div class="formula-box">
+            $$\Phi_{T1} = L_1 I_1 + M_{21} I_2 \qquad\qquad \Phi_{T2} = M_{12} I_1 + L_2 I_2$$
+            $$M_{12} = M_{21} = M = \frac{\mu_0}{4\pi}\oint_{C_1}\oint_{C_2}\frac{d\vec{l}_1\cdot d\vec{l}_2}{r_{12}}$$
+            $$\begin{pmatrix} \Phi_{T1} \\ \Phi_{T2} \end{pmatrix} = \begin{pmatrix} L_1 &amp; M \\ M &amp; L_2 \end{pmatrix} \begin{pmatrix} I_1 \\ I_2 \end{pmatrix}$$
+          </div>
+          <div class="trap-box">
+            <span class="trap-label">À retenir :</span> La matrice d’inductance est toujours <strong>symétrique</strong> car $M_{12} = M_{21} = M$ (formule de Neumann).
+          </div>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-top">
+            <span class="viz-caption">Schéma animé — Flux couplés entre $(C_1)$ et $(C_2)$</span>
+            <div class="viz-controls">
+              <button type="button" class="ctrl-btn" id="mutual-play-btn" onclick="toggleCardAnim('mutual')">Pause</button>
+            </div>
+          </div>
+          <svg id="svg-mutual" class="svg-stage" viewBox="0 0 420 230" role="img" aria-label="Induction mutuelle entre deux circuits C1 et C2">
+            <defs>
+              <marker id="arr-mut" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-2)"/>
+              </marker>
+            </defs>
+            <!-- Circuit C1 -->
+            <ellipse cx="120" cy="115" rx="34" ry="62" fill="var(--primary-container)" fill-opacity="0.45" stroke="var(--primary)" stroke-width="3"/>
+            <text x="95" y="40" fill="var(--primary)" font-family="var(--font-headline)" font-size="13" font-weight="700">Circuit C₁ (I₁)</text>
+            <!-- Circuit C2 -->
+            <ellipse cx="300" cy="115" rx="34" ry="62" fill="var(--secondary-container)" fill-opacity="0.45" stroke="var(--secondary)" stroke-width="3"/>
+            <text x="275" y="40" fill="var(--secondary)" font-family="var(--font-headline)" font-size="13" font-weight="700">Circuit C₂ (I₂)</text>
+            <!-- Lignes de flux couplées -->
+            <path d="M 120 75 C 180 62, 240 62, 300 75" fill="none" stroke="var(--data-2)" stroke-width="2.2" marker-end="url(#arr-mut)"/>
+            <path d="M 120 115 L 300 115" fill="none" stroke="var(--data-2)" stroke-width="2.2" marker-end="url(#arr-mut)"/>
+            <path d="M 120 155 C 180 168, 240 168, 300 155" fill="none" stroke="var(--data-2)" stroke-width="2.2" marker-end="url(#arr-mut)"/>
+            <circle id="mut-pulse-1" cx="150" cy="69" r="4" fill="var(--data-3)"/>
+            <circle id="mut-pulse-2" cx="150" cy="115" r="4" fill="var(--data-3)"/>
+            <text x="172" y="205" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="12" font-weight="600">Flux mutuel Φ₁₂ = M·I₁</text>
+          </svg>
+          <div class="viz-readout">
+            <span>M₁₂ = M₂₁ = M</span>
+            <span>Matrice symétrique</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. PARTIE 3 : EXEMPLES DU COURS -->
+    <section id="partie3" class="course-section" aria-labelledby="p3-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Partie 3</span>
+          <h2 id="p3-heading" class="section-title"><strong>Exemples du cours</strong> — Correction détaillée &amp; réflexes</h2>
+        </div>
+        <span class="tag-pill tag-pill--green">Pas à pas</span>
+      </div>
+
+      <!-- Exemple 1 : Spire conductrice approchée par un aimant -->
+      <article class="panel split-card">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3 class="card-title">Exemple 1 — Spire conductrice approchée par un aimant</h3>
+            <span class="tag-pill">Application du cahier</span>
+          </div>
+          <p><strong>Énoncé :</strong> Une spire circulaire de rayon $a = 0{,}05\text{ m}$ et de résistance $R = 0{,}1\ \Omega$ voit le champ uniforme $\vec{B}$ (de même sens que $\vec{n}$) passer de $B_1 = 0{,}10\text{ T}$ à $B_2 = 0{,}30\text{ T}$ en $\Delta t = 0{,}50\text{ s}$.</p>
+
+          <ol class="num-steps">
+            <li><span class="badge-step">1</span><div><strong>Surface de la spire :</strong> $S = \pi a^2 = \pi (0{,}05)^2 \approx 7{,}85\times 10^{-3}\text{ m}^2$.</div></li>
+            <li><span class="badge-step">2</span><div><strong>Flux initial et final ($\theta = 0 \implies \Phi = B\,S$) :</strong><br>
+              $\Phi_1 = B_1\,S = 0{,}10 \times 7{,}85\times 10^{-3} = 7{,}85\times 10^{-4}\text{ Wb}$<br>
+              $\Phi_2 = B_2\,S = 0{,}30 \times 7{,}85\times 10^{-3} = 2{,}36\times 10^{-3}\text{ Wb}$
+            </div></li>
+            <li><span class="badge-step">3</span><div><strong>Variation du flux :</strong> $\Delta\Phi = \Phi_2 - \Phi_1 = 2{,}36\times 10^{-3} - 7{,}85\times 10^{-4} \approx 1{,}57\times 10^{-3}\text{ Wb}$.</div></li>
+            <li><span class="badge-step">4</span><div><strong>Force électromotrice induite :</strong> $e = -\dfrac{\Delta\Phi}{\Delta t} = -\dfrac{1{,}57\times 10^{-3}}{0{,}50} = -3{,}14\times 10^{-3}\text{ V}$.</div></li>
+            <li><span class="badge-step">5</span><div><strong>Courant induit :</strong> $i = \dfrac{e}{R} = \dfrac{-3{,}14\times 10^{-3}}{0{,}1} = -31{,}4\times 10^{-3}\text{ A} = -31{,}4\text{ mA}$.</div></li>
+          </ol>
+
+          <div class="trap-box">
+            <span class="trap-label">Interprétation &amp; piège :</span> Comme $i &lt; 0$, le courant induit circule dans le <strong>sens opposé</strong> au sens positif choisi au départ. Attention aux puissances de 10 : $0{,}10 \times 7{,}85\times 10^{-3} = 7{,}85\times 10^{-4}\text{ Wb}$.
+          </div>
+          <div class="trigger-box">
+            <span class="trigger-label">Déclic :</span> Toujours vérifier le signe de $\Delta\Phi = \Phi_{\text{final}} - \Phi_{\text{initial}}$ avant de poser $e = -\Delta\Phi / \Delta t$.
+          </div>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-top">
+            <span class="viz-caption">Schéma animé — Exemple 1 ($B_1 \to B_2$)</span>
+            <div class="viz-controls">
+              <button type="button" class="ctrl-btn" id="ex1-play-btn" onclick="toggleCardAnim('ex1')">Pause</button>
+            </div>
+          </div>
+          <svg id="svg-ex1" class="svg-stage" viewBox="0 0 420 245" role="img" aria-label="Exemple 1 spire conductrice de rayon 0,05 m approchée par un aimant">
+            <defs>
+              <marker id="arr-ex1-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-1)"/>
+              </marker>
+              <marker id="arr-ex1-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-2)"/>
+              </marker>
+            </defs>
+            <!-- Spire -->
+            <ellipse cx="115" cy="122" rx="22" ry="64" fill="var(--primary-container)" fill-opacity="0.35" stroke="var(--on-surface)" stroke-width="3"/>
+            <text x="80" y="42" fill="var(--on-surface)" font-family="var(--font-mono)" font-size="12" font-weight="600">a = 0,05 m</text>
+            <!-- Normale n choisie vers la gauche (même sens que B) -->
+            <line x1="115" y1="122" x2="48" y2="122" stroke="var(--data-2)" stroke-width="2.5" marker-end="url(#arr-ex1-n)"/>
+            <text x="44" y="109" fill="var(--data-2)" font-family="var(--font-headline)" font-size="13" font-weight="700">n</text>
+            <!-- B vers la gauche -->
+            <line x1="210" y1="138" x2="142" y2="138" stroke="var(--data-1)" stroke-width="3" marker-end="url(#arr-ex1-b)"/>
+            <text x="164" y="156" fill="var(--data-1)" font-family="var(--font-headline)" font-size="13" font-weight="700">B(t)</text>
+            <!-- Courant réel i < 0 (opposé au sens positif) -->
+            <g transform="translate(115, 58)">
+              <circle cx="0" cy="0" r="10" fill="var(--surface-container-low)" stroke="var(--error)" stroke-width="2"/>
+              <circle cx="0" cy="0" r="3" fill="var(--error)"/>
+            </g>
+            <g transform="translate(115, 186)">
+              <circle cx="0" cy="0" r="10" fill="var(--surface-container-low)" stroke="var(--error)" stroke-width="2"/>
+              <line x1="-5" y1="-5" x2="5" y2="5" stroke="var(--error)" stroke-width="2"/>
+              <line x1="5" y1="-5" x2="-5" y2="5" stroke="var(--error)" stroke-width="2"/>
+            </g>
+            <text x="132" y="62" fill="var(--error)" font-family="var(--font-mono)" font-size="12" font-weight="600">i &lt; 0</text>
+            <!-- Aimant qui se rapproche -->
+            <g id="ex1-magnet" transform="translate(245, 97)">
+              <rect x="0" y="0" width="52" height="50" fill="var(--primary)" rx="4"/>
+              <rect x="52" y="0" width="52" height="50" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1.5" rx="4"/>
+              <text x="19" y="31" fill="var(--on-primary)" font-family="var(--font-headline)" font-size="16" font-weight="700">N</text>
+              <text x="72" y="31" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="16" font-weight="700">S</text>
+            </g>
+            <text id="ex1-b-val" x="235" y="218" fill="var(--primary)" font-family="var(--font-mono)" font-size="12" font-weight="600">B = 0.10 → 0.30 T</text>
+          </svg>
+          <div class="viz-readout">
+            <span>e = -3,14 mV</span>
+            <span>i = -31,4 mA (sens opposé)</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Exemple 2 : Inductance propre d'un solénoïde idéal -->
+      <article class="panel split-card">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3 class="card-title">Exemple 2 — Inductance propre d’un solénoïde idéal</h3>
+            <span class="tag-pill">Démonstration clé</span>
+          </div>
+          <p>On considère un solénoïde long idéal ($L_g \gg R$) comportant $N$ spires de section $S$, parcouru par un courant $I$.</p>
+          <ol class="num-steps">
+            <li><span class="badge-step">1</span><div><strong>Champ interne uniforme :</strong> $B = \mu_0\,n\,I = \mu_0 \dfrac{N}{L_g} I$ (parallèle à l’axe).</div></li>
+            <li><span class="badge-step">2</span><div><strong>Flux à travers une spire :</strong> $\Phi_{\text{spire}} = B\,S = \dfrac{\mu_0 N S}{L_g} I$.</div></li>
+            <li><span class="badge-step">3</span><div><strong>Flux total à travers les $N$ spires :</strong> $\Phi_{\text{total}} = N\,\Phi_{\text{spire}} = \dfrac{\mu_0 N^2 S}{L_g} I$.</div></li>
+            <li><span class="badge-step">4</span><div><strong>Identification avec $\Phi_{\text{total}} = L\,I$ :</strong> $L = \dfrac{\mu_0 N^2 S}{L_g}$.</div></li>
+          </ol>
+          <div class="trap-box">
+            <span class="trap-label">Piège à éviter :</span> Oublier de multiplier par $N$ au passage de $\Phi_{\text{spire}}$ à $\Phi_{\text{total}}$ ! L’inductance est proportionnelle à <strong>$N^2$</strong>, pas à $N$.
+          </div>
+          <div class="trigger-box">
+            <span class="trigger-label">Déclic :</span> Toujours suivre la chaîne : $I \longrightarrow B \longrightarrow \Phi_{\text{spire}} \longrightarrow \Phi_{\text{total}} = N\Phi_{\text{spire}} \longrightarrow L = \Phi_{\text{total}}/I$.
+          </div>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-top">
+            <span class="viz-caption">Vérification visuelle — Paramètres de $L$</span>
+          </div>
+          <svg class="svg-stage" viewBox="0 0 420 220" role="img" aria-label="Solénoïde idéal de N spires, section S et longueur Lg">
+            <defs>
+              <marker id="arr-sol-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-1)"/>
+              </marker>
+            </defs>
+            <ellipse cx="95" cy="110" rx="18" ry="48" fill="var(--primary-container)" fill-opacity="0.65" stroke="var(--primary)" stroke-width="2.5"/>
+            <text x="86" y="114" fill="var(--primary)" font-family="var(--font-headline)" font-size="14" font-weight="700">S</text>
+            <g stroke="var(--on-surface)" stroke-width="2.2" fill="none">
+              <ellipse cx="145" cy="110" rx="15" ry="48"/>
+              <ellipse cx="195" cy="110" rx="15" ry="48"/>
+              <ellipse cx="245" cy="110" rx="15" ry="48"/>
+              <ellipse cx="295" cy="110" rx="15" ry="48"/>
+            </g>
+            <line x1="70" y1="110" x2="355" y2="110" stroke="var(--data-1)" stroke-width="2.8" marker-end="url(#arr-sol-b)"/>
+            <text x="330" y="96" fill="var(--data-1)" font-family="var(--font-headline)" font-size="14" font-weight="700">B</text>
+            <text x="148" y="42" fill="var(--on-surface)" font-family="var(--font-label)" font-size="12" font-weight="600">N spires en série</text>
+            <text x="135" y="190" fill="var(--secondary)" font-family="var(--font-mono)" font-size="13" font-weight="600">L = μ₀ · N² · S / L_g</text>
+          </svg>
+          <div class="viz-readout">
+            <span>Dépend de N², S, L_g</span>
+            <span>Indépendant de I</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Exemple 3 : Transformateur & induction mutuelle -->
+      <article class="panel split-card">
+        <div class="card-body">
+          <div class="card-title-row">
+            <h3 class="card-title">Exemple 3 — Transformateur (couplage mutuel)</h3>
+            <span class="tag-pill tag-pill--violet">Complément du cours</span>
+          </div>
+          <p>Un transformateur couple deux bobines sur un même circuit magnétique : le primaire ($N_1$ spires, tension $U_1$) et le secondaire ($N_2$ spires, tension $U_2$).</p>
+          <ol class="num-steps">
+            <li><span class="badge-step">1</span><div><strong>Même flux par spire :</strong> le champ variable créé au primaire traverse les $N_2$ spires du secondaire.</div></li>
+            <li><span class="badge-step">2</span><div><strong>Rapport de transformation $m$ :</strong> $\dfrac{U_2}{U_1} = \dfrac{n_2}{n_1} = m$.</div></li>
+            <li><span class="badge-step">3</span><div><strong>Deux régimes :</strong> si $m &gt; 1$ ($n_2 &gt; n_1$), transformateur <strong>élévateur</strong> ; si $m &lt; 1$ ($n_2 &lt; n_1$), transformateur <strong>abaisseur</strong>.</div></li>
+          </ol>
+          <div class="trap-box">
+            <span class="trap-label">Piège à éviter :</span> Ne pas inverser le rapport : c’est toujours la sortie sur l’entrée ($\dfrac{U_2}{U_1} = \dfrac{n_2}{n_1}$).
+          </div>
+          <div class="trigger-box">
+            <span class="trigger-label">Déclic :</span> Un transformateur fonctionne uniquement avec un courant <strong>variable</strong> (sinon $d\Phi/dt = 0$ et $U_2 = 0$).
+          </div>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-top">
+            <span class="viz-caption">Schéma animé — Couplage primaire / secondaire</span>
+            <div class="viz-controls">
+              <button type="button" class="ctrl-btn" id="transfo-play-btn" onclick="toggleCardAnim('transfo')">Pause</button>
+            </div>
+          </div>
+          <svg id="svg-transfo" class="svg-stage" viewBox="0 0 420 220" role="img" aria-label="Transformateur avec enroulement primaire N1 et secondaire N2">
+            <!-- Noyau magnétique fermé -->
+            <rect x="95" y="45" width="230" height="130" rx="8" fill="none" stroke="var(--outline)" stroke-width="18"/>
+            <rect x="95" y="45" width="230" height="130" rx="8" fill="none" stroke="var(--data-1)" stroke-width="2" stroke-dasharray="8 6" id="transfo-flux-loop"/>
+            <!-- Bobinage Primaire N1 -->
+            <g stroke="var(--primary)" stroke-width="3" fill="none">
+              <line x1="76" y1="78" x2="114" y2="78"/>
+              <line x1="76" y1="98" x2="114" y2="98"/>
+              <line x1="76" y1="118" x2="114" y2="118"/>
+              <line x1="76" y1="138" x2="114" y2="138"/>
+            </g>
+            <text x="30" y="114" fill="var(--primary)" font-family="var(--font-headline)" font-size="13" font-weight="700">U₁ (n₁)</text>
+            <!-- Bobinage Secondaire N2 -->
+            <g stroke="var(--secondary)" stroke-width="3" fill="none">
+              <line x1="306" y1="68" x2="344" y2="68"/>
+              <line x1="306" y1="84" x2="344" y2="84"/>
+              <line x1="306" y1="100" x2="344" y2="100"/>
+              <line x1="306" y1="116" x2="344" y2="116"/>
+              <line x1="306" y1="132" x2="344" y2="132"/>
+              <line x1="306" y1="148" x2="344" y2="148"/>
+            </g>
+            <text x="352" y="114" fill="var(--secondary)" font-family="var(--font-headline)" font-size="13" font-weight="700">U₂ (n₂)</text>
+            <text x="166" y="114" fill="var(--data-1)" font-family="var(--font-mono)" font-size="12" font-weight="600">Flux commun Φ(t)</text>
+          </svg>
+          <div class="viz-readout">
+            <span>U₂ / U₁ = n₂ / n₁ = m</span>
+            <span>Couplage variable</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. PARTIE 4 : QUESTIONS DE COURS (DÉFINITIONS) & MINI-QCM -->
+    <section id="partie4" class="course-section" aria-labelledby="p4-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Partie 4</span>
+          <h2 id="p4-heading" class="section-title"><strong>Questions de cours</strong> &amp; Mini-QCM de vérification</h2>
+        </div>
+        <span class="tag-pill">Définitions complètes</span>
+      </div>
+
+      <!-- 4.1 Définitions dépliables -->
+      <div>
+        <div class="method-header">
+          <h3 class="card-title">4.1 Définitions clés à connaître (cliquez pour déplier)</h3>
+          <button type="button" class="ctrl-btn" onclick="toggleAllDefs()">Tout déplier / replier</button>
+        </div>
+        <div class="def-grid" id="definitions-list">
+          <div class="def-item">
+            <button type="button" class="def-trigger" aria-expanded="false" onclick="toggleDef(this)">
+              <span>1. Induction électromagnétique</span>
+              <span class="def-chevron">+</span>
+            </button>
+            <div class="def-panel">
+              Phénomène physique dans lequel une <strong>variation du flux magnétique</strong> à travers un circuit produit une force électromotrice induite $e$ (et un courant induit si le circuit est fermé).
+            </div>
+          </div>
+
+          <div class="def-item">
+            <button type="button" class="def-trigger" aria-expanded="false" onclick="toggleDef(this)">
+              <span>2. Courant induit (Lorentz vs Neumann)</span>
+              <span class="def-chevron">+</span>
+            </button>
+            <div class="def-panel">
+              Courant qui apparaît dans un conducteur lors de la variation du flux : par déplacement/déformation du circuit dans un champ permanent (<strong>induction de Lorentz</strong>) ou par variation temporelle de $\vec{B}(t)$ dans un circuit fixe (<strong>induction de Neumann</strong>).
+            </div>
+          </div>
+
+          <div class="def-item">
+            <button type="button" class="def-trigger" aria-expanded="false" onclick="toggleDef(this)">
+              <span>3. Champ magnétique induit</span>
+              <span class="def-chevron">+</span>
+            </button>
+            <div class="def-panel">
+              Champ magnétique propre $\vec{B}_{\text{ind}}$ généré par le courant induit circulant dans le circuit, dont le sens s’oppose à la variation du flux extérieur.
+            </div>
+          </div>
+
+          <div class="def-item">
+            <button type="button" class="def-trigger" aria-expanded="false" onclick="toggleDef(this)">
+              <span>4. Flux magnétique ($\Phi$)</span>
+              <span class="def-chevron">+</span>
+            </button>
+            <div class="def-panel">
+              Grandeur scalaire en <strong>Weber ($\text{Wb}$)</strong> mesurant le passage de $\vec{B}$ à travers une surface orientée $S$ : $\Phi = \iint_S \vec{B}\cdot d\vec{S}$ (soit $B\,S\,\cos\theta$ si $\vec{B}$ est uniforme et $S$ plane).
+            </div>
+          </div>
+
+          <div class="def-item">
+            <button type="button" class="def-trigger" aria-expanded="false" onclick="toggleDef(this)">
+              <span>5. Force électromotrice induite &amp; Loi de Faraday</span>
+              <span class="def-chevron">+</span>
+            </button>
+            <div class="def-panel">
+              Tension induite $e$ (en Volts $\text{V}$) égale à l’opposé de la dérivée temporelle du flux : $e = -\dfrac{d\Phi}{dt}$.
+            </div>
+          </div>
+
+          <div class="def-item">
+            <button type="button" class="def-trigger" aria-expanded="false" onclick="toggleDef(this)">
+              <span>6. Loi de Lenz</span>
+              <span class="def-chevron">+</span>
+            </button>
+            <div class="def-panel">
+              Signification du signe négatif dans la loi de Faraday : les effets du phénomène d’induction s’opposent toujours aux causes qui lui ont donné naissance.
+            </div>
+          </div>
+
+          <div class="def-item">
+            <button type="button" class="def-trigger" aria-expanded="false" onclick="toggleDef(this)">
+              <span>7. Champ électromoteur de Neumann ($\vec{E}_m$)</span>
+              <span class="def-chevron">+</span>
+            </button>
+            <div class="def-panel">
+              Champ électrique non conservatif induit dans un circuit fixe par la variation temporelle du potentiel vecteur : $\vec{E}_m = -\dfrac{\partial\vec{A}}{\partial t}$, tel que $e = \oint_C \vec{E}_m\cdot d\vec{l}$.
+            </div>
+          </div>
+
+          <div class="def-item">
+            <button type="button" class="def-trigger" aria-expanded="false" onclick="toggleDef(this)">
+              <span>8. Auto-induction &amp; inductance propre ($L$)</span>
+              <span class="def-chevron">+</span>
+            </button>
+            <div class="def-panel">
+              Induction créée par un circuit sur lui-même lorsque son propre courant $I(t)$ varie. Le flux propre vaut $\Phi_{\text{propre}} = L\,I$, où $L &gt; 0$ (en Henry $\text{H}$) ne dépend que de la géométrie et du milieu.
+            </div>
+          </div>
+
+          <div class="def-item">
+            <button type="button" class="def-trigger" aria-expanded="false" onclick="toggleDef(this)">
+              <span>9. Induction mutuelle ($M$) &amp; Transformateur</span>
+              <span class="def-chevron">+</span>
+            </button>
+            <div class="def-panel">
+              Couplage magnétique entre deux circuits distincts $(C_1)$ et $(C_2)$ tel que $M_{12} = M_{21} = M$. Dans un transformateur, le rapport des tensions vaut $\dfrac{U_2}{U_1} = \dfrac{n_2}{n_1} = m$.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4.2 Mini-QCM interactif -->
+      <article class="panel" id="qcm-panel">
+        <div class="qcm-header">
+          <div>
+            <h3 class="card-title">4.2 Mini-QCM ciblé (signes, Lenz, Maxwell, unités, solénoïde)</h3>
+            <p class="muted" style="margin: 0.25rem 0 0; font-size: 0.94rem;">Choisissez une réponse pour obtenir la correction immédiate en 1 ligne.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap: var(--space-sm); flex-wrap:wrap;">
+            <span class="score-pill" id="qcm-score">Score : 0 / 10</span>
+            <button type="button" class="ctrl-btn" id="qcm-reset-btn" onclick="resetQcm(this)">Réinitialiser</button>
+          </div>
+        </div>
+        <div class="qcm-list" id="qcm-container">
+          <div class="qcm-card" id="qcm-card-0">
+            <p class="qcm-question">1. Si le champ uniforme $\vec{B}$ est perpendiculaire à la normale $\vec{n}$ ($\theta = \pi/2$), que vaut le flux $\Phi$ ?</p>
+            <div class="qcm-options">
+              <button type="button" class="qcm-opt" id="qcm-opt-0-0" onclick="answerQcm(0, 0)">$\Phi = +B\,S$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-0-1" onclick="answerQcm(0, 1)">$\Phi = 0$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-0-2" onclick="answerQcm(0, 2)">$\Phi = -B\,S$</button>
+            </div>
+            <div class="qcm-feedback" id="qcm-fb-0"><strong class="fb-prefix"></strong> Comme $\cos(\pi/2) = 0$, aucune ligne de champ ne traverse la surface : $\Phi = 0$.</div>
+          </div>
+
+          <div class="qcm-card" id="qcm-card-1">
+            <p class="qcm-question">2. Quelle est l'unité du flux magnétique $\Phi$ dans le Système International ?</p>
+            <div class="qcm-options">
+              <button type="button" class="qcm-opt" id="qcm-opt-1-0" onclick="answerQcm(1, 0)">Le Henry ($\text{H}$)</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-1-1" onclick="answerQcm(1, 1)">Le Tesla ($\text{T}$)</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-1-2" onclick="answerQcm(1, 2)">Le Weber ($\text{Wb}$)</button>
+            </div>
+            <div class="qcm-feedback" id="qcm-fb-1"><strong class="fb-prefix"></strong> Le flux $\Phi$ s'exprime en Weber ($\text{Wb}$), la f.e.m. $e$ en Volt ($\text{V}$) et l'inductance $L$ en Henry ($\text{H}$).</div>
+          </div>
+
+          <div class="qcm-card" id="qcm-card-2">
+            <p class="qcm-question">3. Selon la loi de Lenz, si le flux $\Phi$ à travers une spire augmente ($d\Phi/dt &gt; 0$) :</p>
+            <div class="qcm-options">
+              <button type="button" class="qcm-opt" id="qcm-opt-2-0" onclick="answerQcm(2, 0)">$e &lt; 0$ et $\vec{B}_{\text{ind}}$ s'oppose à $\vec{B}$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-2-1" onclick="answerQcm(2, 1)">$e &gt; 0$ et $\vec{B}_{\text{ind}}$ renforce $\vec{B}$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-2-2" onclick="answerQcm(2, 2)">$e = 0$ car $\vec{B}$ est uniforme</button>
+            </div>
+            <div class="qcm-feedback" id="qcm-fb-2"><strong class="fb-prefix"></strong> D'après $e = -d\Phi/dt$, si $d\Phi/dt &gt; 0$ alors $e &lt; 0$ : $\vec{B}_{\text{ind}}$ cherche à diminuer le flux.</div>
+          </div>
+
+          <div class="qcm-card" id="qcm-card-3">
+            <p class="qcm-question">4. Dans la méthode en 5 étapes, comment obtient-on le sens du vecteur normal $\vec{n}$ ?</p>
+            <div class="qcm-options">
+              <button type="button" class="qcm-opt" id="qcm-opt-3-0" onclick="answerQcm(3, 0)">Toujours dans le même sens que $\vec{B}$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-3-1" onclick="answerQcm(3, 1)">Par la règle de la main droite liée au sens positif choisi sur le circuit</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-3-2" onclick="answerQcm(3, 2)">Toujours vers le haut de la feuille</button>
+            </div>
+            <div class="qcm-feedback" id="qcm-fb-3"><strong class="fb-prefix"></strong> On choisit d'abord un sens positif arbitraire sur le circuit, puis la main droite donne la direction et le sens de $\vec{n}$.</div>
+          </div>
+
+          <div class="qcm-card" id="qcm-card-4">
+            <p class="qcm-question">5. Que signifie l'équation locale $\operatorname{div}\vec{B} = 0$ ?</p>
+            <div class="qcm-options">
+              <button type="button" class="qcm-opt" id="qcm-opt-4-0" onclick="answerQcm(4, 0)">Le flux à travers une surface fermée est nul (pas de monopôle magnétique)</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-4-1" onclick="answerQcm(4, 1)">Le champ électrique est nul</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-4-2" onclick="answerQcm(4, 2)">Le courant induit est toujours positif</button>
+            </div>
+            <div class="qcm-feedback" id="qcm-fb-4"><strong class="fb-prefix"></strong> Par le théorème de la divergence, $\operatorname{div}\vec{B} = 0 \iff \oiint_S \vec{B}\cdot d\vec{S} = 0$.</div>
+          </div>
+
+          <div class="qcm-card" id="qcm-card-5">
+            <p class="qcm-question">6. Quelle est l'équation de Maxwell-Faraday reliant $\vec{E}$ et la variation de $\vec{B}$ ?</p>
+            <div class="qcm-options">
+              <button type="button" class="qcm-opt" id="qcm-opt-5-0" onclick="answerQcm(5, 0)">$\operatorname{div}\vec{E} = \rho/\varepsilon_0$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-5-1" onclick="answerQcm(5, 1)">$\overrightarrow{\operatorname{rot}}\vec{E} = -\partial\vec{B}/\partial t$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-5-2" onclick="answerQcm(5, 2)">$\overrightarrow{\operatorname{rot}}\vec{B} = 0$</button>
+            </div>
+            <div class="qcm-feedback" id="qcm-fb-5"><strong class="fb-prefix"></strong> En appliquant Stokes à $e = \oint \vec{E}\cdot d\vec{l} = -d\Phi/dt$, on obtient $\overrightarrow{\operatorname{rot}}\vec{E} = -\partial\vec{B}/\partial t$.</div>
+          </div>
+
+          <div class="qcm-card" id="qcm-card-6">
+            <p class="qcm-question">7. Quelle relation exprime le champ électromoteur de Neumann $\vec{E}_m$ en fonction du potentiel vecteur $\vec{A}$ ?</p>
+            <div class="qcm-options">
+              <button type="button" class="qcm-opt" id="qcm-opt-6-0" onclick="answerQcm(6, 0)">$\vec{E}_m = -\partial\vec{A}/\partial t$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-6-1" onclick="answerQcm(6, 1)">$\vec{E}_m = \overrightarrow{\operatorname{rot}}\vec{A}$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-6-2" onclick="answerQcm(6, 2)">$\vec{E}_m = -\operatorname{div}\vec{A}$</button>
+            </div>
+            <div class="qcm-feedback" id="qcm-fb-6"><strong class="fb-prefix"></strong> Comme $\Phi = \oint \vec{A}\cdot d\vec{l}$, la loi de Faraday donne directement $\vec{E}_m = -\partial\vec{A}/\partial t$.</div>
+          </div>
+
+          <div class="qcm-card" id="qcm-card-7">
+            <p class="qcm-question">8. Comment varie l'inductance propre $L = \dfrac{\mu_0 N^2 S}{L_g}$ d'un solénoïde idéal si l'on double le nombre de spires $N$ (à $S$ et $L_g$ fixés) ?</p>
+            <div class="qcm-options">
+              <button type="button" class="qcm-opt" id="qcm-opt-7-0" onclick="answerQcm(7, 0)">Elle est multipliée par $2$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-7-1" onclick="answerQcm(7, 1)">Elle est multipliée par $4$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-7-2" onclick="answerQcm(7, 2)">Elle est divisée par $2$</button>
+            </div>
+            <div class="qcm-feedback" id="qcm-fb-7"><strong class="fb-prefix"></strong> Comme $L$ est proportionnelle à $N^2$, doubler $N$ multiplie l'inductance propre $L$ par $2^2 = 4$.</div>
+          </div>
+
+          <div class="qcm-card" id="qcm-card-8">
+            <p class="qcm-question">9. Que vaut la matrice d'inductance de deux circuits couplés $(C_1)$ et $(C_2)$ ?</p>
+            <div class="qcm-options">
+              <button type="button" class="qcm-opt" id="qcm-opt-8-0" onclick="answerQcm(8, 0)">Elle est antisymétrique ($M_{12} = -M_{21}$)</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-8-1" onclick="answerQcm(8, 1)">Elle est symétrique ($M_{12} = M_{21} = M$)</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-8-2" onclick="answerQcm(8, 2)">Elle dépend de $I_1$ et $I_2$</button>
+            </div>
+            <div class="qcm-feedback" id="qcm-fb-8"><strong class="fb-prefix"></strong> La formule de Neumann montre que $M_{12} = M_{21} = M$, rendant la matrice symétrique.</div>
+          </div>
+
+          <div class="qcm-card" id="qcm-card-9">
+            <p class="qcm-question">10. Dans l'Exemple 1 du cahier, on trouve $i = -31{,}4\text{ mA} &lt; 0$. Que signifie ce signe moins ?</p>
+            <div class="qcm-options">
+              <button type="button" class="qcm-opt" id="qcm-opt-9-0" onclick="answerQcm(9, 0)">Il y a une erreur de calcul sur $S$</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-9-1" onclick="answerQcm(9, 1)">Le courant réel circule dans le sens opposé au sens positif arbitraire choisi au départ</button>
+              <button type="button" class="qcm-opt" id="qcm-opt-9-2" onclick="answerQcm(9, 2)">Le courant est nul</button>
+            </div>
+            <div class="qcm-feedback" id="qcm-fb-9"><strong class="fb-prefix"></strong> Un résultat $i &lt; 0$ indique simplement que le courant réel circule en sens contraire du sens positif choisi à l'étape 1.</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer-note">
+      <span>Chapitre II — Induction Électromagnétique (synthèse de révision).</span>
+      <span>Formules vérifiées : $\Phi$ ($\text{Wb}$), $e$ ($\text{V}$), $i$ ($\text{A}$), $L, M$ ($\text{H}$).</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const QCM_ANSWERS = [1, 2, 0, 1, 0, 1, 0, 1, 1, 1];
+
+    const appState = {
+      theme: 'light',
+      globalAnim: true,
+      cards: {
+        flux: { playing: true, speed: 1, thetaDeg: 0 },
+        gauss: { playing: true },
+        lenz: { playing: true, mode: 'auto' },
+        modes: { playing: true, mode: 'B' },
+        neumann: { playing: true },
+        self: { playing: true },
+        mutual: { playing: true },
+        ex1: { playing: true },
+        transfo: { playing: true }
+      },
+      qcmAnswers: {}
+    };
+
+    let rafId = null;
+    let simTime = 0;
+    let lastTimestamp = null;
+
+    function safeRenderMath(rootEl) {
+      try {
+        if (typeof renderMathInElement === 'function' && rootEl) {
+          renderMathInElement(rootEl, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      } catch (e) {
+        /* KaTeX fallback silencieusement ignoré */
+      }
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({
+            theme: appState.theme,
+            qcmAnswers: appState.qcmAnswers
+          });
+        }
+      } catch (e) {
+        /* Hors environnement hôte */
+      }
+    }
+
+    function applyTheme(theme) {
+      appState.theme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', appState.theme);
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) {
+        btn.textContent = appState.theme === 'dark' ? `Mode Jour` : `Mode Nuit`;
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(appState.theme === 'dark' ? 'light' : 'dark');
+      persistState();
+    }
+
+    function setActiveNav(el) {
+      const links = document.querySelectorAll('.nav-tab');
+      for (let i = 0; i < links.length; i++) {
+        links[i].classList.remove('is-active');
+      }
+      if (el) el.classList.add('is-active');
+    }
+
+    function updateScrollProgress() {
+      const bar = document.getElementById('scroll-progress');
+      if (!bar) return;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      bar.style.width = `${ratio.toFixed(1)}%`;
+    }
+
+    function toggleGlobalAnim() {
+      appState.globalAnim = !appState.globalAnim;
+      const btn = document.getElementById('global-anim-btn');
+      if (btn) {
+        btn.textContent = appState.globalAnim ? `Pause schémas` : `Lire schémas`;
+      }
+    }
+
+    function toggleCardAnim(cardKey) {
+      const c = appState.cards[cardKey];
+      if (!c) return;
+      c.playing = !c.playing;
+      const btn = document.getElementById(`${cardKey}-play-btn`);
+      if (btn) {
+        if (cardKey === 'flux') {
+          btn.textContent = c.playing ? `Auto : On` : `Auto : Off`;
+        } else {
+          btn.textContent = c.playing ? `Pause` : `Lecture`;
+        }
+      }
+    }
+
+    function cycleSpeed(cardKey) {
+      const c = appState.cards[cardKey];
+      if (!c) return;
+      const speeds = [0.5, 1, 1.5];
+      const idx = speeds.indexOf(c.speed);
+      c.speed = speeds[(idx + 1) % speeds.length];
+      const btn = document.getElementById(`${cardKey}-speed-btn`);
+      if (btn) btn.textContent = `${c.speed}×`;
+    }
+
+    function updateFluxVisual(deg) {
+      const clamped = Number.isFinite(deg) ? Math.min(180, Math.max(0, deg)) : 0;
+      appState.cards.flux.thetaDeg = clamped;
+      const rad = (clamped * Math.PI) / 180;
+      const cosVal = Math.cos(rad);
+
+      const slider = document.getElementById('flux-theta-slider');
+      const valTxt = document.getElementById('flux-theta-val');
+      const grp = document.getElementById('flux-surface-group');
+      const arc = document.getElementById('flux-angle-arc');
+      const arcTxt = document.getElementById('flux-angle-txt');
+      const cosOut = document.getElementById('flux-cos-readout');
+      const signOut = document.getElementById('flux-sign-readout');
+
+      if (slider && Math.abs(Number(slider.value) - clamped) > 0.5) {
+        slider.value = String(Math.round(clamped));
+      }
+      if (valTxt) valTxt.textContent = `${Math.round(clamped)}°`;
+      if (grp) grp.setAttribute('transform', `translate(210,125) rotate(${(-clamped).toFixed(1)})`);
+      if (arcTxt) arcTxt.textContent = `θ = ${Math.round(clamped)}°`;
+      if (arc) {
+        if (clamped < 2) {
+          arc.setAttribute('d', `M 250 125 L 250 125`);
+        } else {
+          const ex = 210 + 42 * Math.cos(-rad);
+          const ey = 125 + 42 * Math.sin(-rad);
+          const largeArc = clamped > 180 ? 1 : 0;
+          arc.setAttribute('d', `M 252 125 A 42 42 0 ${largeArc} 0 ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+        }
+      }
+      if (cosOut) {
+        const signStr = cosVal > 0.005 ? `+` : ``;
+        cosOut.textContent = `cos(θ) = ${signStr}${cosVal.toFixed(2)}`;
+      }
+      if (signOut) {
+        if (Math.abs(cosVal) < 0.04) {
+          signOut.textContent = `Φ = 0 Wb (flux nul)`;
+        } else if (cosVal > 0.99) {
+          signOut.textContent = `Φ = +B·S (max positif)`;
+        } else if (cosVal < -0.99) {
+          signOut.textContent = `Φ = -B·S (négatif)`;
+        } else if (cosVal > 0) {
+          signOut.textContent = `Φ > 0 (intermédiaire)`;
+        } else {
+          signOut.textContent = `Φ < 0 (négatif)`;
+        }
+      }
+    }
+
+    function setFluxPreset(deg, btn) {
+      appState.cards.flux.playing = false;
+      const playBtn = document.getElementById('flux-play-btn');
+      if (playBtn) playBtn.textContent = `Auto : Off`;
+      const all = document.querySelectorAll('#flux-cases-btns .case-mini');
+      for (let i = 0; i < all.length; i++) all[i].classList.remove('is-active');
+      if (btn) btn.classList.add('is-active');
+      updateFluxVisual(deg);
+    }
+
+    function onFluxSlider(val) {
+      appState.cards.flux.playing = false;
+      const playBtn = document.getElementById('flux-play-btn');
+      if (playBtn) playBtn.textContent = `Auto : Off`;
+      const num = Number(val);
+      updateFluxVisual(Number.isFinite(num) ? num : 0);
+    }
+
+    function setLenzMode(mode) {
+      appState.cards.lenz.mode = mode;
+      const ids = ['auto', 'inc', 'dec'];
+      for (let i = 0; i < ids.length; i++) {
+        const b = document.getElementById(`lenz-btn-${ids[i]}`);
+        if (b) b.classList.toggle('is-active', ids[i] === mode);
+      }
+    }
+
+    function setVariationMode(mode) {
+      appState.cards.modes.mode = mode;
+      const list = ['B', 'S', 'theta'];
+      for (let i = 0; i < list.length; i++) {
+        const btn = document.getElementById(`mode-btn-${list[i]}`);
+        const sc = document.getElementById(`mode-scene-${list[i]}`);
+        if (btn) btn.classList.toggle('is-active', list[i] === mode);
+        if (sc) sc.setAttribute('opacity', list[i] === mode ? '1' : '0');
+      }
+      const cap = document.getElementById('mode-caption');
+      const fOut = document.getElementById('modes-formula-readout');
+      const tOut = document.getElementById('modes-type-readout');
+      if (mode === 'B') {
+        if (cap) cap.textContent = `Mode 1 — Champ variable B(t)`;
+        if (fOut) fOut.textContent = `Φ(t) = B(t)·S·cos(θ)`;
+        if (tOut) tOut.textContent = `Induction de Neumann`;
+      } else if (mode === 'S') {
+        if (cap) cap.textContent = `Mode 2 — Surface variable S(t)`;
+        if (fOut) fOut.textContent = `Φ(t) = B·S(t)·cos(θ)`;
+        if (tOut) tOut.textContent = `Induction de Lorentz`;
+      } else {
+        if (cap) cap.textContent = `Mode 3 — Angle variable θ(t)`;
+        if (fOut) fOut.textContent = `Φ(t) = B·S·cos(θ(t))`;
+        if (tOut) tOut.textContent = `Spire en rotation`;
+      }
+    }
+
+    function toggleDef(btn) {
+      if (!btn) return;
+      const item = btn.closest('.def-item');
+      if (!item) return;
+      const isOpen = item.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      const chev = btn.querySelector('.def-chevron');
+      if (chev) chev.textContent = isOpen ? `−` : `+`;
+    }
+
+    function toggleAllDefs() {
+      const items = document.querySelectorAll('#definitions-list .def-item');
+      let anyClosed = false;
+      for (let i = 0; i < items.length; i++) {
+        if (!items[i].classList.contains('is-open')) {
+          anyClosed = true;
+          break;
+        }
+      }
+      for (let i = 0; i < items.length; i++) {
+        items[i].classList.toggle('is-open', anyClosed);
+        const btn = items[i].querySelector('.def-trigger');
+        const chev = items[i].querySelector('.def-chevron');
+        if (btn) btn.setAttribute('aria-expanded', anyClosed ? 'true' : 'false');
+        if (chev) chev.textContent = anyClosed ? `−` : `+`;
+      }
+    }
+
+    function restoreQcmUI() {
+      let score = 0;
+      for (let i = 0; i < QCM_ANSWERS.length; i++) {
+        const chosen = appState.qcmAnswers[i];
+        const fb = document.getElementById(`qcm-fb-${i}`);
+        const opts = document.querySelectorAll(`#qcm-card-${i} .qcm-opt`);
+        const correct = QCM_ANSWERS[i];
+        if (chosen === undefined) {
+          for (let j = 0; j < opts.length; j++) {
+            opts[j].disabled = false;
+            opts[j].classList.remove('is-correct', 'is-wrong');
+          }
+          if (fb) {
+            fb.className = `qcm-feedback`;
+            const pref = fb.querySelector('.fb-prefix');
+            if (pref) pref.textContent = ``;
+          }
+          continue;
+        }
+        for (let j = 0; j < opts.length; j++) {
+          opts[j].disabled = true;
+          opts[j].classList.remove('is-correct', 'is-wrong');
+          if (j === correct) opts[j].classList.add('is-correct');
+          if (j === chosen && chosen !== correct) opts[j].classList.add('is-wrong');
+        }
+        if (chosen === correct) score++;
+        if (fb) {
+          const pref = fb.querySelector('.fb-prefix');
+          if (pref) pref.textContent = chosen === correct ? `Correct —` : `Incorrect —`;
+          fb.className = `qcm-feedback is-visible ${chosen === correct ? 'is-ok' : 'is-ko'}`;
+        }
+      }
+      const scoreEl = document.getElementById('qcm-score');
+      if (scoreEl) scoreEl.textContent = `Score : ${score} / ${QCM_ANSWERS.length}`;
+    }
+
+    function answerQcm(qIdx, optIdx) {
+      if (appState.qcmAnswers[qIdx] !== undefined) return;
+      appState.qcmAnswers[qIdx] = optIdx;
+      restoreQcmUI();
+      persistState();
+    }
+
+    function resetQcm(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Confirmer ?`;
+        setTimeout(function () {
+          if (btn && btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Réinitialiser`;
+          }
+        }, 3000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Réinitialiser`;
+      appState.qcmAnswers = {};
+      restoreQcmUI();
+      persistState();
+    }
+
+    function animateFrame(ts) {
+      try {
+        if (lastTimestamp === null) lastTimestamp = ts;
+        const dt = Math.min(0.05, Math.max(0, (ts - lastTimestamp) / 1000));
+        lastTimestamp = ts;
+
+        if (appState.globalAnim) {
+          simTime += dt;
+
+          // 1. Flux : rotation continue si Auto:On
+          if (appState.cards.flux.playing) {
+            const deg = ((simTime * 28 * appState.cards.flux.speed) % 180);
+            updateFluxVisual(deg);
+          }
+
+          // 2. Gauss : particules le long des lignes fermées
+          if (appState.cards.gauss.playing) {
+            const p = (simTime * 0.45) % 1;
+            const x = 60 + p * 300;
+            const d1 = document.getElementById('gauss-dot-1');
+            const d2 = document.getElementById('gauss-dot-2');
+            const d3 = document.getElementById('gauss-dot-3');
+            if (d1) {
+              d1.setAttribute('cx', x.toFixed(1));
+              d1.setAttribute('cy', (65 + Math.sin(p * Math.PI) * -6).toFixed(1));
+            }
+            if (d2) d2.setAttribute('cx', x.toFixed(1));
+            if (d3) {
+              d3.setAttribute('cx', x.toFixed(1));
+              d3.setAttribute('cy', (155 + Math.sin(p * Math.PI) * 6).toFixed(1));
+            }
+          }
+
+          // 3. Lenz : aimant qui approche/éloigne
+          if (appState.cards.lenz.playing) {
+            let phase = Math.sin(simTime * 1.4);
+            let approaching = Math.cos(simTime * 1.4) < 0;
+            if (appState.cards.lenz.mode === 'inc') {
+              const p = (simTime * 0.5) % 1;
+              phase = 1 - 2 * p;
+              approaching = true;
+            } else if (appState.cards.lenz.mode === 'dec') {
+              const p = (simTime * 0.5) % 1;
+              phase = -1 + 2 * p;
+              approaching = false;
+            }
+            const magX = 250 + phase * 32;
+            const mag = document.getElementById('lenz-magnet');
+            if (mag) mag.setAttribute('transform', `translate(${magX.toFixed(1)}, 97)`);
+
+            const bindVec = document.getElementById('lenz-bind-vec');
+            const motLbl = document.getElementById('lenz-motion-lbl');
+            const fRead = document.getElementById('lenz-flux-readout');
+            const eRead = document.getElementById('lenz-emf-readout');
+            const tDot = document.getElementById('lenz-top-dot');
+            const tCross = document.getElementById('lenz-top-cross');
+            const bDot = document.getElementById('lenz-bot-dot');
+            const bCross = document.getElementById('lenz-bot-cross');
+
+            if (approaching) {
+              if (bindVec) {
+                bindVec.setAttribute('x1', '115');
+                bindVec.setAttribute('x2', '180');
+              }
+              if (motLbl) motLbl.textContent = `L'aimant s'approche`;
+              if (fRead) fRead.textContent = `dΦ/dt > 0 (Φ augmente)`;
+              if (eRead) eRead.textContent = `e < 0 — B_ind opposé à B`;
+              if (tDot) tDot.setAttribute('opacity', '1');
+              if (tCross) tCross.setAttribute('opacity', '0');
+              if (bDot) bDot.setAttribute('opacity', '0');
+              if (bCross) bCross.setAttribute('opacity', '1');
+            } else {
+              if (bindVec) {
+                bindVec.setAttribute('x1', '115');
+                bindVec.setAttribute('x2', '50');
+              }
+              if (motLbl) motLbl.textContent = `L'aimant s'éloigne`;
+              if (fRead) fRead.textContent = `dΦ/dt < 0 (Φ diminue)`;
+              if (eRead) eRead.textContent = `e > 0 — B_ind renforce B`;
+              if (tDot) tDot.setAttribute('opacity', '0');
+              if (tCross) tCross.setAttribute('opacity', '1');
+              if (bDot) bDot.setAttribute('opacity', '1');
+              if (bCross) bCross.setAttribute('opacity', '0');
+            }
+          }
+
+          // 4. Modes de variation
+          if (appState.cards.modes.playing) {
+            const m = appState.cards.modes.mode;
+            if (m === 'B') {
+              const op = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(simTime * 2.5));
+              const syms = document.getElementById('mode-b-symbols');
+              if (syms) syms.setAttribute('opacity', op.toFixed(2));
+            } else if (m === 'S') {
+              const bx = 215 + 45 * Math.sin(simTime * 1.8);
+              const bar = document.getElementById('mode-s-bar');
+              const fill = document.getElementById('mode-s-fill');
+              if (bar) {
+                bar.setAttribute('x1', bx.toFixed(1));
+                bar.setAttribute('x2', bx.toFixed(1));
+              }
+              if (fill) fill.setAttribute('width', (bx - 95).toFixed(1));
+            } else {
+              const rx = Math.max(4, Math.abs(Math.cos(simTime * 1.8)) * 28);
+              const grp = document.getElementById('mode-theta-loop');
+              if (grp) {
+                const ell = grp.querySelector('ellipse');
+                if (ell) ell.setAttribute('rx', rx.toFixed(1));
+              }
+            }
+          }
+
+          // 5. Neumann : charge mobile le long du contour C + pulsation B(t)
+          if (appState.cards.neumann.playing) {
+            const ang = simTime * 1.5;
+            const cx = 210 + 115 * Math.cos(ang);
+            const cy = 118 + 70 * Math.sin(ang);
+            const ch = document.getElementById('neumann-charge');
+            const pul = document.getElementById('neumann-b-pulse');
+            if (ch) {
+              ch.setAttribute('cx', cx.toFixed(1));
+              ch.setAttribute('cy', cy.toFixed(1));
+            }
+            if (pul) pul.setAttribute('opacity', (0.35 + 0.65 * Math.abs(Math.sin(simTime * 2))).toFixed(2));
+          }
+
+          // 6. Auto-induction : intensité pulsante
+          if (appState.cards.self.playing) {
+            const scale = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(simTime * 2));
+            const b1 = document.getElementById('self-b-1');
+            const b2 = document.getElementById('self-b-2');
+            if (b1) b1.setAttribute('opacity', scale.toFixed(2));
+            if (b2) b2.setAttribute('opacity', scale.toFixed(2));
+          }
+
+          // 7. Mutuelle : impulsions de flux
+          if (appState.cards.mutual.playing) {
+            const p = (simTime * 0.55) % 1;
+            const mx = 120 + p * 180;
+            const m1 = document.getElementById('mut-pulse-1');
+            const m2 = document.getElementById('mut-pulse-2');
+            if (m1) {
+              m1.setAttribute('cx', mx.toFixed(1));
+              m1.setAttribute('cy', (75 - Math.sin(p * Math.PI) * 10).toFixed(1));
+            }
+            if (m2) m2.setAttribute('cx', mx.toFixed(1));
+          }
+
+          // 8. Exemple 1 : approche aimant B1 -> B2
+          if (appState.cards.ex1.playing) {
+            const p = (simTime * 0.45) % 1;
+            const exX = 285 - p * 60;
+            const mag = document.getElementById('ex1-magnet');
+            const lbl = document.getElementById('ex1-b-val');
+            const bVal = 0.10 + p * 0.20;
+            if (mag) mag.setAttribute('transform', `translate(${exX.toFixed(1)}, 97)`);
+            if (lbl) lbl.textContent = `B(t) ≈ ${bVal.toFixed(2)} T (Φ augmente)`;
+          }
+
+          // 9. Transformateur : flux commun animé
+          if (appState.cards.transfo.playing) {
+            const fl = document.getElementById('transfo-flux-loop');
+            if (fl) fl.setAttribute('stroke-dashoffset', (-simTime * 26).toFixed(1));
+          }
+        }
+      } catch (e) {
+        /* Garde anti-crash d'animation */
+      }
+      rafId = requestAnimationFrame(animateFrame);
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.theme) applyTheme(saved.theme);
+            if (saved.qcmAnswers && typeof saved.qcmAnswers === 'object') {
+              appState.qcmAnswers = saved.qcmAnswers;
+            }
+          }
+        }
+      } catch (e) {
+        /* Démarrage normal sans état sauvegardé */
+      }
+
+      restoreQcmUI();
+      updateFluxVisual(0);
+      setVariationMode('B');
+      updateScrollProgress();
+      safeRenderMath(document.body);
+
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(animateFrame);
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (e) {
+        /* Hors hôte */
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('load', function () {
+      safeRenderMath(document.body);
+    });
+  </script>
+</body>
+</html>

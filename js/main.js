@@ -18,6 +18,11 @@ const CHAPTERS = [
     "file": "chapitres/td2.html",
     "title": "TD N°2",
     "desc": "Symétries, Ampère et superposition."
+  },
+  {
+    "file": "chapitres/induction.html",
+    "title": "Chapitre II : Induction électromagnétique",
+    "desc": "Le deuxième chapitre du module."
   }
 ];
 const $ = (id) => document.getElementById(id);
