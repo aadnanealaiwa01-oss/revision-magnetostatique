@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="haven">
+  <title>TD N°3 — Induction électromagnétique</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Palette Jour — Reposante */
+      --background: #F3F6FA;
+      --surface-container-low: #FFFFFF;
+      --surface-container: #E9EFF6;
+      --surface-container-high: #E2E8F0;
+
+      /* Encre */
+      --on-surface: #0F172A;
+      --on-surface-variant: #475569;
+
+      /* Bordures */
+      --outline: #B8C7D9;
+      --outline-variant: #D8E1EC;
+
+      /* Accents */
+      --primary: #0F4C81;
+      --on-primary: #FFFFFF;
+      --primary-container: #E6F0FA;
+      --on-primary-container: #0F4C81;
+      --secondary: #6D28D9;
+      --secondary-container: #F3EEFD;
+      --tertiary: #B45309;
+      --tertiary-container: #FEF3C7;
+      --error: #B91C1C;
+      --on-error: #FFFFFF;
+
+      /* Sémantique */
+      --positive: #15803D;
+      --positive-container: #DCFCE7;
+      --warning: #B45309;
+      --focus: #0F4C81;
+
+      /* Vecteurs SVG */
+      --vec-b: #0F4C81;
+      --vec-n: #6D28D9;
+      --vec-e: #B45309;
+      --vec-axis: #64748B;
+      --vec-grid: #CBD5E1;
+      --svg-bg: #F8FAFC;
+
+      /* Séries Haven */
+      --data-1: #0F4C81;
+      --data-2: #6D28D9;
+      --data-3: #B45309;
+      --data-4: #64748B;
+      --data-context: #CBD5E1;
+
+      /* Polices */
+      --font-headline: 'Outfit', sans-serif;
+      --font-body: 'Hanken Grotesk', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Échelle typographique — Narrative */
+      --display-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.05rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.45vw, 1.35rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.09375rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Forme & Effets Haven */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+
+      /* Espacements */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Mouvement */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --background: #090E16;
+      --surface-container-low: #111827;
+      --surface-container: #1A2332;
+      --surface-container-high: #243044;
+
+      --on-surface: #F1F5F9;
+      --on-surface-variant: #94A3B8;
+
+      --outline: #334155;
+      --outline-variant: #1E293B;
+
+      --primary: #60A5FA;
+      --on-primary: #090E16;
+      --primary-container: #172554;
+      --on-primary-container: #BFDBFE;
+      --secondary: #A78BFA;
+      --secondary-container: #2E1065;
+      --tertiary: #FBBF24;
+      --tertiary-container: #451A03;
+      --error: #F87171;
+      --on-error: #090E16;
+
+      --positive: #4ADE80;
+      --positive-container: #052E16;
+      --warning: #FBBF24;
+      --focus: #60A5FA;
+
+      --vec-b: #60A5FA;
+      --vec-n: #A78BFA;
+      --vec-e: #FBBF24;
+      --vec-axis: #94A3B8;
+      --vec-grid: #334155;
+      --svg-bg: #0D1520;
+    }
+
+    /* Reset de base */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out);
+    }
+
+    header { position: static !important; }
+
+    /* Barre de progression fine tout en haut */
+    .scroll-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background-color: var(--outline-variant);
+      z-index: 100;
+      pointer-events: none;
+    }
+    .scroll-progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width 80ms linear;
+    }
+
+    /* Header compact avec onglets d'accès rapide */
+    .site-header {
+      background-color: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .brand-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      letter-spacing: 0.02em;
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: 1.05rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .header-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: 0.92rem;
+      text-decoration: none;
+      color: var(--on-surface-variant);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .nav-pill.active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline-variant);
+    }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .theme-btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Conteneur principal */
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typographie Haven */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+    .hero-title {
+      font-size: var(--display-size);
+      margin-bottom: var(--space-sm);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      margin-bottom: var(--space-sm);
+    }
+    .sub-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .label-mono {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.015em;
+    }
+    .lede {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    /* Légende de couleurs vectorielles */
+    .color-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      margin-top: var(--space-md);
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .swatch-b { background-color: var(--vec-b); }
+    .swatch-n { background-color: var(--vec-n); }
+    .swatch-e { background-color: var(--vec-e); }
+
+    /* Section 0 : Réflexe TD 3 en 4 étapes */
+    .reflex-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .reflex-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .reflex-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .reflex-heading {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .reflex-desc {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Séparateurs de sections */
+    .td-section {
+      border-top: var(--hairline);
+      padding-top: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Bandeau données d'exercice */
+    .data-strip {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .data-list {
+      margin: var(--space-sm) 0 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .data-list li {
+      color: var(--on-surface);
+      max-width: 72ch;
+    }
+
+    /* Bloc Question : Côte à côte (Démonstration + Schéma SVG animé) */
+    .question-block {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .question-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .q-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      color: var(--primary);
+    }
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Étapes numérotées et formules */
+    .steps-col {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .step-item {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .step-label {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--primary);
+    }
+    .step-item ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .math-box {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+    }
+    .result-box {
+      background-color: var(--primary-container);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+    }
+    .result-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-primary-container);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .note-tip {
+      background-color: var(--tertiary-container);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.94rem;
+      color: var(--on-surface);
+    }
+    .note-tip strong {
+      color: var(--tertiary);
+    }
+    .note-check {
+      background-color: var(--secondary-container);
+      border-left: 3px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.94rem;
+      color: var(--on-surface);
+    }
+
+    /* Panneau SVG animé */
+    .viz-panel {
+      background-color: var(--svg-bg);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .viz-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: var(--rounded);
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: var(--hairline);
+    }
+    .viz-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 0.75rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .ctrl-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .ctrl-btn.is-playing {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .speed-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 0.5rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .speed-btn.active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .viz-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Contrôle interactif d'angle pour Ex. 2 Q1 */
+    .angle-control {
+      display: grid;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .angle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .angle-slider {
+      width: 100%;
+      accent-color: var(--secondary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+
+    /* Section 3 : Référence rapide & Maîtrise */
+    .ref-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .mastery-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--positive-container);
+      color: var(--positive);
+    }
+    .ref-table-wrap {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow-x: auto;
+    }
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      text-align: left;
+    }
+    .ref-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline);
+      background-color: var(--surface-container);
+    }
+    .ref-table td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      font-size: 0.94rem;
+    }
+    .ref-table tr:last-child td {
+      border-bottom: none;
+    }
+    .ref-table tr:hover td {
+      background-color: var(--surface-container);
+    }
+    .ref-check-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+    }
+    .ref-check-btn.checked {
+      background-color: var(--positive-container);
+      color: var(--positive);
+      border-color: var(--positive);
+      font-weight: 600;
+    }
+    .piege-text {
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+
+    /* Styles SVG internes */
+    .svg-txt {
+      font-family: var(--font-body);
+      fill: var(--on-surface);
+      font-size: 12.5px;
+    }
+    .svg-mono {
+      font-family: var(--font-label);
+      fill: var(--on-surface-variant);
+      font-size: 11px;
+    }
+    .svg-lbl-b {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      fill: var(--vec-b);
+      font-size: 13px;
+    }
+    .svg-lbl-n {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      fill: var(--vec-n);
+      font-size: 13px;
+    }
+    .svg-lbl-e {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      fill: var(--vec-e);
+      font-size: 13px;
+    }
+
+    /* Pied de page sobre */
+    .site-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .reflex-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .reflex-grid {
+        grid-template-columns: 1fr;
+      }
+      .question-block {
+        padding: var(--space-md);
+      }
+      .site-header {
+        padding: var(--space-sm) var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-fill" id="scroll-progress"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="brand-badge">TD N°3</span>
+        <p class="brand-title">Induction électromagnétique</p>
+      </div>
+      <nav class="header-nav" aria-label="Navigation rapide">
+        <a href="#reflexe" class="nav-pill active">Réflexe</a>
+        <a href="#exercice-1" class="nav-pill">Exercice 1</a>
+        <a href="#exercice-2" class="nav-pill">Exercice 2</a>
+        <a href="#reference" class="nav-pill">Fiche express</a>
+        <button type="button" class="theme-btn" id="theme-toggle" onclick="toggleTheme()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" id="theme-icon">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span id="theme-label">Mode nuit</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- SECTION 0 : EN-TÊTE — RÉFLEXE TD N°3 -->
+    <section id="reflexe" aria-labelledby="title-reflexe">
+      <p class="label-mono">Fiches de révision guidées et schémas vectoriels animés</p>
+      <h1 class="headline hero-title" id="title-reflexe">Maîtriser l’induction : <strong>du champ au courant induit</strong></h1>
+      <p class="lede">
+        Chaque question du TD N°3 suit une logique rigoureuse en quatre étapes. Observez les vecteurs animés à droite de chaque démonstration pour fixer l’orientation et les signes.
+      </p>
+
+      <div class="color-legend" aria-label="Code couleur des schémas">
+        <span class="legend-item"><span class="swatch swatch-b"></span> Champ magnétique $\vec{B}$</span>
+        <span class="legend-item"><span class="swatch swatch-n"></span> Normale $\vec{n}$ / Surface $\vec{S}$ / Contour $d\vec{\ell}$</span>
+        <span class="legend-item"><span class="swatch swatch-e"></span> Champ $\vec{E}_m$ / f.é.m. $e$ / Courant $i_{\text{ind}}$</span>
+        <span class="legend-item"><strong>$\otimes$</strong> Entrant dans la page · <strong>$\odot$</strong> Sortant</span>
+      </div>
+
+      <div class="reflex-grid">
+        <article class="reflex-card">
+          <span class="reflex-num">ÉTAPE 01</span>
+          <h2 class="reflex-heading">Repère &amp; sens positif</h2>
+          <p class="reflex-desc">Choisir les coordonnées adaptées (cylindriques ou inclinées) et fixer le sens de parcours du circuit.</p>
+        </article>
+        <article class="reflex-card">
+          <span class="reflex-num">ÉTAPE 02</span>
+          <h2 class="reflex-heading">Champ $\vec{B}(t)$ ou géométrie</h2>
+          <p class="reflex-desc">Calculer $\vec{B}$ (Biot-Savart) ou poser les vecteurs $\vec{B}$ et $\vec{S}$ avec leur angle exact.</p>
+        </article>
+        <article class="reflex-card">
+          <span class="reflex-num">ÉTAPE 03</span>
+          <h2 class="reflex-heading">Flux $\Phi(t)$ ou circulation</h2>
+          <p class="reflex-desc">Intégrer $\Phi = \iint \vec{B}\cdot d\vec{S}$ ou calculer directement $e(t) = \oint \vec{E}_m\cdot d\vec{\ell}$.</p>
+        </article>
+        <article class="reflex-card">
+          <span class="reflex-num">ÉTAPE 04</span>
+          <h2 class="reflex-heading">Faraday, Ohm &amp; Lenz</h2>
+          <p class="reflex-desc">Appliquer $e = -\dfrac{d\Phi}{dt}$, puis $i_{\text{ind}} = \dfrac{e}{R}$ et vérifier le sens réel d’opposition.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 1 : EXERCICE 1 -->
+    <section id="exercice-1" class="td-section" aria-labelledby="title-ex1">
+      <div>
+        <span class="label-mono">EXERCICE 1 — COORDONNÉES CYLINDRIQUES $(r, \theta, z)$</span>
+        <h2 class="headline section-title" id="title-ex1">Fil rectiligne infini et <strong>boucle carrée $ABCD$</strong></h2>
+      </div>
+
+      <div class="data-strip">
+        <strong class="sub-title">Données et repérage du problème</strong>
+        <ul class="data-list">
+          <li>Fil infini suivant l’axe $Oz$, parcouru par un courant alternatif $i(t) = I_0 \cos(\omega t)$.</li>
+          <li>Base cylindrique directe $(\vec{e}_r, \vec{e}_\theta, \vec{e}_z)$ : $H$ est la projection orthogonale de $M$ sur le fil ($HM = r$), $P$ est un point courant du fil ($HP = z$), avec $d\vec{\ell} = dz\,\vec{e}_z$.</li>
+          <li>Boucle carrée $ABCD$ de côté $a$ et résistance $R$, orientée dans le sens horaire $A \to B \to C \to D \to A$ : côté proche $DA$ à $r = d$, côté loin $BC$ à $r = d + a$.</li>
+        </ul>
+      </div>
+
+      <!-- Q1 -->
+      <article class="question-block" id="ex1-q1">
+        <div class="question-header">
+          <h3 class="sub-title">1. Champ magnétique $\vec{B}(M, t)$ par la loi de Biot et Savart</h3>
+          <span class="q-tag">Ex. 1 · Q1</span>
+        </div>
+        <div class="split-layout">
+          <div class="steps-col">
+            <div class="step-item">
+              <span class="step-label">1. Élément différentiel de Biot et Savart</span>
+              <div class="math-box">$$d\vec{B}(M, t) = \frac{\mu_0}{4\pi} \frac{i(t)\,d\vec{\ell} \wedge \overrightarrow{PM}}{PM^3}$$</div>
+              <ul>
+                <li>$d\vec{\ell} = dz\,\vec{e}_z$ et $\overrightarrow{PM} = \overrightarrow{PH} + \overrightarrow{HM} = -z\,\vec{e}_z + r\,\vec{e}_r$.</li>
+                <li>Distance : $PM = \sqrt{r^2 + z^2}$.</li>
+                <li>Produit vectoriel : $d\vec{\ell} \wedge \overrightarrow{PM} = (dz\,\vec{e}_z) \wedge (-z\,\vec{e}_z + r\,\vec{e}_r) = r\,dz\,\vec{e}_\theta$ car $\vec{e}_z \wedge \vec{e}_r = \vec{e}_\theta$.</li>
+              </ul>
+            </div>
+            <div class="step-item">
+              <span class="step-label">2. Intégration par changement de variable</span>
+              <div class="math-box">$$\vec{B}(M, t) = \frac{\mu_0 i(t)\,r}{4\pi}\,\vec{e}_\theta \int_{-\infty}^{+\infty} \frac{dz}{(r^2 + z^2)^{3/2}}$$</div>
+              <ul>
+                <li>On pose $z = r\tan\alpha \implies dz = \dfrac{r}{\cos^2\alpha}\,d\alpha$ et $(r^2+z^2)^{3/2} = \dfrac{r^3}{\cos^3\alpha}$.</li>
+                <li>Bornes : $z \to \pm\infty \implies \alpha \to \pm\dfrac{\pi}{2}$.</li>
+                <li>$\displaystyle\int_{-\infty}^{+\infty} \frac{dz}{(r^2+z^2)^{3/2}} = \frac{1}{r^2}\int_{-\pi/2}^{+\pi/2}\cos\alpha\,d\alpha = \frac{1}{r^2}\Big[\sin\alpha\Big]_{-\pi/2}^{+\pi/2} = \frac{2}{r^2}$.</li>
+              </ul>
+            </div>
+            <div class="result-box">
+              <span class="result-label">Résultat</span>
+              $$\vec{B}(M, t) = \frac{\mu_0 i(t)}{2\pi r}\,\vec{e}_\theta = \frac{\mu_0 I_0 \cos(\omega t)}{2\pi r}\,\vec{e}_\theta$$
+            </div>
+            <div class="note-tip">
+              <strong>Rappel rapide :</strong> le théorème d’Ampère sur un cercle de rayon $r$ donne immédiatement $B\cdot(2\pi r) = \mu_0 i(t)$.
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <svg id="svg-ex1-q1" class="viz-svg" viewBox="0 0 460 300" role="img" aria-label="Schéma Biot et Savart pour un fil rectiligne infini">
+              <defs>
+                <marker id="arr-b-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-b)"/>
+                </marker>
+                <marker id="arr-n-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-n)"/>
+                </marker>
+                <marker id="arr-e-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-e)"/>
+                </marker>
+                <marker id="arr-ax-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-axis)"/>
+                </marker>
+              </defs>
+              <!-- Fil infini Oz -->
+              <line x1="115" y1="275" x2="115" y2="25" stroke="var(--vec-axis)" stroke-width="2.5" marker-end="url(#arr-ax-1)"/>
+              <text x="124" y="34" class="svg-txt">Oz (fil infini)</text>
+              <text x="20" y="44" class="svg-lbl-b" id="q1-i-lbl">i(t) &gt; 0</text>
+              <line x1="95" y1="56" x2="95" y2="26" stroke="var(--vec-b)" stroke-width="2.5" marker-end="url(#arr-b-1)" id="q1-i-arr"/>
+
+              <!-- Segment HM = r -->
+              <line x1="115" y1="160" x2="325" y2="160" stroke="var(--vec-axis)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr-ax-1)"/>
+              <circle cx="115" cy="160" r="3.5" fill="var(--on-surface)"/>
+              <text x="95" y="164" class="svg-txt">H</text>
+              <text x="215" y="176" class="svg-mono">r = HM</text>
+              <text x="332" y="177" class="svg-mono">e_r</text>
+
+              <!-- Point P mobile et vecteur PM -->
+              <line x1="115" y1="94" x2="325" y2="160" stroke="var(--vec-n)" stroke-width="2" marker-end="url(#arr-n-1)" id="q1-pm-line"/>
+              <line x1="115" y1="94" x2="115" y2="70" stroke="var(--vec-e)" stroke-width="3.5" marker-end="url(#arr-e-1)" id="q1-dl-line"/>
+              <circle cx="115" cy="94" r="4.5" fill="var(--vec-e)" id="q1-p-dot"/>
+              <text x="74" y="98" class="svg-lbl-e" id="q1-p-lbl">P(z)</text>
+              <text x="16" y="82" class="svg-lbl-e" id="q1-dl-lbl">dℓ = dz e_z</text>
+              <text x="210" y="108" class="svg-lbl-n" id="q1-pm-lbl">PM</text>
+
+              <!-- Angle alpha en M -->
+              <path d="M 285 160 A 40 40 0 0 1 288 145" fill="none" stroke="var(--vec-n)" stroke-width="1.6" id="q1-alpha-arc"/>
+              <text x="266" y="148" class="svg-lbl-n" id="q1-alpha-lbl">α</text>
+
+              <!-- Point M et symbole B(M,t) -->
+              <circle cx="325" cy="160" r="4" fill="var(--on-surface)"/>
+              <text x="322" y="145" class="svg-txt">M</text>
+              <g id="q1-b-sym" transform="translate(382, 160)">
+                <circle cx="0" cy="0" r="16" fill="var(--primary-container)" stroke="var(--vec-b)" stroke-width="2"/>
+                <g id="q1-b-cross">
+                  <line x1="-9" y1="-9" x2="9" y2="9" stroke="var(--vec-b)" stroke-width="2"/>
+                  <line x1="-9" y1="9" x2="9" y2="-9" stroke="var(--vec-b)" stroke-width="2"/>
+                </g>
+                <circle id="q1-b-dot" cx="0" cy="0" r="4" fill="var(--vec-b)" opacity="0"/>
+              </g>
+              <text x="348" y="196" class="svg-lbl-b" id="q1-b-lbl">B(M,t) ⊗</text>
+
+              <!-- Readout bas -->
+              <rect x="20" y="256" width="420" height="30" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <text x="32" y="275" class="svg-mono" id="q1-readout">z = r tan(α) | cos(ωt) = +1.00 → B suivant +e_θ (⊗)</text>
+            </svg>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button type="button" class="ctrl-btn is-playing" id="btn-play-ex1-q1" onclick="toggleAnim('ex1-q1')">Pause</button>
+                <button type="button" class="ctrl-btn" onclick="resetAnim('ex1-q1')">Reset</button>
+              </div>
+              <div class="speed-group" role="group" aria-label="Vitesse d'animation">
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q1', 0.5, this)">0.5×</button>
+                <button type="button" class="speed-btn active" onclick="setSpeed('ex1-q1', 1, this)">1×</button>
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q1', 1.5, this)">1.5×</button>
+              </div>
+            </div>
+            <p class="viz-caption">Le point $P$ balaie le fil de $-\infty$ à $+\infty$ tandis que $\vec{B}(M,t)$ alterne entre entrant ($\otimes$) et sortant ($\odot$) selon $\cos(\omega t)$.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Q2a -->
+      <article class="question-block" id="ex1-q2a">
+        <div class="question-header">
+          <h3 class="sub-title">2.a) Champ électromoteur $\vec{E}_m(M, t)$ par le potentiel vecteur $\vec{A}$</h3>
+          <span class="q-tag">Ex. 1 · Q2a</span>
+        </div>
+        <div class="split-layout">
+          <div class="steps-col">
+            <div class="step-item">
+              <span class="step-label">1. Symétrie du potentiel vecteur $\vec{A}$</span>
+              <ul>
+                <li>Le courant est suivant $\vec{e}_z \implies \vec{A} = A_z(r, t)\,\vec{e}_z$.</li>
+                <li>En coordonnées cylindriques : $\overrightarrow{\text{rot}}\,\vec{A} = -\dfrac{\partial A_z}{\partial r}\,\vec{e}_\theta = B_\theta\,\vec{e}_\theta$.</li>
+              </ul>
+            </div>
+            <div class="step-item">
+              <span class="step-label">2. Intégration radiale et condition de jauge</span>
+              <div class="math-box">$$\frac{\partial A_z}{\partial r} = -\frac{\mu_0 I_0 \cos(\omega t)}{2\pi r} \implies A_z(r, t) = -\frac{\mu_0 I_0 \cos(\omega t)}{2\pi}\ln(r) + C_1$$</div>
+              <ul>
+                <li>Condition de jauge : on choisit $r_0$ tel que $A_z(r_0, t) = 0 \implies C_1 = \dfrac{\mu_0 I_0 \cos(\omega t)}{2\pi}\ln(r_0)$.</li>
+                <li>D’où : $A_z(r, t) = -\dfrac{\mu_0 I_0 \cos(\omega t)}{2\pi}\ln\!\left(\dfrac{r}{r_0}\right)$.</li>
+              </ul>
+            </div>
+            <div class="step-item">
+              <span class="step-label">3. Dérivation temporelle</span>
+              <div class="result-box">
+                <span class="result-label">Résultat ($\vec{E}_m = -\partial\vec{A}/\partial t$)</span>
+                $$\vec{E}_m(M, t) = -\frac{\mu_0 \omega I_0 \sin(\omega t)}{2\pi}\ln\!\left(\frac{r}{r_0}\right)\vec{e}_z = \frac{\mu_0 \omega I_0 \sin(\omega t)}{2\pi}\ln\!\left(\frac{r_0}{r}\right)\vec{e}_z$$
+              </div>
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <svg id="svg-ex1-q2a" class="viz-svg" viewBox="0 0 460 300" role="img" aria-label="Potentiel vecteur A et champ électromoteur Em avec jauge r0">
+              <defs>
+                <marker id="arr-b-2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-b)"/>
+                </marker>
+                <marker id="arr-e-2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-e)"/>
+                </marker>
+                <marker id="arr-ax-2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-axis)"/>
+                </marker>
+              </defs>
+              <!-- Fil Oz -->
+              <line x1="70" y1="250" x2="70" y2="30" stroke="var(--vec-axis)" stroke-width="2.5" marker-end="url(#arr-ax-2a)"/>
+              <text x="78" y="38" class="svg-txt">Oz</text>
+              <!-- Axe r -->
+              <line x1="70" y1="150" x2="430" y2="150" stroke="var(--vec-axis)" stroke-width="1.5" marker-end="url(#arr-ax-2a)"/>
+              <text x="418" y="166" class="svg-mono">r</text>
+
+              <!-- Ligne de jauge r0 -->
+              <line x1="250" y1="45" x2="250" y2="242" stroke="var(--vec-n)" stroke-width="1.8" stroke-dasharray="5 4"/>
+              <circle cx="250" cy="150" r="4" fill="var(--vec-n)"/>
+              <text x="218" y="38" class="svg-lbl-n">Jauge r₀ (A_z = 0)</text>
+
+              <!-- Symbole B entre r=0 et r=r0 -->
+              <g id="q2a-b-sym" transform="translate(112, 70)">
+                <circle cx="0" cy="0" r="12" fill="var(--primary-container)" stroke="var(--vec-b)" stroke-width="1.8"/>
+                <g id="q2a-b-cross">
+                  <line x1="-6" y1="-6" x2="6" y2="6" stroke="var(--vec-b)" stroke-width="1.8"/>
+                  <line x1="-6" y1="6" x2="6" y2="-6" stroke="var(--vec-b)" stroke-width="1.8"/>
+                </g>
+                <circle id="q2a-b-dot" cx="0" cy="0" r="3.5" fill="var(--vec-b)" opacity="0"/>
+              </g>
+              <text x="130" y="74" class="svg-lbl-b" id="q2a-b-lbl">B(t) ∝ cos(ωt)</text>
+
+              <!-- Vecteur Em à r1 < r0 -->
+              <line x1="160" y1="150" x2="160" y2="85" stroke="var(--vec-e)" stroke-width="3" marker-end="url(#arr-e-2a)" id="q2a-e1"/>
+              <text x="128" y="170" class="svg-mono">r₁ &lt; r₀</text>
+              <text x="168" y="102" class="svg-lbl-e" id="q2a-e1-lbl">E_m(r₁)</text>
+
+              <!-- Vecteur Em à r2 > r0 (signe opposé) -->
+              <line x1="350" y1="150" x2="350" y2="205" stroke="var(--vec-e)" stroke-width="3" marker-end="url(#arr-e-2a)" id="q2a-e2"/>
+              <text x="322" y="140" class="svg-mono">r₂ &gt; r₀</text>
+              <text x="358" y="198" class="svg-lbl-e" id="q2a-e2-lbl">E_m(r₂)</text>
+
+              <!-- Readout bas -->
+              <rect x="20" y="256" width="420" height="30" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <text x="30" y="275" class="svg-mono" id="q2a-readout">sin(ωt) = 0.00 | Quadrature : E_m ∝ sin(ωt) alors que B ∝ cos(ωt)</text>
+            </svg>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button type="button" class="ctrl-btn is-playing" id="btn-play-ex1-q2a" onclick="toggleAnim('ex1-q2a')">Pause</button>
+                <button type="button" class="ctrl-btn" onclick="resetAnim('ex1-q2a')">Reset</button>
+              </div>
+              <div class="speed-group" role="group" aria-label="Vitesse d'animation">
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q2a', 0.5, this)">0.5×</button>
+                <button type="button" class="speed-btn active" onclick="setSpeed('ex1-q2a', 1, this)">1×</button>
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q2a', 1.5, this)">1.5×</button>
+              </div>
+            </div>
+            <p class="viz-caption">La jauge $r_0$ fixe le rayon où $A_z$ et $E_z$ s’annulent ; de part et d’autre de $r_0$, $\ln(r_0/r)$ change de signe.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Q2b -->
+      <article class="question-block" id="ex1-q2b">
+        <div class="question-header">
+          <h3 class="sub-title">2.b) Champ électromoteur $\vec{E}_m(M, t)$ par l’équation de Maxwell-Faraday</h3>
+          <span class="q-tag">Ex. 1 · Q2b</span>
+        </div>
+        <div class="split-layout">
+          <div class="steps-col">
+            <div class="step-item">
+              <span class="step-label">1. Équation locale de Maxwell-Faraday</span>
+              <div class="math-box">$$\overrightarrow{\text{rot}}\,\vec{E}_m = -\frac{\partial\vec{B}}{\partial t}$$</div>
+              <ul>
+                <li>Dérivée temporelle : $-\dfrac{\partial\vec{B}}{\partial t} = \dfrac{\mu_0 \omega I_0 \sin(\omega t)}{2\pi r}\,\vec{e}_\theta$.</li>
+                <li>Par symétrie, $\vec{E}_m = E_z(r, t)\,\vec{e}_z$, donc $\overrightarrow{\text{rot}}\,\vec{E}_m = -\dfrac{\partial E_z}{\partial r}\,\vec{e}_\theta$.</li>
+              </ul>
+            </div>
+            <div class="step-item">
+              <span class="step-label">2. Identification et intégration</span>
+              <div class="math-box">$$-\frac{\partial E_z}{\partial r} = \frac{\mu_0 \omega I_0 \sin(\omega t)}{2\pi r} \implies E_z(r, t) = -\frac{\mu_0 \omega I_0 \sin(\omega t)}{2\pi}\ln(r) + C_2$$</div>
+              <ul>
+                <li>Avec $E_z(r_0, t) = 0 \implies C_2 = \dfrac{\mu_0 \omega I_0 \sin(\omega t)}{2\pi}\ln(r_0)$.</li>
+              </ul>
+            </div>
+            <div class="result-box">
+              <span class="result-label">Résultat (cohérence avec 2.a)</span>
+              $$\vec{E}_m(M, t) = \frac{\mu_0 \omega I_0 \sin(\omega t)}{2\pi}\ln\!\left(\frac{r_0}{r}\right)\vec{e}_z$$
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <svg id="svg-ex1-q2b" class="viz-svg" viewBox="0 0 460 300" role="img" aria-label="Cohérence locale rot Em = -dB/dt">
+              <defs>
+                <marker id="arr-e-2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-e)"/>
+                </marker>
+                <marker id="arr-n-2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-n)"/>
+                </marker>
+                <marker id="arr-ax-2b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-axis)"/>
+                </marker>
+              </defs>
+              <!-- Fil Oz -->
+              <line x1="75" y1="245" x2="75" y2="30" stroke="var(--vec-axis)" stroke-width="2.5" marker-end="url(#arr-ax-2b)"/>
+              <text x="83" y="38" class="svg-txt">Oz</text>
+              <line x1="75" y1="215" x2="415" y2="215" stroke="var(--vec-axis)" stroke-width="1.4" marker-end="url(#arr-ax-2b)"/>
+              <text x="404" y="232" class="svg-mono">r</text>
+
+              <!-- Élément de boucle dr x dz -->
+              <rect x="175" y="75" width="145" height="105" fill="var(--primary-container)" fill-opacity="0.45" stroke="var(--vec-n)" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <text x="234" y="200" class="svg-mono">r → r + dr</text>
+
+              <!-- Symbole -dB/dt au centre -->
+              <g id="q2b-db-sym" transform="translate(248, 128)">
+                <circle cx="0" cy="0" r="15" fill="var(--surface-container-low)" stroke="var(--vec-b)" stroke-width="2"/>
+                <g id="q2b-db-cross">
+                  <line x1="-8" y1="-8" x2="8" y2="8" stroke="var(--vec-b)" stroke-width="2"/>
+                  <line x1="-8" y1="8" x2="8" y2="-8" stroke="var(--vec-b)" stroke-width="2"/>
+                </g>
+                <circle id="q2b-db-dot" cx="0" cy="0" r="4" fill="var(--vec-b)" opacity="0"/>
+              </g>
+              <text x="195" y="64" class="svg-lbl-b" id="q2b-db-lbl">−∂B/∂t ∝ 1/r</text>
+
+              <!-- Flèche de circulation rot Em -->
+              <path d="M 222 128 A 26 26 0 1 1 248 154" fill="none" stroke="var(--vec-n)" stroke-width="1.8" marker-end="url(#arr-n-2b)"/>
+
+              <!-- Em(r) grand et Em(r+dr) plus petit -->
+              <line x1="175" y1="168" x2="175" y2="85" stroke="var(--vec-e)" stroke-width="3.2" marker-end="url(#arr-e-2b)" id="q2b-e-near"/>
+              <text x="106" y="128" class="svg-lbl-e">E_z(r)</text>
+              <line x1="320" y1="152" x2="320" y2="105" stroke="var(--vec-e)" stroke-width="2.5" marker-end="url(#arr-e-2b)" id="q2b-e-far"/>
+              <text x="330" y="128" class="svg-lbl-e">E_z(r+dr)</text>
+
+              <!-- Readout bas -->
+              <rect x="20" y="256" width="420" height="30" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <text x="30" y="275" class="svg-mono" id="q2b-readout">rot(E_m) = (−∂E_z/∂r) e_θ = −∂B/∂t → E_m identique à Q2a</text>
+            </svg>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button type="button" class="ctrl-btn is-playing" id="btn-play-ex1-q2b" onclick="toggleAnim('ex1-q2b')">Pause</button>
+                <button type="button" class="ctrl-btn" onclick="resetAnim('ex1-q2b')">Reset</button>
+              </div>
+              <div class="speed-group" role="group" aria-label="Vitesse d'animation">
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q2b', 0.5, this)">0.5×</button>
+                <button type="button" class="speed-btn active" onclick="setSpeed('ex1-q2b', 1, this)">1×</button>
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q2b', 1.5, this)">1.5×</button>
+              </div>
+            </div>
+            <p class="viz-caption">La variation radiale de $E_z(r)$ crée un rotationnel non nul qui compense exactement $-\partial\vec{B}/\partial t$.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Q3c -->
+      <article class="question-block" id="ex1-q3c">
+        <div class="question-header">
+          <h3 class="sub-title">3.c) Force électromotrice $e(t)$ à partir de $\vec{E}_m$ sur $ABCD$</h3>
+          <span class="q-tag">Ex. 1 · Q3c</span>
+        </div>
+        <div class="split-layout">
+          <div class="steps-col">
+            <div class="step-item">
+              <span class="step-label">1. Décomposition de la circulation sur $A\to B\to C\to D\to A$</span>
+              <div class="math-box">$$e(t) = \oint_{ABCD} \vec{E}_m \cdot d\vec{\ell}$$</div>
+              <ul>
+                <li>Côtés horizontaux $AB$ et $CD$ : $\vec{E}_m \parallel \vec{e}_z$ et $d\vec{\ell} \parallel \vec{e}_r \implies \vec{E}_m \perp d\vec{\ell} \implies$ intégrales nulles.</li>
+                <li>Côté loin $BC$ ($r = d+a$) : $d\vec{\ell} = -dz\,\vec{e}_z$.</li>
+                <li>Côté proche $DA$ ($r = d$) : $d\vec{\ell} = +dz\,\vec{e}_z$.</li>
+              </ul>
+            </div>
+            <div class="step-item">
+              <span class="step-label">2. Calcul et élimination de $r_0$</span>
+              <div class="math-box">$$e(t) = -\int_0^a E_z(d+a)\,dz + \int_0^a E_z(d)\,dz = \frac{\mu_0 \omega a I_0 \sin(\omega t)}{2\pi}\left[\ln\!\left(\frac{d+a}{r_0}\right) - \ln\!\left(\frac{d}{r_0}\right)\right]$$</div>
+              <div class="result-box">
+                <span class="result-label">Résultat ($\ln X - \ln Y = \ln(X/Y)$)</span>
+                $$e(t) = \frac{\mu_0 \omega a I_0}{2\pi}\ln\!\left(\frac{d+a}{d}\right)\sin(\omega t)$$
+              </div>
+            </div>
+            <div class="note-check">
+              <strong>Point clé :</strong> la constante de jauge arbitraire $r_0$ disparaît lors de la différence sur une boucle fermée.
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <svg id="svg-ex1-q3c" class="viz-svg" viewBox="0 0 460 300" role="img" aria-label="Circulation de Em sur la boucle carrée ABCD">
+              <defs>
+                <marker id="arr-e-3c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-e)"/>
+                </marker>
+                <marker id="arr-n-3c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-n)"/>
+                </marker>
+                <marker id="arr-ax-3c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-axis)"/>
+                </marker>
+              </defs>
+              <!-- Fil Oz -->
+              <line x1="75" y1="245" x2="75" y2="28" stroke="var(--vec-axis)" stroke-width="2.5" marker-end="url(#arr-ax-3c)"/>
+              <text x="83" y="36" class="svg-txt">Oz</text>
+              <!-- Distance d -->
+              <line x1="75" y1="215" x2="180" y2="215" stroke="var(--vec-axis)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <text x="122" y="230" class="svg-mono">d</text>
+              <text x="252" y="234" class="svg-mono">d + a</text>
+
+              <!-- Boucle ABCD -->
+              <rect x="180" y="65" width="150" height="150" fill="none" stroke="var(--vec-n)" stroke-width="2.2"/>
+              <text x="164" y="58" class="svg-lbl-n">A</text>
+              <text x="336" y="58" class="svg-lbl-n">B</text>
+              <text x="336" y="226" class="svg-lbl-n">C</text>
+              <text x="164" y="226" class="svg-lbl-n">D</text>
+
+              <!-- Flèches de sens horaire sur les côtés -->
+              <line x1="235" y1="65" x2="275" y2="65" stroke="var(--vec-n)" stroke-width="2.2" marker-end="url(#arr-n-3c)"/>
+              <line x1="330" y1="120" x2="330" y2="160" stroke="var(--vec-n)" stroke-width="2.2" marker-end="url(#arr-n-3c)"/>
+              <line x1="275" y1="215" x2="235" y2="215" stroke="var(--vec-n)" stroke-width="2.2" marker-end="url(#arr-n-3c)"/>
+              <line x1="180" y1="160" x2="180" y2="120" stroke="var(--vec-n)" stroke-width="2.2" marker-end="url(#arr-n-3c)"/>
+
+              <!-- Vecteurs Em sur DA (fort) et BC (faible) -->
+              <line x1="150" y1="175" x2="150" y2="100" stroke="var(--vec-e)" stroke-width="3" marker-end="url(#arr-e-3c)"/>
+              <text x="100" y="142" class="svg-lbl-e">E_m(d)</text>
+              <line x1="365" y1="162" x2="365" y2="115" stroke="var(--vec-e)" stroke-width="2.2" marker-end="url(#arr-e-3c)"/>
+              <text x="374" y="142" class="svg-lbl-e">E_m(d+a)</text>
+
+              <!-- Point mobile dℓ -->
+              <circle cx="180" cy="65" r="5.5" fill="var(--vec-e)" id="q3c-cursor"/>
+              <line x1="180" y1="65" x2="208" y2="65" stroke="var(--vec-e)" stroke-width="2.5" marker-end="url(#arr-e-3c)" id="q3c-dl"/>
+
+              <!-- Readout bas -->
+              <rect x="20" y="256" width="420" height="30" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <text x="30" y="275" class="svg-mono" id="q3c-readout">Côté AB : E_m ⊥ dℓ → contribution nulle</text>
+            </svg>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button type="button" class="ctrl-btn is-playing" id="btn-play-ex1-q3c" onclick="toggleAnim('ex1-q3c')">Pause</button>
+                <button type="button" class="ctrl-btn" onclick="resetAnim('ex1-q3c')">Reset</button>
+              </div>
+              <div class="speed-group" role="group" aria-label="Vitesse d'animation">
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q3c', 0.5, this)">0.5×</button>
+                <button type="button" class="speed-btn active" onclick="setSpeed('ex1-q3c', 1, this)">1×</button>
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q3c', 1.5, this)">1.5×</button>
+              </div>
+            </div>
+            <p class="viz-caption">Le mobile suit $A \to B \to C \to D \to A$ : seuls les côtés verticaux $BC$ et $DA$ contribuent à la circulation.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Q3d -->
+      <article class="question-block" id="ex1-q3d">
+        <div class="question-header">
+          <h3 class="sub-title">3.d) Force électromotrice $e(t)$ par le flux magnétique $\Phi(t)$</h3>
+          <span class="q-tag">Ex. 1 · Q3d</span>
+        </div>
+        <div class="split-layout">
+          <div class="steps-col">
+            <div class="step-item">
+              <span class="step-label">1. Calcul du flux $\Phi(t)$</span>
+              <ul>
+                <li>Par la règle de la main droite sur $A\to B\to C\to D\to A$, le vecteur surface est entrant : $d\vec{S} = dr\,dz\,\vec{e}_\theta$.</li>
+                <li>Bornes : $z \in [0, a]$ et $r \in [d, d+a]$.</li>
+              </ul>
+              <div class="math-box">$$\Phi(t) = \iint_{ABCD} \vec{B}\cdot d\vec{S} = \frac{\mu_0 I_0 \cos(\omega t)}{2\pi} \int_0^a dz \int_d^{d+a}\frac{dr}{r} = \frac{\mu_0 I_0 a \cos(\omega t)}{2\pi}\ln\!\left(\frac{d+a}{d}\right)$$</div>
+            </div>
+            <div class="step-item">
+              <span class="step-label">2. Loi de Faraday</span>
+              <div class="math-box">$$e(t) = -\frac{d\Phi}{dt} = -\frac{\mu_0 I_0 a}{2\pi}\ln\!\left(\frac{d+a}{d}\right)\big(-\omega\sin(\omega t)\big)$$</div>
+              <div class="result-box">
+                <span class="result-label">Résultat (identique à 3.c)</span>
+                $$e(t) = \frac{\mu_0 \omega a I_0}{2\pi}\ln\!\left(\frac{d+a}{d}\right)\sin(\omega t)$$
+              </div>
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <svg id="svg-ex1-q3d" class="viz-svg" viewBox="0 0 460 300" role="img" aria-label="Flux Phi(t) décroissant en 1/r et f.é.m. e(t) = -dPhi/dt">
+              <defs>
+                <marker id="arr-ax-3d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-axis)"/>
+                </marker>
+              </defs>
+              <!-- Fil Oz -->
+              <line x1="48" y1="230" x2="48" y2="32" stroke="var(--vec-axis)" stroke-width="2.2" marker-end="url(#arr-ax-3d)"/>
+              <text x="54" y="40" class="svg-txt">Oz</text>
+
+              <!-- Surface ABCD avec densité de B en 1/r -->
+              <rect x="108" y="62" width="136" height="136" fill="var(--secondary-container)" fill-opacity="0.7" stroke="var(--vec-n)" stroke-width="2"/>
+              <text x="95" y="56" class="svg-lbl-n">A</text>
+              <text x="248" y="56" class="svg-lbl-n">B</text>
+              <text x="248" y="210" class="svg-lbl-n">C</text>
+              <text x="95" y="210" class="svg-lbl-n">D</text>
+              <text x="148" y="220" class="svg-mono">B ∝ 1/r</text>
+
+              <!-- Grille de B (plus grande à gauche r=d, plus petite à droite r=d+a) -->
+              <g id="q3d-flux-grid" stroke="var(--vec-b)" fill="none" stroke-width="1.6">
+                <circle cx="132" cy="94" r="9"/><line x1="127" y1="89" x2="137" y2="99"/><line x1="127" y1="99" x2="137" y2="89"/>
+                <circle cx="132" cy="130" r="9"/><line x1="127" y1="125" x2="137" y2="135"/><line x1="127" y1="135" x2="137" y2="125"/>
+                <circle cx="132" cy="166" r="9"/><line x1="127" y1="161" x2="137" y2="171"/><line x1="127" y1="171" x2="137" y2="161"/>
+
+                <circle cx="176" cy="94" r="6.5"/><line x1="172" y1="90" x2="180" y2="98"/><line x1="172" y1="98" x2="180" y2="90"/>
+                <circle cx="176" cy="166" r="6.5"/><line x1="172" y1="162" x2="180" y2="170"/><line x1="172" y1="170" x2="180" y2="162"/>
+
+                <circle cx="218" cy="94" r="4.5"/><line x1="215" y1="91" x2="221" y2="97"/><line x1="215" y1="97" x2="221" y2="91"/>
+                <circle cx="218" cy="130" r="4.5"/><line x1="215" y1="127" x2="221" y2="133"/><line x1="215" y1="133" x2="221" y2="127"/>
+                <circle cx="218" cy="166" r="4.5"/><line x1="215" y1="163" x2="221" y2="169"/><line x1="215" y1="169" x2="221" y2="163"/>
+              </g>
+              <!-- Normale dS au centre -->
+              <circle cx="176" cy="130" r="10" fill="var(--surface-container-low)" stroke="var(--vec-n)" stroke-width="2"/>
+              <line x1="171" y1="125" x2="181" y2="135" stroke="var(--vec-n)" stroke-width="2"/>
+              <line x1="171" y1="135" x2="181" y2="125" stroke="var(--vec-n)" stroke-width="2"/>
+              <text x="190" y="134" class="svg-lbl-n">dS ⊗</text>
+
+              <!-- Graphe temporel Phi(t) et e(t) à droite -->
+              <rect x="274" y="48" width="168" height="162" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <line x1="286" y1="130" x2="432" y2="130" stroke="var(--outline)" stroke-width="1"/>
+              <text x="284" y="66" class="svg-lbl-n">Φ(t) ∝ cos(ωt)</text>
+              <text x="284" y="83" class="svg-lbl-e">e(t) ∝ sin(ωt)</text>
+              <path id="q3d-wave-phi" fill="none" stroke="var(--vec-n)" stroke-width="2" d="M 288 94 Q 324 94 360 166 T 430 94"/>
+              <path id="q3d-wave-e" fill="none" stroke="var(--vec-e)" stroke-width="2" stroke-dasharray="4 2" d="M 288 130 Q 324 94 360 130 T 430 130"/>
+              <circle cx="288" cy="94" r="4.5" fill="var(--vec-n)" id="q3d-dot-phi"/>
+              <circle cx="288" cy="130" r="4.5" fill="var(--vec-e)" id="q3d-dot-e"/>
+
+              <!-- Readout bas -->
+              <rect x="20" y="256" width="420" height="30" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <text x="30" y="275" class="svg-mono" id="q3d-readout">Φ(t) = +1.00 Φ₀ | e(t) = −dΦ/dt = 0.00 e₀</text>
+            </svg>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button type="button" class="ctrl-btn is-playing" id="btn-play-ex1-q3d" onclick="toggleAnim('ex1-q3d')">Pause</button>
+                <button type="button" class="ctrl-btn" onclick="resetAnim('ex1-q3d')">Reset</button>
+              </div>
+              <div class="speed-group" role="group" aria-label="Vitesse d'animation">
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q3d', 0.5, this)">0.5×</button>
+                <button type="button" class="speed-btn active" onclick="setSpeed('ex1-q3d', 1, this)">1×</button>
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q3d', 1.5, this)">1.5×</button>
+              </div>
+            </div>
+            <p class="viz-caption">Le flux intègre $\frac{1}{r}$ entre $d$ et $d+a$ ; sa dérivée temporelle redonne exactement $e(t)$ de la question 3.c.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Q4 -->
+      <article class="question-block" id="ex1-q4">
+        <div class="question-header">
+          <h3 class="sub-title">4. Courant induit $i_{\text{ind}}(t)$ dans la boucle</h3>
+          <span class="q-tag">Ex. 1 · Q4</span>
+        </div>
+        <div class="split-layout">
+          <div class="steps-col">
+            <div class="step-item">
+              <span class="step-label">Application de la loi d’Ohm</span>
+              <p>La boucle possède une résistance totale $R$, d’où $e(t) = R\,i_{\text{ind}}(t)$ :</p>
+              <div class="result-box">
+                <span class="result-label">Résultat</span>
+                $$i_{\text{ind}}(t) = \frac{e(t)}{R} = \frac{\mu_0 \omega a I_0}{2\pi R}\ln\!\left(\frac{d+a}{d}\right)\sin(\omega t)$$
+              </div>
+            </div>
+            <div class="note-tip">
+              <strong>Interprétation physique :</strong> quand $\sin(\omega t) &gt; 0$, $i_{\text{ind}}(t) &gt; 0$ circule dans le sens horaire ($A\to B\to C\to D\to A$) ; quand $\sin(\omega t) &lt; 0$, il s’inverse.
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <svg id="svg-ex1-q4" class="viz-svg" viewBox="0 0 460 300" role="img" aria-label="Courant induit alternatif dans la boucle avec résistance R">
+              <defs>
+                <marker id="arr-e-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-e)"/>
+                </marker>
+                <marker id="arr-ax-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-axis)"/>
+                </marker>
+              </defs>
+              <!-- Fil Oz -->
+              <line x1="72" y1="240" x2="72" y2="30" stroke="var(--vec-axis)" stroke-width="2.2" marker-end="url(#arr-ax-4)"/>
+              <text x="80" y="38" class="svg-txt">Oz</text>
+
+              <!-- Boucle ABCD + Résistance R sur AB -->
+              <rect x="165" y="65" width="165" height="150" fill="none" stroke="var(--vec-axis)" stroke-width="2.2"/>
+              <rect x="220" y="54" width="56" height="22" rx="4" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="1.8"/>
+              <text x="242" y="70" class="svg-txt">R</text>
+              <text x="150" y="58" class="svg-txt">A</text>
+              <text x="336" y="58" class="svg-txt">B</text>
+              <text x="336" y="226" class="svg-txt">C</text>
+              <text x="150" y="226" class="svg-txt">D</text>
+
+              <!-- Flèches de courant induit i_ind -->
+              <g id="q4-arrows" stroke="var(--vec-e)" stroke-width="3">
+                <line id="q4-arr-top" x1="185" y1="65" x2="210" y2="65" marker-end="url(#arr-e-4)"/>
+                <line id="q4-arr-right" x1="330" y1="115" x2="330" y2="165" marker-end="url(#arr-e-4)"/>
+                <line id="q4-arr-bot" x1="275" y1="215" x2="220" y2="215" marker-end="url(#arr-e-4)"/>
+                <line id="q4-arr-left" x1="165" y1="165" x2="165" y2="115" marker-end="url(#arr-e-4)"/>
+              </g>
+              <text x="348" y="144" class="svg-lbl-e" id="q4-i-lbl">i_ind(t)</text>
+
+              <!-- Champ induit au centre -->
+              <g id="q4-bind" transform="translate(248, 140)">
+                <circle cx="0" cy="0" r="16" fill="var(--tertiary-container)" stroke="var(--vec-e)" stroke-width="2"/>
+                <g id="q4-bind-cross">
+                  <line x1="-8" y1="-8" x2="8" y2="8" stroke="var(--vec-e)" stroke-width="2"/>
+                  <line x1="-8" y1="8" x2="8" y2="-8" stroke="var(--vec-e)" stroke-width="2"/>
+                </g>
+                <circle id="q4-bind-dot" cx="0" cy="0" r="4" fill="var(--vec-e)" opacity="0"/>
+              </g>
+              <text x="216" y="176" class="svg-lbl-e" id="q4-bind-lbl">B_ind</text>
+
+              <!-- Readout bas -->
+              <rect x="20" y="256" width="420" height="30" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <text x="30" y="275" class="svg-mono" id="q4-readout">sin(ωt) &gt; 0 → i_ind &gt; 0 (sens horaire A → B → C → D)</text>
+            </svg>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button type="button" class="ctrl-btn is-playing" id="btn-play-ex1-q4" onclick="toggleAnim('ex1-q4')">Pause</button>
+                <button type="button" class="ctrl-btn" onclick="resetAnim('ex1-q4')">Reset</button>
+              </div>
+              <div class="speed-group" role="group" aria-label="Vitesse d'animation">
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q4', 0.5, this)">0.5×</button>
+                <button type="button" class="speed-btn active" onclick="setSpeed('ex1-q4', 1, this)">1×</button>
+                <button type="button" class="speed-btn" onclick="setSpeed('ex1-q4', 1.5, this)">1.5×</button>
+              </div>
+            </div>
+            <p class="viz-caption">Le courant $i_{\text{ind}}(t)$ inverse son sens à chaque demi-période en créant un champ $\vec{B}_{\text{ind}}$ opposé à la variation de $\Phi(t)$.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECTION 2 : EXERCICE 2 -->
+    <section id="exercice-2" class="td-section" aria-labelledby="title-ex2">
+      <div>
+        <span class="label-mono">EXERCICE 2 — RAILS INCLINÉS &amp; INDUCTION DE LORENTZ/FARADAY</span>
+        <h2 class="headline section-title" id="title-ex2">Barre conductrice glissant sur <strong>deux rails inclinés</strong></h2>
+      </div>
+
+      <div class="data-strip">
+        <strong class="sub-title">Données et repères du montage</strong>
+        <ul class="data-list">
+          <li>Deux rails parallèles inclinés d’un angle $\alpha$ sur l’horizontale, distants de $d = EF = DC$, de résistance nulle.</li>
+          <li>Tige fixe $DC$ de résistance $R$ ; barre mobile $EF$ (masse $m$, résistance nulle) en translation sans frottement à la vitesse $\vec{v}' = V'\,\vec{u}_{x'}$ avec $V' = \dfrac{dx'}{dt}$ ($x' = DE$ augmente quand la barre descend).</li>
+          <li>Champ magnétique uniforme et constant : $\vec{B} = B\,\vec{u}_z$ ($B &gt; 0$).</li>
+          <li>Repère incliné $(x', y', z')$ obtenu par rotation d’angle $\alpha$ autour de l’axe $y$, donc $y' = y$ ($\vec{u}_{y'} = \vec{u}_y$).</li>
+        </ul>
+      </div>
+
+      <!-- Ex 2 Q1 -->
+      <article class="question-block" id="ex2-q1">
+        <div class="question-header">
+          <h3 class="sub-title">1. Flux magnétique $\Phi$ à travers le circuit $EFCD$</h3>
+          <span class="q-tag">Ex. 2 · Q1</span>
+        </div>
+        <div class="split-layout">
+          <div class="steps-col">
+            <div class="step-item">
+              <span class="step-label">Étape 1 — Champ uniforme</span>
+              <p>$\vec{B}$ est identique en tout point du rectangle : $\Phi = \displaystyle\iint_{EFCD} \vec{B}\cdot d\vec{S} = \vec{B}\cdot\vec{S}$.</p>
+            </div>
+            <div class="step-item">
+              <span class="step-label">Étape 2 — Vecteur surface $\vec{S}$ par produit vectoriel</span>
+              <ul>
+                <li>$\overrightarrow{EF} = d\,\vec{u}_{y'}$ et $\overrightarrow{FC} = -x'\,\vec{u}_{x'}$.</li>
+                <li>$\vec{S} = \overrightarrow{EF} \wedge \overrightarrow{FC} = (d\,\vec{u}_{y'}) \wedge (-x'\,\vec{u}_{x'}) = -x'\,d\,(\vec{u}_{y'} \wedge \vec{u}_{x'})$.</li>
+                <li>Dans la base directe $(\vec{u}_{x'}, \vec{u}_{y'}, \vec{u}_{z'})$, $\vec{u}_{y'} \wedge \vec{u}_{x'} = -\vec{u}_{z'} \implies \vec{S} = x'\,d\,\vec{u}_{z'}$.</li>
+              </ul>
+            </div>
+            <div class="step-item">
+              <span class="step-label">Étape 3 &amp; 4 — Origine géométrique de $\cos\alpha$</span>
+              <ul>
+                <li>$\vec{B}$ est vertical ($\vec{u}_z$), alors que $\vec{n} = \vec{u}_{z'}$ reste perpendiculaire aux rails penchés d’un angle $\alpha$ : l’angle entre $\vec{u}_z$ et $\vec{u}_{z'}$ vaut $\alpha$.</li>
+                <li>$\vec{u}_z \cdot \vec{u}_{z'} = 1 \times 1 \times \cos(\alpha) = \cos\alpha$.</li>
+              </ul>
+            </div>
+            <div class="result-box">
+              <span class="result-label">Résultat</span>
+              $$\Phi = (B\,\vec{u}_z) \cdot (x'\,d\,\vec{u}_{z'}) = B\,d\,x'\,\cos\alpha$$
+            </div>
+            <div class="note-check">
+              <strong>Vérification rapide :</strong> si le plan est horizontal ($\alpha = 0^\circ$), $\cos(0^\circ) = 1 \implies \Phi = B\,d\,x'$ est maximal.
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <svg id="svg-ex2-q1" class="viz-svg" viewBox="0 0 480 300" role="img" aria-label="Vue en perspective et vue de profil des rails inclinés d'un angle alpha">
+              <defs>
+                <marker id="arr-b-21" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-b)"/>
+                </marker>
+                <marker id="arr-n-21" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-n)"/>
+                </marker>
+                <marker id="arr-ax-21" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-axis)"/>
+                </marker>
+              </defs>
+              <!-- Titres des deux vues -->
+              <text x="20" y="24" class="svg-mono">VUE EN PERSPECTIVE</text>
+              <text x="304" y="24" class="svg-mono">VUE DE PROFIL (ANGLE α)</text>
+              <line x1="278" y1="16" x2="278" y2="246" stroke="var(--outline-variant)" stroke-width="1"/>
+
+              <!-- VUE PERSPECTIVE (gauche) -->
+              <!-- Sol horizontal de référence -->
+              <line x1="40" y1="210" x2="255" y2="210" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <!-- Surface EFCD remplie (dynamique) -->
+              <polygon id="ex2-q1-surf" points="65,105 125,80 205,135 145,160" fill="var(--secondary-container)" fill-opacity="0.75" stroke="none"/>
+              <!-- Rails DE et CF -->
+              <line id="ex2-q1-rail1" x1="65" y1="105" x2="225" y2="175" stroke="var(--vec-axis)" stroke-width="2.6"/>
+              <line id="ex2-q1-rail2" x1="125" y1="80" x2="255" y2="140" stroke="var(--vec-axis)" stroke-width="2.6"/>
+              <!-- Tige fixe DC (résistance R) -->
+              <line id="ex2-q1-dc" x1="65" y1="105" x2="125" y2="80" stroke="var(--on-surface)" stroke-width="3.2"/>
+              <text x="48" y="106" class="svg-txt">D</text>
+              <text x="128" y="74" class="svg-txt">C (R)</text>
+              <!-- Barre mobile EF -->
+              <line id="ex2-q1-ef" x1="145" y1="160" x2="205" y2="135" stroke="var(--vec-e)" stroke-width="3.6"/>
+              <text id="ex2-q1-lbl-e" x="132" y="176" class="svg-lbl-e">E</text>
+              <text id="ex2-q1-lbl-f" x="210" y="138" class="svg-lbl-e">F</text>
+              <text x="172" y="160" class="svg-mono" id="ex2-q1-lbl-d">d</text>
+
+              <!-- Vecteur B vertical u_z et S normal u_z' -->
+              <line id="ex2-q1-bvec" x1="138" y1="122" x2="138" y2="54" stroke="var(--vec-b)" stroke-width="2.4" marker-end="url(#arr-b-21)"/>
+              <text id="ex2-q1-blbl" x="116" y="54" class="svg-lbl-b">B</text>
+              <line id="ex2-q1-nvec" x1="138" y1="122" x2="165" y2="62" stroke="var(--vec-n)" stroke-width="2.4" marker-end="url(#arr-n-21)"/>
+              <text id="ex2-q1-nlbl" x="170" y="64" class="svg-lbl-n">S (u_z')</text>
+
+              <!-- VUE DE PROFIL (droite) -->
+              <!-- Axes u_x et u_z -->
+              <line x1="330" y1="195" x2="455" y2="195" stroke="var(--vec-axis)" stroke-width="1.6" marker-end="url(#arr-ax-21)"/>
+              <text x="444" y="210" class="svg-mono">u_x</text>
+              <line x1="330" y1="195" x2="330" y2="55" stroke="var(--vec-b)" stroke-width="2.4" marker-end="url(#arr-b-21)"/>
+              <text x="306" y="66" class="svg-lbl-b">u_z</text>
+
+              <!-- Rail incliné u_x' et normale u_z' -->
+              <line id="ex2-q1-prof-xp" x1="330" y1="195" x2="442" y2="130" stroke="var(--vec-axis)" stroke-width="2.4" marker-end="url(#arr-ax-21)"/>
+              <text id="ex2-q1-prof-xplbl" x="444" y="130" class="svg-mono">u_x'</text>
+              <line id="ex2-q1-prof-zp" x1="330" y1="195" x2="386" y2="75" stroke="var(--vec-n)" stroke-width="2.4" marker-end="url(#arr-n-21)"/>
+              <text id="ex2-q1-prof-zplbl" x="392" y="78" class="svg-lbl-n">u_z'</text>
+
+              <!-- Arcs d'angle alpha -->
+              <path id="ex2-q1-arc-b" d="M 380 195 A 50 50 0 0 0 373 170" fill="none" stroke="var(--vec-axis)" stroke-width="1.6"/>
+              <text id="ex2-q1-arc-blbl" x="390" y="186" class="svg-mono">α</text>
+              <path id="ex2-q1-arc-t" d="M 330 140 A 55 55 0 0 1 354 146" fill="none" stroke="var(--vec-n)" stroke-width="1.8"/>
+              <text id="ex2-q1-arc-tlbl" x="342" y="130" class="svg-lbl-n">α</text>
+
+              <!-- Readout bas -->
+              <rect x="18" y="256" width="444" height="30" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <text x="28" y="275" class="svg-mono" id="ex2-q1-readout">α = 30° | cos(α) = 0.866 → Φ = 0.866 · B d x'</text>
+            </svg>
+
+            <div class="angle-control">
+              <div class="angle-row">
+                <label for="alpha-slider" class="label-mono">Tester l’inclinaison $\alpha$ (de $0^\circ$ horizontal à $60^\circ$)</label>
+                <span class="label-mono" id="alpha-val">30°</span>
+              </div>
+              <input type="range" id="alpha-slider" class="angle-slider" min="0" max="60" value="30" step="1" oninput="setAngleAlpha(this.value)">
+            </div>
+
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button type="button" class="ctrl-btn is-playing" id="btn-play-ex2-q1" onclick="toggleAnim('ex2-q1')">Pause</button>
+                <button type="button" class="ctrl-btn" onclick="resetAnim('ex2-q1')">Reset</button>
+              </div>
+              <div class="speed-group" role="group" aria-label="Vitesse d'animation">
+                <button type="button" class="speed-btn" onclick="setSpeed('ex2-q1', 0.5, this)">0.5×</button>
+                <button type="button" class="speed-btn active" onclick="setSpeed('ex2-q1', 1, this)">1×</button>
+                <button type="button" class="speed-btn" onclick="setSpeed('ex2-q1', 1.5, this)">1.5×</button>
+              </div>
+            </div>
+            <p class="viz-caption">Réglez $\alpha$ jusqu’à $0^\circ$ pour vérifier que $\vec{u}_z$ et $\vec{u}_{z'}$ se confondent ($\cos 0^\circ = 1$).</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Ex 2 Q2 -->
+      <article class="question-block" id="ex2-q2">
+        <div class="question-header">
+          <h3 class="sub-title">2. Intensité du courant induit $i$ et sens réel (Loi de Lenz)</h3>
+          <span class="q-tag">Ex. 2 · Q2</span>
+        </div>
+        <div class="split-layout">
+          <div class="steps-col">
+            <div class="step-item">
+              <span class="step-label">1. Force électromotrice induite $e$ (Loi de Faraday)</span>
+              <p>Quand la barre $EF$ glisse, $x'(t)$ varie avec $V' = \dfrac{dx'}{dt}$ tandis que $B$, $d$ et $\cos\alpha$ sont constants :</p>
+              <div class="math-box">$$e = -\frac{d\Phi}{dt} = -\frac{d}{dt}\big(B\,d\,x'\,\cos\alpha\big) = -B\,d\,\cos\alpha \cdot \frac{dx'}{dt} = -B\,d\,V'\,\cos\alpha$$</div>
+            </div>
+            <div class="step-item">
+              <span class="step-label">2. Intensité du courant $i$ (Loi d’Ohm)</span>
+              <p>Les rails et la barre $EF$ étant de résistance nulle, la seule résistance du circuit est $R$ (tige $DC$) :</p>
+              <div class="result-box">
+                <span class="result-label">Résultat</span>
+                $$e = R\,i \implies i = \frac{e}{R} = -\frac{B\,d\,V'\,\cos\alpha}{R}$$
+              </div>
+            </div>
+            <div class="note-tip">
+              <strong>Signification du signe $(-)$ (Loi de Lenz) :</strong> lorsque la barre descend, $x'$ augmente donc $\Phi$ augmente. Le courant induit s’oppose à cette hausse en circulant dans le sens inverse de $E\to F\to C\to D\to E$, soit le sens réel <strong>$D \to C \to F \to E \to D$</strong>.
+            </div>
+          </div>
+
+          <div class="viz-panel">
+            <svg id="svg-ex2-q2" class="viz-svg" viewBox="0 0 460 300" role="img" aria-label="Descente de la barre EF et sens réel du courant induit D-C-F-E-D">
+              <defs>
+                <marker id="arr-b-22" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-b)"/>
+                </marker>
+                <marker id="arr-e-22" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-e)"/>
+                </marker>
+                <marker id="arr-n-22" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--vec-n)"/>
+                </marker>
+              </defs>
+              <!-- Champ B uniforme -->
+              <line x1="65" y1="68" x2="65" y2="25" stroke="var(--vec-b)" stroke-width="2" marker-end="url(#arr-b-22)"/>
+              <line x1="385" y1="68" x2="385" y2="25" stroke="var(--vec-b)" stroke-width="2" marker-end="url(#arr-b-22)"/>
+              <text x="74" y="42" class="svg-lbl-b">B = B u_z</text>
+
+              <!-- Surface grandissante EFCD -->
+              <polygon id="ex2-q2-surf" points="105,95 205,60 305,120 205,155" fill="var(--secondary-container)" fill-opacity="0.7" stroke="none"/>
+              <!-- Rails fixes -->
+              <line x1="105" y1="95" x2="355" y2="215" stroke="var(--vec-axis)" stroke-width="2.6"/>
+              <line x1="205" y1="60" x2="425" y2="165" stroke="var(--vec-axis)" stroke-width="2.6"/>
+              <!-- Tige DC avec résistance R -->
+              <line x1="105" y1="95" x2="205" y2="60" stroke="var(--on-surface)" stroke-width="3.5"/>
+              <text x="86" y="100" class="svg-txt">D</text>
+              <text x="208" y="55" class="svg-txt">C (R)</text>
+
+              <!-- Barre mobile EF et vecteur vitesse v' -->
+              <line id="ex2-q2-ef" x1="215" y1="148" x2="315" y2="113" stroke="var(--on-surface)" stroke-width="4"/>
+              <line id="ex2-q2-vel" x1="265" y1="130" x2="322" y2="157" stroke="var(--vec-n)" stroke-width="2.5" marker-end="url(#arr-n-22)"/>
+              <text id="ex2-q2-vellbl" x="326" y="162" class="svg-lbl-n">v' = V' u_x'</text>
+              <text id="ex2-q2-elbl" x="202" y="168" class="svg-txt">E</text>
+              <text id="ex2-q2-flbl" x="318" y="110" class="svg-txt">F</text>
+
+              <!-- Flèches de courant réel D -> C -> F -> E -> D -->
+              <line id="ex2-q2-idc" x1="125" y1="88" x2="180" y2="69" stroke="var(--vec-e)" stroke-width="3" marker-end="url(#arr-e-22)"/>
+              <line id="ex2-q2-icf" x1="225" y1="70" x2="275" y2="94" stroke="var(--vec-e)" stroke-width="3" marker-end="url(#arr-e-22)"/>
+              <line id="ex2-q2-ife" x1="295" y1="120" x2="245" y2="137" stroke="var(--vec-e)" stroke-width="3" marker-end="url(#arr-e-22)"/>
+              <line id="ex2-q2-ied" x1="190" y1="136" x2="140" y2="112" stroke="var(--vec-e)" stroke-width="3" marker-end="url(#arr-e-22)"/>
+              <text x="22" y="242" class="svg-lbl-e">Sens réel i : D → C → F → E → D</text>
+
+              <!-- B_ind opposé -->
+              <line x1="195" y1="110" x2="195" y2="165" stroke="var(--vec-e)" stroke-width="2.2" stroke-dasharray="3 2" marker-end="url(#arr-e-22)" id="ex2-q2-bind"/>
+              <text x="150" y="176" class="svg-lbl-e" id="ex2-q2-bindlbl">B_ind</text>
+
+              <!-- Readout bas -->
+              <rect x="20" y="256" width="420" height="30" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+              <text x="28" y="275" class="svg-mono" id="ex2-q2-readout">x'(t) augmente → dΦ/dt &gt; 0 → e &lt; 0 → sens réel D→C→F→E→D</text>
+            </svg>
+            <div class="viz-controls">
+              <div class="viz-btn-group">
+                <button type="button" class="ctrl-btn is-playing" id="btn-play-ex2-q2" onclick="toggleAnim('ex2-q2')">Pause</button>
+                <button type="button" class="ctrl-btn" onclick="resetAnim('ex2-q2')">Reset</button>
+              </div>
+              <div class="speed-group" role="group" aria-label="Vitesse d'animation">
+                <button type="button" class="speed-btn" onclick="setSpeed('ex2-q2', 0.5, this)">0.5×</button>
+                <button type="button" class="speed-btn active" onclick="setSpeed('ex2-q2', 1, this)">1×</button>
+                <button type="button" class="speed-btn" onclick="setSpeed('ex2-q2', 1.5, this)">1.5×</button>
+              </div>
+            </div>
+            <p class="viz-caption">La barre $EF$ descend et agrandit l’aire $x'd$ : le courant réel $D \to C \to F \to E \to D$ génère un $\vec{B}_{\text{ind}}$ opposé.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECTION 3 : RÉFÉRENCE RAPIDE DE RÉVISION -->
+    <section id="reference" class="td-section" aria-labelledby="title-ref">
+      <div class="ref-header-bar">
+        <div>
+          <span class="label-mono">SYNTHÈSE EXPRESS — AIDE-MÉMOIRE D’EXAMEN</span>
+          <h2 class="headline section-title" id="title-ref">Référence rapide : <strong>formules, étapes et pièges</strong></h2>
+        </div>
+        <div class="mastery-pill" id="mastery-counter">0 / 8 notions maîtrisées</div>
+      </div>
+
+      <div class="ref-table-wrap">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Partie</th>
+              <th>Relation clé</th>
+              <th>Chaîne d’étapes en 1 ligne</th>
+              <th>Piège à éviter</th>
+              <th>Acquis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Ex. 1 · Q1</strong><br><span class="label-mono">Biot-Savart</span></td>
+              <td>$$\vec{B} = \frac{\mu_0 I_0 \cos(\omega t)}{2\pi r}\vec{e}_\theta$$</td>
+              <td>Repère cylindrique $\to$ $\overrightarrow{PM} = -z\vec{e}_z + r\vec{e}_r$ $\to$ $z = r\tan\alpha$ $\to$ bornes $[-\frac{\pi}{2}, +\frac{\pi}{2}]$.</td>
+              <td class="piege-text">Oublier le signe $-$ dans $-z\,\vec{e}_z$ ou inverser $\vec{e}_z \wedge \vec{e}_r = +\vec{e}_\theta$.</td>
+              <td><button type="button" class="ref-check-btn" data-key="ex1_q1" onclick="toggleMastery('ex1_q1', this)">À revoir</button></td>
+            </tr>
+            <tr>
+              <td><strong>Ex. 1 · Q2a</strong><br><span class="label-mono">Via potentiel $\vec{A}$</span></td>
+              <td>$$\vec{E}_m = \frac{\mu_0\omega I_0\sin(\omega t)}{2\pi}\ln\!\left(\frac{r_0}{r}\right)\vec{e}_z$$</td>
+              <td>Symétrie $\vec{A} = A_z\vec{e}_z$ $\to$ $\overrightarrow{\text{rot}}\,\vec{A} = \vec{B}$ $\to$ jauge $A_z(r_0)=0$ $\to$ $-\partial\vec{A}/\partial t$.</td>
+              <td class="piege-text">Oublier le signe $-$ de $-\partial A_z/\partial r = B_\theta$ ou de $-\partial(\cos\omega t)/\partial t = +\omega\sin\omega t$.</td>
+              <td><button type="button" class="ref-check-btn" data-key="ex1_q2a" onclick="toggleMastery('ex1_q2a', this)">À revoir</button></td>
+            </tr>
+            <tr>
+              <td><strong>Ex. 1 · Q2b</strong><br><span class="label-mono">Maxwell-Faraday</span></td>
+              <td>$$\overrightarrow{\text{rot}}\,\vec{E}_m = -\frac{\partial\vec{B}}{\partial t}$$</td>
+              <td>Calculer $-\partial\vec{B}/\partial t$ $\to$ identifier $-\partial E_z/\partial r$ $\to$ intégrer avec $E_z(r_0)=0$.</td>
+              <td class="piege-text">Oublier d’appliquer la condition de jauge en $r_0$ pour trouver $C_2$.</td>
+              <td><button type="button" class="ref-check-btn" data-key="ex1_q2b" onclick="toggleMastery('ex1_q2b', this)">À revoir</button></td>
+            </tr>
+            <tr>
+              <td><strong>Ex. 1 · Q3c</strong><br><span class="label-mono">Circulation de $\vec{E}_m$</span></td>
+              <td>$$e(t) = \frac{\mu_0\omega a I_0}{2\pi}\ln\!\left(\frac{d+a}{d}\right)\sin(\omega t)$$</td>
+              <td>$AB, CD$ nuls ($\vec{E}_m \perp d\vec{\ell}$) $\to$ intégrer $BC$ ($-dz$) et $DA$ ($+dz$) $\to$ simplifier $r_0$.</td>
+              <td class="piege-text">Inverser le sens de $d\vec{\ell}$ sur $BC$ ($-dz$) et $DA$ ($+dz$) dans le parcours horaire.</td>
+              <td><button type="button" class="ref-check-btn" data-key="ex1_q3c" onclick="toggleMastery('ex1_q3c', this)">À revoir</button></td>
+            </tr>
+            <tr>
+              <td><strong>Ex. 1 · Q3d</strong><br><span class="label-mono">Flux &amp; Faraday</span></td>
+              <td>$$\Phi = \frac{\mu_0 I_0 a\cos(\omega t)}{2\pi}\ln\!\left(\frac{d+a}{d}\right)$$</td>
+              <td>Main droite ($d\vec{S} = dr\,dz\,\vec{e}_\theta$) $\to$ intégrer $\frac{1}{r}$ sur $[d, d+a]$ $\to$ $e = -\frac{d\Phi}{dt}$.</td>
+              <td class="piege-text">Sortir $B(r)$ de l’intégrale alors qu’il varie en $1/r$ sur la largeur $a$.</td>
+              <td><button type="button" class="ref-check-btn" data-key="ex1_q3d" onclick="toggleMastery('ex1_q3d', this)">À revoir</button></td>
+            </tr>
+            <tr>
+              <td><strong>Ex. 1 · Q4</strong><br><span class="label-mono">Loi d’Ohm</span></td>
+              <td>$$i_{\text{ind}}(t) = \frac{\mu_0\omega a I_0}{2\pi R}\ln\!\left(\frac{d+a}{d}\right)\sin(\omega t)$$</td>
+              <td>Lire $e(t)$ $\to$ diviser par $R$ ($i_{\text{ind}} = e/R$).</td>
+              <td class="piege-text">Confondre l’amplitude du courant source $I_0$ avec le courant induit $i_{\text{ind}}(t)$.</td>
+              <td><button type="button" class="ref-check-btn" data-key="ex1_q4" onclick="toggleMastery('ex1_q4', this)">À revoir</button></td>
+            </tr>
+            <tr>
+              <td><strong>Ex. 2 · Q1</strong><br><span class="label-mono">Flux rails inclinés</span></td>
+              <td>$$\Phi = B\,d\,x'\,\cos\alpha$$</td>
+              <td>$\vec{B}$ uniforme $\to$ $\vec{S} = \overrightarrow{EF}\wedge\overrightarrow{FC} = x'd\,\vec{u}_{z'}$ $\to$ $\vec{u}_z\cdot\vec{u}_{z'} = \cos\alpha$.</td>
+              <td class="piege-text">Mettre $\sin\alpha$ au lieu de $\cos\alpha$ : vérifier avec le cas horizontal $\alpha = 0^\circ$.</td>
+              <td><button type="button" class="ref-check-btn" data-key="ex2_q1" onclick="toggleMastery('ex2_q1', this)">À revoir</button></td>
+            </tr>
+            <tr>
+              <td><strong>Ex. 2 · Q2</strong><br><span class="label-mono">Faraday &amp; Lenz</span></td>
+              <td>$$e = -B\,d\,V'\,\cos\alpha,\quad i = \frac{e}{R}$$</td>
+              <td>Dériver $x'(t)$ ($V' = dx'/dt$) $\to$ $e = -d\Phi/dt$ $\to$ $i = e/R$ $\to$ sens réel opposé.</td>
+              <td class="piege-text">Oublier que $i &lt; 0$ inverse l’orientation choisie $E\to F\to C\to D$ vers $D\to C\to F\to E$.</td>
+              <td><button type="button" class="ref-check-btn" data-key="ex2_q2" onclick="toggleMastery('ex2_q2', this)">À revoir</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>Synthèse interactive — TD N°3 : Induction électromagnétique (Loi de Biot-Savart, champ électromoteur, Faraday et Lenz).</span>
+      <button type="button" class="ctrl-btn" onclick="resetMastery(this)">Réinitialiser le suivi</button>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script>
+    /* =========================================================================
+       ÉTAT GLOBAL & PERSISTANCE (notebookAppApi + repli propre en mémoire)
+    ========================================================================= */
+    const appState = {
+      theme: `light`,
+      alphaDeg: 30,
+      mastered: {},
+      anims: {
+        'ex1-q1': { playing: true, speed: 1, phase: 0 },
+        'ex1-q2a': { playing: true, speed: 1, phase: 0 },
+        'ex1-q2b': { playing: true, speed: 1, phase: 0 },
+        'ex1-q3c': { playing: true, speed: 1, phase: 0 },
+        'ex1-q3d': { playing: true, speed: 1, phase: 0 },
+        'ex1-q4': { playing: true, speed: 1, phase: 0 },
+        'ex2-q1': { playing: true, speed: 1, phase: 0 },
+        'ex2-q2': { playing: true, speed: 1, phase: 0 }
+      }
+    };
+
+    const MASTERY_KEYS = [
+      `ex1_q1`, `ex1_q2a`, `ex1_q2b`, `ex1_q3c`,
+      `ex1_q3d`, `ex1_q4`, `ex2_q1`, `ex2_q2`
+    ];
+
+    function safeNum(val, fallback) {
+      return Number.isFinite(val) ? val : fallback;
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            theme: appState.theme,
+            alphaDeg: appState.alphaDeg,
+            mastered: appState.mastered
+          });
+        } catch (err) {
+          /* Ignorer silencieusement hors hôte */
+        }
+      }
+    }
+
+    /* =========================================================================
+       THÈME JOUR / NUIT
+    ========================================================================= */
+    function applyTheme(theme) {
+      appState.theme = theme === `dark` ? `dark` : `light`;
+      document.documentElement.setAttribute(`data-theme`, appState.theme);
+      const lbl = document.getElementById(`theme-label`);
+      const icon = document.getElementById(`theme-icon`);
+      if (lbl) {
+        lbl.textContent = appState.theme === `dark` ? `Mode jour` : `Mode nuit`;
+      }
+      if (icon) {
+        if (appState.theme === `dark`) {
+          icon.innerHTML = `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`;
+        } else {
+          icon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+        }
+      }
+    }
+
+    function toggleTheme() {
+      const next = appState.theme === `dark` ? `light` : `dark`;
+      applyTheme(next);
+      persistState();
+    }
+
+    /* =========================================================================
+       SUIVI DE MAÎTRISE (FICHE EXPRESS)
+    ========================================================================= */
+    function updateMasteryUI() {
+      let count = 0;
+      const btns = document.querySelectorAll(`.ref-check-btn`);
+      btns.forEach(function (btn) {
+        const key = btn.getAttribute(`data-key`);
+        const isDone = Boolean(key && appState.mastered[key]);
+        if (isDone) {
+          count += 1;
+          btn.classList.add(`checked`);
+          btn.textContent = `Acquis ✓`;
+        } else {
+          btn.classList.remove(`checked`);
+          btn.textContent = `À revoir`;
+        }
+      });
+      const counter = document.getElementById(`mastery-counter`);
+      if (counter) {
+        counter.textContent = `${count} / ${MASTERY_KEYS.length} notions maîtrisées`;
+      }
+    }
+
+    function toggleMastery(key, btn) {
+      appState.mastered[key] = !appState.mastered[key];
+      updateMasteryUI();
+      persistState();
+    }
+
+    function resetMastery(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmer ?`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Réinitialiser le suivi`;
+      appState.mastered = {};
+      updateMasteryUI();
+      persistState();
+    }
+
+    /* =========================================================================
+       ANGLE ALPHA INTERACTIF (EX. 2 · Q1)
+    ========================================================================= */
+    function setAngleAlpha(rawVal) {
+      const parsed = Number(rawVal);
+      const deg = Number.isFinite(parsed) ? Math.max(0, Math.min(60, parsed)) : 30;
+      appState.alphaDeg = deg;
+      const lbl = document.getElementById(`alpha-val`);
+      const slider = document.getElementById(`alpha-slider`);
+      if (lbl) lbl.textContent = `${deg}°`;
+      if (slider && Number(slider.value) !== deg) slider.value = String(deg);
+      renderEx2Q1(appState.anims[`ex2-q1`].phase);
+      persistState();
+    }
+
+    /* =========================================================================
+       CONTRÔLES D'ANIMATION SVG
+    ========================================================================= */
+    function toggleAnim(id) {
+      const st = appState.anims[id];
+      if (!st) return;
+      st.playing = !st.playing;
+      const btn = document.getElementById(`btn-play-${id}`);
+      if (btn) {
+        btn.textContent = st.playing ? `Pause` : `Lecture`;
+        if (st.playing) {
+          btn.classList.add(`is-playing`);
+        } else {
+          btn.classList.remove(`is-playing`);
+        }
+      }
+    }
+
+    function resetAnim(id) {
+      const st = appState.anims[id];
+      if (!st) return;
+      st.phase = 0;
+      renderSingleSvg(id, 0);
+    }
+
+    function setSpeed(id, speed, btn) {
+      const st = appState.anims[id];
+      if (!st) return;
+      st.speed = Number.isFinite(speed) ? speed : 1;
+      if (btn && btn.parentElement) {
+        const siblings = btn.parentElement.querySelectorAll(`.speed-btn`);
+        siblings.forEach(function (s) { s.classList.remove(`active`); });
+        btn.classList.add(`active`);
+      }
+    }
+
+    /* =========================================================================
+       MOTEUR DE RENDU SVG UNIFIÉ (GARDE ANTI-NaN + ZÉRO CLIPPING)
+    ========================================================================= */
+    function setAttr(id, attr, val) {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute(attr, String(val));
+    }
+    function setText(id, txt) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    }
+
+    function renderEx1Q1(t) {
+      const omegaT = safeNum(t * 0.9, 0);
+      const cosVal = Math.cos(omegaT);
+      const sweep = Math.sin(t * 0.7);
+      const py = safeNum(160 - sweep * 66, 94);
+
+      setAttr(`q1-p-dot`, `cy`, py.toFixed(1));
+      setAttr(`q1-pm-line`, `y1`, py.toFixed(1));
+      setAttr(`q1-dl-line`, `y1`, py.toFixed(1));
+      setAttr(`q1-dl-line`, `y2`, (py - 24).toFixed(1));
+      setAttr(`q1-p-lbl`, `y`, (py + 4).toFixed(1));
+      setAttr(`q1-dl-lbl`, `y`, (py - 12).toFixed(1));
+      setAttr(`q1-pm-lbl`, `y`, ((py + 160) / 2 - 12).toFixed(1));
+
+      /* Arc alpha en M(325, 160) */
+      const dx = 115 - 325;
+      const dy = py - 160;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const rArc = 38;
+      const ax = 325 + ux * rArc;
+      const ay = 160 + uy * rArc;
+      const sweepFlag = py < 160 ? 1 : 0;
+      setAttr(`q1-alpha-arc`, `d`, `M ${325 - rArc} 160 A ${rArc} ${rArc} 0 0 ${sweepFlag} ${ax.toFixed(1)} ${ay.toFixed(1)}`);
+      setAttr(`q1-alpha-lbl`, `y`, py < 160 ? `148` : `178`);
+
+      /* Courant i(t) */
+      const posI = cosVal >= 0;
+      setAttr(`q1-i-arr`, `y1`, posI ? `56` : `26`);
+      setAttr(`q1-i-arr`, `y2`, posI ? `26` : `56`);
+      setText(`q1-i-lbl`, posI ? `i(t) > 0` : `i(t) < 0`);
+
+      /* Symbole B(M,t) */
+      const mag = Math.max(0.35, Math.abs(cosVal));
+      setAttr(`q1-b-sym`, `transform`, `translate(382, 160) scale(${mag.toFixed(2)})`);
+      setAttr(`q1-b-cross`, `opacity`, posI ? `1` : `0`);
+      setAttr(`q1-b-dot`, `opacity`, posI ? `0` : `1`);
+      setText(`q1-b-lbl`, posI ? `B(M,t) ⊗` : `B(M,t) ⊙`);
+
+      const alphaDeg = Math.round((Math.atan2(160 - py, 210) * 180) / Math.PI);
+      const signStr = cosVal >= 0 ? `+` : ``;
+      setText(`q1-readout`, `α = ${alphaDeg}° | cos(ωt) = ${signStr}${cosVal.toFixed(2)} → B suivant ${posI ? `+e_θ (⊗)` : `−e_θ (⊙)`}`);
+    }
+
+    function renderEx1Q2a(t) {
+      const wt = safeNum(t * 0.9, 0);
+      const cosVal = Math.cos(wt);
+      const sinVal = Math.sin(wt);
+
+      const posB = cosVal >= 0;
+      const bScale = Math.max(0.3, Math.abs(cosVal));
+      setAttr(`q2a-b-sym`, `transform`, `translate(112, 70) scale(${bScale.toFixed(2)})`);
+      setAttr(`q2a-b-cross`, `opacity`, posB ? `1` : `0`);
+      setAttr(`q2a-b-dot`, `opacity`, posB ? `0` : `1`);
+
+      const len1 = safeNum(sinVal * 62, 0);
+      const len2 = safeNum(-sinVal * 46, 0);
+      setAttr(`q2a-e1`, `y2`, (150 - len1).toFixed(1));
+      setAttr(`q2a-e2`, `y2`, (150 - len2).toFixed(1));
+      const op1 = Math.abs(len1) < 6 ? 0.25 : 1;
+      const op2 = Math.abs(len2) < 6 ? 0.25 : 1;
+      setAttr(`q2a-e1`, `opacity`, op1);
+      setAttr(`q2a-e2`, `opacity`, op2);
+
+      const signS = sinVal >= 0 ? `+` : ``;
+      setText(`q2a-readout`, `sin(ωt) = ${signS}${sinVal.toFixed(2)} | Em(r₁) et Em(r₂) opposés autour de r₀`);
+    }
+
+    function renderEx1Q2b(t) {
+      const wt = safeNum(t * 0.9, 0);
+      const sinVal = Math.sin(wt);
+      const pos = sinVal >= 0;
+      const sc = Math.max(0.3, Math.abs(sinVal));
+
+      setAttr(`q2b-db-sym`, `transform`, `translate(248, 128) scale(${sc.toFixed(2)})`);
+      setAttr(`q2b-db-cross`, `opacity`, pos ? `1` : `0`);
+      setAttr(`q2b-db-dot`, `opacity`, pos ? `0` : `1`);
+
+      const hNear = safeNum(sinVal * 52, 0);
+      const hFar = safeNum(sinVal * 32, 0);
+      setAttr(`q2b-e-near`, `y1`, (128 + hNear * 0.7).toFixed(1));
+      setAttr(`q2b-e-near`, `y2`, (128 - hNear).toFixed(1));
+      setAttr(`q2b-e-far`, `y1`, (128 + hFar * 0.7).toFixed(1));
+      setAttr(`q2b-e-far`, `y2`, (128 - hFar).toFixed(1));
+      const op = Math.abs(sinVal) < 0.08 ? 0.25 : 1;
+      setAttr(`q2b-e-near`, `opacity`, op);
+      setAttr(`q2b-e-far`, `opacity`, op);
+
+      setText(`q2b-readout`, `−∂B/∂t ${pos ? `(⊗)` : `(⊙)`} → |E_z(r)| > |E_z(r+dr)| → rot(E_m) non nul`);
+    }
+
+    function renderEx1Q3c(t) {
+      const u = safeNum(((t * 0.22) % 1 + 1) % 1, 0);
+      let cx = 180, cy = 65, dx = 28, dy = 0, msg = ``;
+      if (u < 0.25) {
+        const s = u / 0.25;
+        cx = 180 + s * 150;
+        cy = 65;
+        dx = 26; dy = 0;
+        msg = `Côté AB : E_m ⊥ dℓ → contribution nulle`;
+      } else if (u < 0.5) {
+        const s = (u - 0.25) / 0.25;
+        cx = 330;
+        cy = 65 + s * 150;
+        dx = 0; dy = 26;
+        msg = `Côté BC (r = d+a) : dℓ = −dz e_z → ∫ −E_z(d+a) dz`;
+      } else if (u < 0.75) {
+        const s = (u - 0.5) / 0.25;
+        cx = 330 - s * 150;
+        cy = 215;
+        dx = -26; dy = 0;
+        msg = `Côté CD : E_m ⊥ dℓ → contribution nulle`;
+      } else {
+        const s = (u - 0.75) / 0.25;
+        cx = 180;
+        cy = 215 - s * 150;
+        dx = 0; dy = -26;
+        msg = `Côté DA (r = d) : dℓ = +dz e_z → ∫ +E_z(d) dz`;
+      }
+      setAttr(`q3c-cursor`, `cx`, cx.toFixed(1));
+      setAttr(`q3c-cursor`, `cy`, cy.toFixed(1));
+      setAttr(`q3c-dl`, `x1`, cx.toFixed(1));
+      setAttr(`q3c-dl`, `y1`, cy.toFixed(1));
+      setAttr(`q3c-dl`, `x2`, (cx + dx).toFixed(1));
+      setAttr(`q3c-dl`, `y2`, (cy + dy).toFixed(1));
+      setText(`q3c-readout`, msg);
+    }
+
+    function renderEx1Q3d(t) {
+      const wt = safeNum(t * 0.9, 0);
+      const u = (wt % (2 * Math.PI)) / (2 * Math.PI);
+      const cosVal = Math.cos(wt);
+      const sinVal = Math.sin(wt);
+
+      const xDot = 288 + u * 142;
+      const yPhi = 130 - cosVal * 34;
+      const yE = 130 - sinVal * 34;
+      setAttr(`q3d-dot-phi`, `cx`, xDot.toFixed(1));
+      setAttr(`q3d-dot-phi`, `cy`, yPhi.toFixed(1));
+      setAttr(`q3d-dot-e`, `cx`, xDot.toFixed(1));
+      setAttr(`q3d-dot-e`, `cy`, yE.toFixed(1));
+      setAttr(`q3d-flux-grid`, `opacity`, (0.25 + 0.75 * Math.abs(cosVal)).toFixed(2));
+
+      const sP = cosVal >= 0 ? `+` : ``;
+      const sE = sinVal >= 0 ? `+` : ``;
+      setText(`q3d-readout`, `Φ(t) = ${sP}${cosVal.toFixed(2)} Φ₀ | e(t) = −dΦ/dt = ${sE}${sinVal.toFixed(2)} e₀`);
+    }
+
+    function renderEx1Q4(t) {
+      const wt = safeNum(t * 0.9, 0);
+      const sinVal = Math.sin(wt);
+      const pos = sinVal >= 0;
+      const op = Math.max(0.25, Math.abs(sinVal));
+
+      setAttr(`q4-arrows`, `opacity`, op.toFixed(2));
+      if (pos) {
+        setAttr(`q4-arr-top`, `x1`, `180`); setAttr(`q4-arr-top`, `x2`, `210`);
+        setAttr(`q4-arr-right`, `y1`, `115`); setAttr(`q4-arr-right`, `y2`, `165`);
+        setAttr(`q4-arr-bot`, `x1`, `275`); setAttr(`q4-arr-bot`, `x2`, `220`);
+        setAttr(`q4-arr-left`, `y1`, `165`); setAttr(`q4-arr-left`, `y2`, `115`);
+        setAttr(`q4-bind-cross`, `opacity`, `1`);
+        setAttr(`q4-bind-dot`, `opacity`, `0`);
+        setText(`q4-bind-lbl`, `B_ind ⊗`);
+        setText(`q4-readout`, `sin(ωt) > 0 → i_ind > 0 (sens horaire A → B → C → D)`);
+      } else {
+        setAttr(`q4-arr-top`, `x1`, `210`); setAttr(`q4-arr-top`, `x2`, `180`);
+        setAttr(`q4-arr-right`, `y1`, `165`); setAttr(`q4-arr-right`, `y2`, `115`);
+        setAttr(`q4-arr-bot`, `x1`, `220`); setAttr(`q4-arr-bot`, `x2`, `275`);
+        setAttr(`q4-arr-left`, `y1`, `115`); setAttr(`q4-arr-left`, `y2`, `165`);
+        setAttr(`q4-bind-cross`, `opacity`, `0`);
+        setAttr(`q4-bind-dot`, `opacity`, `1`);
+        setText(`q4-bind-lbl`, `B_ind ⊙`);
+        setText(`q4-readout`, `sin(ωt) < 0 → i_ind < 0 (sens anti-horaire D → C → B → A)`);
+      }
+    }
+
+    function renderEx2Q1(t) {
+      const deg = safeNum(appState.alphaDeg, 30);
+      const rad = (deg * Math.PI) / 180;
+      const cosA = Math.cos(rad);
+      const sinA = Math.sin(rad);
+
+      /* Animation douce de la position x' de la barre EF */
+      const slide = 0.45 + 0.32 * (0.5 + 0.5 * Math.sin(safeNum(t * 0.8, 0)));
+
+      /* Vue perspective gauche : origine D(65, 115), C(125, 90) */
+      const dxD = 65, dyD = 115;
+      const dxC = 125, dyC = 90;
+      const railLen = 175;
+      const slopeX = railLen * cosA;
+      const slopeY = railLen * sinA * 0.9;
+
+      const end1X = dxD + slopeX, end1Y = dyD + slopeY;
+      const end2X = dxC + slopeX, end2Y = dyC + slopeY;
+      setAttr(`ex2-q1-rail1`, `x1`, dxD); setAttr(`ex2-q1-rail1`, `y1`, dyD);
+      setAttr(`ex2-q1-rail1`, `x2`, end1X.toFixed(1)); setAttr(`ex2-q1-rail1`, `y2`, end1Y.toFixed(1));
+      setAttr(`ex2-q1-rail2`, `x1`, dxC); setAttr(`ex2-q1-rail2`, `y1`, dyC);
+      setAttr(`ex2-q1-rail2`, `x2`, end2X.toFixed(1)); setAttr(`ex2-q1-rail2`, `y2`, end2Y.toFixed(1));
+
+      const eX = dxD + slopeX * slide;
+      const eY = dyD + slopeY * slide;
+      const fX = dxC + slopeX * slide;
+      const fY = dyC + slopeY * slide;
+      setAttr(`ex2-q1-ef`, `x1`, eX.toFixed(1)); setAttr(`ex2-q1-ef`, `y1`, eY.toFixed(1));
+      setAttr(`ex2-q1-ef`, `x2`, fX.toFixed(1)); setAttr(`ex2-q1-ef`, `y2`, fY.toFixed(1));
+      setAttr(`ex2-q1-surf`, `points`, `${dxD},${dyD} ${dxC},${dyC} ${fX.toFixed(1)},${fY.toFixed(1)} ${eX.toFixed(1)},${eY.toFixed(1)}`);
+
+      setAttr(`ex2-q1-lbl-e`, `x`, (eX - 14).toFixed(1)); setAttr(`ex2-q1-lbl-e`, `y`, (eY + 18).toFixed(1));
+      setAttr(`ex2-q1-lbl-f`, `x`, (fX + 8).toFixed(1)); setAttr(`ex2-q1-lbl-f`, `y`, (fY + 4).toFixed(1));
+      setAttr(`ex2-q1-lbl-d`, `x`, ((eX + fX) / 2 + 4).toFixed(1)); setAttr(`ex2-q1-lbl-d`, `y`, ((eY + fY) / 2 + 16).toFixed(1));
+
+      /* Vecteurs B (vertical) et S (normal incliné d'angle alpha) au centre */
+      const midX = (dxD + dxC + eX + fX) / 4;
+      const midY = (dyD + dyC + eY + fY) / 4;
+      setAttr(`ex2-q1-bvec`, `x1`, midX.toFixed(1)); setAttr(`ex2-q1-bvec`, `y1`, midY.toFixed(1));
+      setAttr(`ex2-q1-bvec`, `x2`, midX.toFixed(1)); setAttr(`ex2-q1-bvec`, `y2`, (midY - 62).toFixed(1));
+      setAttr(`ex2-q1-blbl`, `x`, (midX - 18).toFixed(1)); setAttr(`ex2-q1-blbl`, `y`, (midY - 64).toFixed(1));
+
+      const nx = midX + 62 * sinA;
+      const ny = midY - 62 * cosA;
+      setAttr(`ex2-q1-nvec`, `x1`, midX.toFixed(1)); setAttr(`ex2-q1-nvec`, `y1`, midY.toFixed(1));
+      setAttr(`ex2-q1-nvec`, `x2`, nx.toFixed(1)); setAttr(`ex2-q1-nvec`, `y2`, ny.toFixed(1));
+      setAttr(`ex2-q1-nlbl`, `x`, (nx + 6).toFixed(1)); setAttr(`ex2-q1-nlbl`, `y`, (ny - 2).toFixed(1));
+
+      /* Vue de profil droite : origine (330, 195) */
+      const ox = 330, oy = 195, rLen = 115;
+      const xpx = ox + rLen * cosA;
+      const xpy = oy - rLen * sinA;
+      const zpx = ox + rLen * sinA;
+      const zpy = oy - rLen * cosA;
+      setAttr(`ex2-q1-prof-xp`, `x2`, xpx.toFixed(1)); setAttr(`ex2-q1-prof-xp`, `y2`, xpy.toFixed(1));
+      setAttr(`ex2-q1-prof-xplbl`, `x`, (xpx + 4).toFixed(1)); setAttr(`ex2-q1-prof-xplbl`, `y`, xpy.toFixed(1));
+      setAttr(`ex2-q1-prof-zp`, `x2`, zpx.toFixed(1)); setAttr(`ex2-q1-prof-zp`, `y2`, zpy.toFixed(1));
+      setAttr(`ex2-q1-prof-zplbl`, `x`, (zpx + 6).toFixed(1)); setAttr(`ex2-q1-prof-zplbl`, `y`, (zpy + 2).toFixed(1));
+
+      if (deg >= 4) {
+        const ab = 48;
+        const bx = ox + ab * cosA, by = oy - ab * sinA;
+        setAttr(`ex2-q1-arc-b`, `d`, `M ${ox + ab} ${oy} A ${ab} ${ab} 0 0 0 ${bx.toFixed(1)} ${by.toFixed(1)}`);
+        setAttr(`ex2-q1-arc-blbl`, `x`, (ox + 56).toFixed(1));
+        setAttr(`ex2-q1-arc-blbl`, `y`, (oy - 10).toFixed(1));
+
+        const at = 52;
+        const tx = ox + at * sinA, ty = oy - at * cosA;
+        setAttr(`ex2-q1-arc-t`, `d`, `M ${ox} ${oy - at} A ${at} ${at} 0 0 1 ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+        setAttr(`ex2-q1-arc-tlbl`, `x`, (ox + 26 * sinA + 6).toFixed(1));
+        setAttr(`ex2-q1-arc-tlbl`, `y`, (oy - at - 6).toFixed(1));
+      } else {
+        setAttr(`ex2-q1-arc-b`, `d`, ``);
+        setAttr(`ex2-q1-arc-t`, `d`, ``);
+        setAttr(`ex2-q1-arc-blbl`, `x`, `-100`);
+        setAttr(`ex2-q1-arc-tlbl`, `x`, `-100`);
+      }
+
+      setText(`ex2-q1-readout`, `α = ${deg}° | cos(α) = ${cosA.toFixed(3)} → Φ = ${cosA.toFixed(3)} · B d x'`);
+    }
+
+    function renderEx2Q2(t) {
+      const s = safeNum(0.28 + 0.56 * ((t * 0.25) % 1), 0.5);
+      const dxD = 105, dyD = 95;
+      const dxC = 205, dyC = 60;
+      const railDX = 250, railDY = 120;
+
+      const eX = dxD + railDX * s;
+      const eY = dyD + railDY * s;
+      const fX = dxC + railDX * s;
+      const fY = dyC + railDY * s;
+
+      setAttr(`ex2-q2-ef`, `x1`, eX.toFixed(1)); setAttr(`ex2-q2-ef`, `y1`, eY.toFixed(1));
+      setAttr(`ex2-q2-ef`, `x2`, fX.toFixed(1)); setAttr(`ex2-q2-ef`, `y2`, fY.toFixed(1));
+      setAttr(`ex2-q2-surf`, `points`, `${dxD},${dyD} ${dxC},${dyC} ${fX.toFixed(1)},${fY.toFixed(1)} ${eX.toFixed(1)},${eY.toFixed(1)}`);
+
+      setAttr(`ex2-q2-elbl`, `x`, (eX - 14).toFixed(1)); setAttr(`ex2-q2-elbl`, `y`, (eY + 18).toFixed(1));
+      setAttr(`ex2-q2-flbl`, `x`, (fX + 8).toFixed(1)); setAttr(`ex2-q2-flbl`, `y`, (fY - 4).toFixed(1));
+
+      const mx = (eX + fX) / 2;
+      const my = (eY + fY) / 2;
+      setAttr(`ex2-q2-vel`, `x1`, mx.toFixed(1)); setAttr(`ex2-q2-vel`, `y1`, my.toFixed(1));
+      setAttr(`ex2-q2-vel`, `x2`, (mx + 56).toFixed(1)); setAttr(`ex2-q2-vel`, `y2`, (my + 27).toFixed(1));
+      setAttr(`ex2-q2-vellbl`, `x`, (mx + 60).toFixed(1)); setAttr(`ex2-q2-vellbl`, `y`, (my + 32).toFixed(1));
+
+      /* Courant réel D -> C -> F -> E -> D */
+      setAttr(`ex2-q2-icf`, `x1`, (dxC + railDX * s * 0.25).toFixed(1));
+      setAttr(`ex2-q2-icf`, `y1`, (dyC + railDY * s * 0.25).toFixed(1));
+      setAttr(`ex2-q2-icf`, `x2`, (dxC + railDX * s * 0.72).toFixed(1));
+      setAttr(`ex2-q2-icf`, `y2`, (dyC + railDY * s * 0.72).toFixed(1));
+
+      setAttr(`ex2-q2-ife`, `x1`, (fX - 16).toFixed(1));
+      setAttr(`ex2-q2-ife`, `y1`, (fY + 6).toFixed(1));
+      setAttr(`ex2-q2-ife`, `x2`, (eX + 20).toFixed(1));
+      setAttr(`ex2-q2-ife`, `y2`, (eY - 7).toFixed(1));
+
+      setAttr(`ex2-q2-ied`, `x1`, (dxD + railDX * s * 0.72).toFixed(1));
+      setAttr(`ex2-q2-ied`, `y1`, (dyD + railDY * s * 0.72).toFixed(1));
+      setAttr(`ex2-q2-ied`, `x2`, (dxD + railDX * s * 0.25).toFixed(1));
+      setAttr(`ex2-q2-ied`, `y2`, (dyD + railDY * s * 0.25).toFixed(1));
+
+      const cx = (dxD + dxC + eX + fX) / 4;
+      const cy = (dyD + dyC + eY + fY) / 4;
+      setAttr(`ex2-q2-bind`, `x1`, cx.toFixed(1)); setAttr(`ex2-q2-bind`, `y1`, cy.toFixed(1));
+      setAttr(`ex2-q2-bind`, `x2`, cx.toFixed(1)); setAttr(`ex2-q2-bind`, `y2`, (cy + 50).toFixed(1));
+      setAttr(`ex2-q2-bindlbl`, `x`, (cx - 42).toFixed(1)); setAttr(`ex2-q2-bindlbl`, `y`, (cy + 46).toFixed(1));
+    }
+
+    function renderSingleSvg(id, phase) {
+      try {
+        if (id === `ex1-q1`) renderEx1Q1(phase);
+        else if (id === `ex1-q2a`) renderEx1Q2a(phase);
+        else if (id === `ex1-q2b`) renderEx1Q2b(phase);
+        else if (id === `ex1-q3c`) renderEx1Q3c(phase);
+        else if (id === `ex1-q3d`) renderEx1Q3d(phase);
+        else if (id === `ex1-q4`) renderEx1Q4(phase);
+        else if (id === `ex2-q1`) renderEx2Q1(phase);
+        else if (id === `ex2-q2`) renderEx2Q2(phase);
+      } catch (err) {
+        /* Garde défensive en cas de SVG absent */
+      }
+    }
+
+    let lastFrameTime = null;
+    let rafId = null;
+
+    function tickAnimations(now) {
+      if (lastFrameTime === null) lastFrameTime = now;
+      const dt = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+
+      const reduced = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+      Object.keys(appState.anims).forEach(function (id) {
+        const st = appState.anims[id];
+        if (st.playing && !reduced) {
+          st.phase = safeNum(st.phase + dt * st.speed, 0);
+          renderSingleSvg(id, st.phase);
+        }
+      });
+      rafId = requestAnimationFrame(tickAnimations);
+    }
+
+    /* =========================================================================
+       BARRE DE PROGRESSION & NAVIGATION ACTIVE AU SCROLL
+    ========================================================================= */
+    function updateScrollProgress() {
+      const doc = document.documentElement;
+      const scrollTop = window.scrollY || doc.scrollTop || 0;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100));
+      const bar = document.getElementById(`scroll-progress`);
+      if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+
+      const sections = [`reflexe`, `exercice-1`, `exercice-2`, `reference`];
+      let activeId = `reflexe`;
+      sections.forEach(function (sid) {
+        const el = document.getElementById(sid);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 160) activeId = sid;
+        }
+      });
+      const pills = document.querySelectorAll(`.nav-pill`);
+      pills.forEach(function (pill) {
+        const href = pill.getAttribute(`href`);
+        if (href === `#${activeId}`) {
+          pill.classList.add(`active`);
+        } else {
+          pill.classList.remove(`active`);
+        }
+      });
+    }
+
+    /* =========================================================================
+       INITIALISATION AU CHARGEMENT
+    ========================================================================= */
+    async function initApp() {
+      if (typeof renderMathInElement === `function`) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.theme) applyTheme(saved.theme);
+            if (Number.isFinite(saved.alphaDeg)) setAngleAlpha(saved.alphaDeg);
+            if (saved.mastered && typeof saved.mastered === `object`) {
+              appState.mastered = saved.mastered;
+            }
+          }
+        } catch (err) {
+          /* Repli silencieux */
+        }
+      }
+
+      updateMasteryUI();
+      /* Tracer les courbes cos(ωt) et sin(ωt) exactes pour Q3d */
+      (function buildQ3dWaves() {
+        const ptsPhi = [];
+        const ptsE = [];
+        const steps = 48;
+        for (let k = 0; k <= steps; k += 1) {
+          const u = k / steps;
+          const x = 288 + u * 142;
+          const ang = u * 2 * Math.PI;
+          const yp = 130 - Math.cos(ang) * 34;
+          const ye = 130 - Math.sin(ang) * 34;
+          ptsPhi.push(`${k === 0 ? `M` : `L`} ${x.toFixed(1)} ${yp.toFixed(1)}`);
+          ptsE.push(`${k === 0 ? `M` : `L`} ${x.toFixed(1)} ${ye.toFixed(1)}`);
+        }
+        setAttr(`q3d-wave-phi`, `d`, ptsPhi.join(` `));
+        setAttr(`q3d-wave-e`, `d`, ptsE.join(` `));
+      })();
+      Object.keys(appState.anims).forEach(function (id) {
+        renderSingleSvg(id, appState.anims[id].phase);
+      });
+      updateScrollProgress();
+
+      window.addEventListener(`scroll`, updateScrollProgress, { passive: true });
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tickAnimations);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
