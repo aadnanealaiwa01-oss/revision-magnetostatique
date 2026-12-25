@@ -23,7 +23,12 @@ const CHAPTERS = [
     "file": "chapitres/induction.html",
     "title": "Chapitre II : Induction électromagnétique",
     "desc": "Le deuxième chapitre du module."
-  }
+  },
+,{
+  "file": "chapitres/td3.html",
+  "title": "TD N°3 : Induction électromagnétique",
+  "desc": "Exercices sur l’induction."
+}
 ];
 const $ = (id) => document.getElementById(id);
 const KEY = "magnetostatique";
