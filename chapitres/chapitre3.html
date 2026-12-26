@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="haven">
+  <title>Chapitre III — Circuits à Courant Alternatif</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=Hanken+Grotesk:ital,wght@0,400..700;1,400&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Surfaces & fond (mode clair demandé) */
+      --background: #F3F6FA;
+      --surface-container-low: #FFFFFF;
+      --surface-container: #E8EEF5;
+      --surface-container-high: #DCE4EE;
+
+      /* Texte */
+      --on-surface: #0F172A;
+      --on-surface-variant: #475569;
+
+      /* Bordures */
+      --outline: #B8C5D6;
+      --outline-variant: #D8E1EC;
+
+      /* Couleurs pédagogiques constantes : u bleu, i ambre, Z/φ violet */
+      --color-u: #0F4C81;
+      --color-u-soft: #E6EFF7;
+      --color-i: #B45309;
+      --color-i-soft: #FEF3C7;
+      --color-z: #6D28D9;
+      --color-z-soft: #EDE9FE;
+
+      /* Accents système */
+      --primary: #0F4C81;
+      --on-primary: #FFFFFF;
+      --primary-container: #E6EFF7;
+      --on-primary-container: #0B3860;
+      --secondary: #6D28D9;
+      --tertiary: #B45309;
+
+      /* Sémantique */
+      --positive: #15803D;
+      --positive-bg: #DCFCE7;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --error: #B91C1C;
+      --error-bg: #FEE2E2;
+      --focus: #0F4C81;
+
+      /* Polices */
+      --font-headline: 'Outfit', sans-serif;
+      --font-body: 'Hanken Grotesk', sans-serif;
+      --font-label: 'Outfit', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Échelle typographique */
+      --display-size: clamp(1.9rem, 1.35rem + 2.1vw, 2.75rem);
+      --headline-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.85rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      --body-size: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
+      --label-size: 0.78rem;
+
+      /* Rayons & bordures */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.625rem;
+      --rounded-full: 9999px;
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+
+      /* Espacements (base 4pt) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.25rem;
+
+      /* Transitions */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+
+      --background: #090E16;
+      --surface-container-low: #111827;
+      --surface-container: #1A2333;
+      --surface-container-high: #233046;
+
+      --on-surface: #F1F5F9;
+      --on-surface-variant: #94A3B8;
+
+      --outline: #334155;
+      --outline-variant: #1E293B;
+
+      --color-u: #60A5FA;
+      --color-u-soft: #172554;
+      --color-i: #F59E0B;
+      --color-i-soft: #451A03;
+      --color-z: #A78BFA;
+      --color-z-soft: #2E1065;
+
+      --primary: #60A5FA;
+      --on-primary: #090E16;
+      --primary-container: #172554;
+      --on-primary-container: #BFDBFE;
+      --secondary: #A78BFA;
+      --tertiary: #F59E0B;
+
+      --positive: #4ADE80;
+      --positive-bg: #052E16;
+      --warning: #FBBF24;
+      --warning-bg: #451A03;
+      --error: #F87171;
+      --error-bg: #450A0A;
+      --focus: #60A5FA;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header compact & barre de progression */
+    .top-header {
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) var(--space-lg);
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm) var(--space-md);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--color-u);
+      background: var(--color-u-soft);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--rounded);
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .nav-pill.is-active {
+      background: var(--color-u-soft);
+      color: var(--color-u);
+      border-color: var(--color-u);
+      font-weight: 600;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .theme-btn:hover { background: var(--surface-container); }
+
+    .progress-bar-wrap {
+      max-width: 1080px;
+      margin: var(--space-xs) auto 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .progress-track {
+      flex: 1;
+      height: 5px;
+      background: var(--surface-container);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: var(--color-u);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .progress-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    /* Page layout */
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero minimal & légende couleurs */
+    .hero-panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg) var(--space-xl);
+    }
+    .hero-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--color-u);
+      margin: 0 0 var(--space-xs);
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .hero-title strong { font-weight: 600; }
+    .hero-sub {
+      margin: 0 0 var(--space-md);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--rounded-full);
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: var(--hairline);
+    }
+    .legend-chip--u { background: var(--color-u-soft); color: var(--color-u); }
+    .legend-chip--i { background: var(--color-i-soft); color: var(--color-i); }
+    .legend-chip--z { background: var(--color-z-soft); color: var(--color-z); }
+    .dot-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+    .dot-swatch--u { background: var(--color-u); }
+    .dot-swatch--i { background: var(--color-i); }
+    .dot-swatch--z { background: var(--color-z); }
+
+    /* Sections */
+    .block-section {
+      border-top: var(--hairline);
+      padding-top: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--color-u);
+      margin-right: var(--space-xs);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      margin: 0;
+    }
+    .section-title strong { font-weight: 600; }
+    .section-check-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .section-check-btn.is-done {
+      background: var(--positive-bg);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+
+    /* Grilles et cartes */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .panel-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs);
+    }
+
+    /* Puces courtes et formules */
+    .clean-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .clean-list li { color: var(--on-surface); }
+    .formula-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      margin: var(--space-sm) 0;
+      overflow-x: auto;
+    }
+    .formula-box--u { border-left: 3px solid var(--color-u); }
+    .formula-box--i { border-left: 3px solid var(--color-i); }
+    .formula-box--z { border-left: 3px solid var(--color-z); }
+
+    .formula-note {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+    }
+
+    /* Tableaux propres (Haven style: hairlines horizontales, zéro trait vertical) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 0.75rem 0.95rem;
+      border-bottom: var(--hairline);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+    }
+    tbody tr:hover td { background: var(--surface-container); }
+
+    .tag-u { color: var(--color-u); font-weight: 600; }
+    .tag-i { color: var(--color-i); font-weight: 600; }
+    .tag-z { color: var(--color-z); font-weight: 600; }
+
+    /* Conteneurs SVG interactifs */
+    .viz-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .viz-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .viz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm) var(--space-md);
+      padding-top: var(--space-xs);
+      border-top: var(--hairline);
+    }
+    .control-field {
+      display: grid;
+      gap: 0.3rem;
+      min-width: 180px;
+      flex: 1;
+    }
+    .control-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .mono-val {
+      font-family: var(--font-mono);
+      color: var(--on-surface);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--color-z);
+      cursor: pointer;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover { background: var(--surface-container); }
+    .seg-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .svg-frame {
+      width: 100%;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+    }
+    .svg-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .svg-text {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      fill: var(--on-surface);
+    }
+    .svg-label {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .svg-axis {
+      stroke: var(--outline);
+      stroke-width: 1.25;
+    }
+    .svg-grid {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: 4 4;
+    }
+
+    /* Cartes de résonance mises en évidence */
+    .resonance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .res-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-top: 3px solid var(--color-z);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .res-tile-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-bottom: 0.25rem;
+    }
+
+    /* Accordéons (démo courte / 6 définitions) */
+    details.clean-details {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: 0;
+      overflow: hidden;
+    }
+    details.clean-details summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.85rem var(--space-lg);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 44px;
+    }
+    details.clean-details summary::-webkit-details-marker { display: none; }
+    details.clean-details summary:hover { background: var(--surface-container); }
+    .chevron-icon {
+      transition: transform var(--dur-short) var(--ease-out);
+      flex-shrink: 0;
+    }
+    details.clean-details[open] .chevron-icon { transform: rotate(180deg); }
+    .details-body {
+      padding: 0 var(--space-lg) var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    /* Définitions en grille */
+    .defs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Identités trigo */
+    .trigo-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 4px solid var(--color-z);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    /* Mini-QCM */
+    .qcm-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .score-badge {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--rounded-full);
+      background: var(--color-u-soft);
+      color: var(--color-u);
+      border: var(--hairline);
+    }
+    .qcm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .qcm-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .qcm-q {
+      font-weight: 600;
+      margin: 0;
+    }
+    .qcm-options {
+      display: grid;
+      gap: 0.45rem;
+    }
+    .qcm-opt {
+      text-align: left;
+      min-height: 44px;
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--background);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .qcm-opt:hover:not(:disabled) { background: var(--surface-container); }
+    .qcm-opt:disabled { cursor: default; }
+    .qcm-opt.is-correct {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+      font-weight: 600;
+    }
+    .qcm-opt.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+      font-weight: 600;
+    }
+    .qcm-feedback {
+      font-size: 0.88rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      display: none;
+    }
+    .qcm-feedback.is-visible { display: block; }
+
+    .btn-reset {
+      min-height: 44px;
+      padding: 0.35rem 0.9rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background: var(--surface-container-low);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.88rem;
+    }
+    .btn-reset:hover { background: var(--surface-container); }
+    .btn-reset.is-armed {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: var(--warning);
+      font-weight: 600;
+    }
+
+    .footer-note {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.86rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 780px) {
+      .viz-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .hero-panel { padding: var(--space-md); }
+      .panel { padding: var(--space-md); }
+      .top-header { padding: var(--space-sm) var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="brand-tag">CHAP. III</span>
+        <p class="brand-title">Circuits à Courant Alternatif</p>
+      </div>
+
+      <nav class="nav-links" aria-label="Sections du chapitre">
+        <a class="nav-pill is-active" href="#bloc-1" onclick="setActiveNav(0)">1. Base</a>
+        <a class="nav-pill" href="#bloc-2" onclick="setActiveNav(1)">2. Dipôles</a>
+        <a class="nav-pill" href="#bloc-3" onclick="setActiveNav(2)">3. Complexe</a>
+        <a class="nav-pill" href="#bloc-4" onclick="setActiveNav(3)">4. RLC &amp; Résonance</a>
+        <a class="nav-pill" href="#bloc-5" onclick="setActiveNav(4)">5. Récap &amp; QCM</a>
+      </nav>
+
+      <button type="button" class="theme-btn" id="theme-toggle" onclick="toggleTheme()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <span id="theme-label">Mode Nuit</span>
+      </button>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="progress-label" id="progress-text">0 / 5 blocs révisés</span>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <section class="hero-panel">
+      <p class="hero-kicker">Fiche de synthèse — L'essentiel du cours</p>
+      <h1 class="hero-title">Circuits à <strong>Courant Alternatif</strong></h1>
+      <p class="hero-sub">Formules, représentations complexes, dipôles élémentaires, circuit RLC série et résonance en un coup d'œil.</p>
+      <div class="legend-row">
+        <span class="legend-chip legend-chip--u"><span class="dot-swatch dot-swatch--u"></span>Tension $u(t), \underline{U}$</span>
+        <span class="legend-chip legend-chip--i"><span class="dot-swatch dot-swatch--i"></span>Courant $i(t), \underline{I}$</span>
+        <span class="legend-chip legend-chip--z"><span class="dot-swatch dot-swatch--z"></span>Impédance $\underline{Z}$ &amp; phase $\varphi$</span>
+      </div>
+    </section>
+
+    <!-- BLOC 1 : GRANDEURS & BASE -->
+    <section class="block-section" id="bloc-1">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-num">01</span>Grandeurs sinusoïdales &amp; <strong>base</strong></h2>
+        <button type="button" class="section-check-btn" data-bloc="1" onclick="toggleBlocDone(1)">Marquer révisé</button>
+      </div>
+
+      <div class="card-grid-3">
+        <article class="panel">
+          <p class="panel-label">Expression sinusoïdale</p>
+          <h3 class="panel-title">Signal périodique</h3>
+          <div class="formula-box formula-box--i">
+            $$i(t) = I_m \sin(\omega t + \varphi)$$
+          </div>
+          <ul class="clean-list">
+            <li>$I_m$ : amplitude maximale ($\text{A}$)</li>
+            <li>$\omega = 2\pi f = \dfrac{2\pi}{T}$ : pulsation ($\text{rad/s}$)</li>
+            <li>$f = \dfrac{1}{T}$ ($\text{Hz}$), $T$ période ($\text{s}$)</li>
+            <li>$\varphi$ : phase initiale ($\text{rad}$)</li>
+          </ul>
+        </article>
+
+        <article class="panel">
+          <p class="panel-label">Effet Joule équivalent</p>
+          <h3 class="panel-title">Valeurs efficaces</h3>
+          <div class="formula-box formula-box--u">
+            $$I_{\text{eff}} = \frac{I_m}{\sqrt{2}}, \qquad U_{\text{eff}} = \frac{U_m}{\sqrt{2}}$$
+          </div>
+          <ul class="clean-list">
+            <li>Même puissance dissipée dans $R$ qu'en continu : $P = R I_{\text{eff}}^2$</li>
+            <li>Courant continu : un seul sens</li>
+            <li>Courant alternatif : change périodiquement de valeur et de sens</li>
+          </ul>
+        </article>
+
+        <article class="panel">
+          <p class="panel-label">Loi de Faraday</p>
+          <h3 class="panel-title">Production &amp; déphasage</h3>
+          <div class="formula-box formula-box--z">
+            $$e(t) = -\frac{d\Phi}{dt} = B S \omega \sin(\omega t)$$
+          </div>
+          <ul class="clean-list">
+            <li>Rotation d'une bobine dans $\vec{B}$ : $\Phi(t) = BS\cos(\omega t)$</li>
+            <li>Déphasage : $\Delta\varphi = \varphi_u - \varphi_i$</li>
+            <li>$\Delta\varphi = 0$ : en phase ; $\varphi > 0$ : avance ; $\varphi < 0$ : retard</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- SVG 1 : Signal sinusoïdal & déphasage -->
+      <div class="viz-card">
+        <div class="viz-split">
+          <div class="svg-frame">
+            <svg id="svg-signal" viewBox="0 0 640 230" role="img" aria-label="Signaux sinusoïdaux u(t) et i(t) avec période T et déphasage">
+              <defs>
+                <marker id="arrow-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-z)"></path>
+                </marker>
+              </defs>
+              <!-- Grille horizontale -->
+              <line class="svg-grid" x1="50" y1="50" x2="610" y2="50"></line>
+              <line class="svg-axis" x1="50" y1="120" x2="615" y2="120"></line>
+              <line class="svg-grid" x1="50" y1="190" x2="610" y2="190"></line>
+              <line class="svg-axis" x1="50" y1="28" x2="50" y2="208"></line>
+
+              <!-- Période T -->
+              <line x1="50" y1="30" x2="310" y2="30" stroke="var(--on-surface-variant)" stroke-width="1.5" marker-start="url(#arrow-z)" marker-end="url(#arrow-z)"></line>
+              <line class="svg-grid" x1="310" y1="30" x2="310" y2="195"></line>
+              <text class="svg-text" x="174" y="23">T = 2π/ω</text>
+
+              <!-- Labels axes -->
+              <text class="svg-text" x="602" y="136">ωt</text>
+              <text class="svg-text" x="18" y="54">+Um</text>
+              <text class="svg-text" x="18" y="194">-Um</text>
+
+              <!-- Courbes dynamiques -->
+              <path id="sig-u-path" fill="none" stroke="var(--color-u)" stroke-width="2.6"></path>
+              <path id="sig-i-path" fill="none" stroke="var(--color-i)" stroke-width="2.6"></path>
+
+              <!-- Repère déphasage -->
+              <line id="sig-phi-line" x1="115" y1="50" x2="115" y2="190" stroke="var(--color-z)" stroke-width="1.5" stroke-dasharray="3 3"></line>
+              <line id="sig-phi-span" x1="115" y1="78" x2="115" y2="78" stroke="var(--color-z)" stroke-width="2" marker-end="url(#arrow-z)"></line>
+              <text id="sig-phi-text" class="svg-label" x="122" y="72" fill="var(--color-z)">φ = 0°</text>
+
+              <!-- Légende intégrée -->
+              <text class="svg-label" x="455" y="24" fill="var(--color-u)">— u(t) = Um sin(ωt)</text>
+              <text class="svg-label" x="455" y="41" fill="var(--color-i)">— i(t) = Im sin(ωt + φ)</text>
+            </svg>
+          </div>
+
+          <div>
+            <p class="panel-label">Visualisation du déphasage</p>
+            <h3 class="panel-title" id="sig-status-title">Signaux en phase ($\varphi = 0$)</h3>
+            <p class="formula-note" id="sig-status-desc">Lorsque $\varphi > 0$, le courant $i(t)$ atteint son maximum plus tôt : il est en avance sur $u(t)$. Lorsque $\varphi < 0$, $i(t)$ est en retard.</p>
+            <div class="formula-box formula-box--z" id="sig-live-formula">
+              $$i(t) = I_m \sin(\omega t)$$
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-controls">
+          <div class="control-field">
+            <label class="control-label" for="slider-sig-phi">
+              <span>Phase $\varphi$ de $i(t)$ par rapport à $u(t)$</span>
+              <span class="mono-val" id="sig-phi-val">0°</span>
+            </label>
+            <input type="range" id="slider-sig-phi" min="-90" max="90" step="15" value="0" oninput="updateSignalViz(this.value)">
+          </div>
+          <div class="btn-group">
+            <button type="button" class="seg-btn" onclick="setSignalPhi(-90)">-90° (retard)</button>
+            <button type="button" class="seg-btn" onclick="setSignalPhi(0)">0° (en phase)</button>
+            <button type="button" class="seg-btn" onclick="setSignalPhi(90)">+90° (avance)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOC 2 : DIPÔLES (R, L, C) -->
+    <section class="block-section" id="bloc-2">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-num">02</span>Dipôles élémentaires <strong>R, L, C</strong></h2>
+        <button type="button" class="section-check-btn" data-bloc="2" onclick="toggleBlocDone(2)">Marquer révisé</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dipôle</th>
+              <th>Relation temporelle (récepteur)</th>
+              <th>Impédance complexe $\underline{Z}$</th>
+              <th>Module $|\underline{Z}| = U_m/I_m$</th>
+              <th>Déphasage $\varphi_u - \varphi_i$</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Résistance pure ($R$)</strong></td>
+              <td class="tag-u">$u_R(t) = R\,i(t)$</td>
+              <td class="tag-z">$\underline{Z}_R = R$</td>
+              <td>$R$</td>
+              <td class="tag-z">$0$ ($u$ et $i$ en phase)</td>
+            </tr>
+            <tr>
+              <td><strong>Bobine pure ($L$)</strong></td>
+              <td class="tag-u">$u_L(t) = L\,\dfrac{di}{dt}$</td>
+              <td class="tag-z">$\underline{Z}_L = jL\omega$</td>
+              <td>$L\omega$</td>
+              <td class="tag-z">$+\dfrac{\pi}{2}$ ($i$ en retard de $90^\circ$)</td>
+            </tr>
+            <tr>
+              <td><strong>Condensateur pur ($C$)</strong></td>
+              <td class="tag-i">$i_C(t) = C\,\dfrac{du_C}{dt}$</td>
+              <td class="tag-z">$\underline{Z}_C = \dfrac{1}{jC\omega} = -\dfrac{j}{C\omega}$</td>
+              <td>$\dfrac{1}{C\omega}$</td>
+              <td class="tag-z">$-\dfrac{\pi}{2}$ ($i$ en avance de $90^\circ$)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SVG 2 : Sélecteur R / L / C -->
+      <div class="viz-card">
+        <div class="viz-split">
+          <div class="svg-frame">
+            <svg id="svg-dipole" viewBox="0 0 640 220" role="img" aria-label="Schéma convention récepteur et courbes temporelles pour R, L ou C">
+              <defs>
+                <marker id="arr-u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-u)"></path>
+                </marker>
+                <marker id="arr-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-i)"></path>
+                </marker>
+              </defs>
+
+              <!-- Zone gauche : Dipôle en convention récepteur -->
+              <line x1="25" y1="95" x2="72" y2="95" stroke="var(--on-surface)" stroke-width="2"></line>
+              <line x1="148" y1="95" x2="195" y2="95" stroke="var(--on-surface)" stroke-width="2"></line>
+              <!-- Flèche courant i (ambre) -->
+              <line x1="30" y1="95" x2="56" y2="95" stroke="var(--color-i)" stroke-width="2.5" marker-end="url(#arr-i)"></line>
+              <text class="svg-label" x="34" y="82" fill="var(--color-i)">i(t)</text>
+              <!-- Flèche tension u (bleu, sens opposé à i) -->
+              <line x1="160" y1="148" x2="60" y2="148" stroke="var(--color-u)" stroke-width="2.2" marker-end="url(#arr-u)"></line>
+              <text class="svg-label" x="98" y="166" fill="var(--color-u)">u(t)</text>
+
+              <!-- Symbole R -->
+              <g id="sym-R">
+                <rect x="72" y="79" width="76" height="32" rx="3" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="2.2"></rect>
+                <text class="svg-label" x="105" y="100" fill="var(--on-surface)">R</text>
+              </g>
+              <!-- Symbole L -->
+              <g id="sym-L" style="display:none;">
+                <path d="M 72 95 C 72 74, 91 74, 91 95 C 91 74, 110 74, 110 95 C 110 74, 129 74, 129 95 C 129 74, 148 74, 148 95" fill="none" stroke="var(--on-surface)" stroke-width="2.4"></path>
+                <text class="svg-label" x="106" y="70" fill="var(--on-surface)">L</text>
+              </g>
+              <!-- Symbole C -->
+              <g id="sym-C" style="display:none;">
+                <line x1="72" y1="95" x2="103" y2="95" stroke="var(--on-surface)" stroke-width="2"></line>
+                <line x1="103" y1="73" x2="103" y2="117" stroke="var(--on-surface)" stroke-width="2.6"></line>
+                <line x1="117" y1="73" x2="117" y2="117" stroke="var(--on-surface)" stroke-width="2.6"></line>
+                <line x1="117" y1="95" x2="148" y2="95" stroke="var(--on-surface)" stroke-width="2"></line>
+                <text class="svg-label" x="105" y="64" fill="var(--on-surface)">C</text>
+              </g>
+
+              <!-- Séparateur -->
+              <line x1="215" y1="20" x2="215" y2="200" stroke="var(--outline-variant)" stroke-width="1"></line>
+
+              <!-- Zone droite : Courbes u(t) et i(t) -->
+              <line class="svg-grid" x1="235" y1="50" x2="615" y2="50"></line>
+              <line class="svg-axis" x1="235" y1="115" x2="620" y2="115"></line>
+              <line class="svg-grid" x1="235" y1="180" x2="615" y2="180"></line>
+              <line class="svg-axis" x1="235" y1="25" x2="235" y2="195"></line>
+
+              <path id="dip-u-path" fill="none" stroke="var(--color-u)" stroke-width="2.5"></path>
+              <path id="dip-i-path" fill="none" stroke="var(--color-i)" stroke-width="2.5"></path>
+              <text class="svg-label" x="490" y="26" fill="var(--color-u)">u(t)</text>
+              <text class="svg-label" x="526" y="26" fill="var(--color-i)">i(t)</text>
+              <text id="dip-phase-badge" class="svg-label" x="245" y="26" fill="var(--color-z)">φu − φi = 0</text>
+            </svg>
+          </div>
+
+          <div>
+            <p class="panel-label">Convention récepteur</p>
+            <h3 class="panel-title" id="dip-title">Résistance pure (R)</h3>
+            <div class="formula-box formula-box--z" id="dip-formula">
+              $$u_R(t) = R\,i(t) \implies \underline{Z}_R = R, \quad \varphi_u - \varphi_i = 0$$
+            </div>
+            <p class="formula-note" id="dip-note">Le courant et la tension atteignent leurs sommets et leurs zéros exactement au même instant.</p>
+          </div>
+        </div>
+
+        <div class="viz-controls">
+          <div class="btn-group" role="group" aria-label="Choix du dipôle">
+            <button type="button" class="seg-btn is-active" data-dipole="R" onclick="selectDipole('R')">Résistance R</button>
+            <button type="button" class="seg-btn" data-dipole="L" onclick="selectDipole('L')">Bobine L</button>
+            <button type="button" class="seg-btn" data-dipole="C" onclick="selectDipole('C')">Condensateur C</button>
+          </div>
+        </div>
+      </div>
+
+      <details class="clean-details">
+        <summary>
+          <span>Passage temporel $\to$ déphasage et impédance (R, L, C)</span>
+          <svg class="chevron-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        </summary>
+        <div class="details-body">
+          <ul class="clean-list">
+            <li><strong>Résistance $R$ :</strong> $u(t) = U_m\cos(\omega t) = R\,i(t) \implies \underline{U} = R\underline{I} \implies \underline{Z}_R = R$.</li>
+            <li><strong>Bobine $L$ :</strong> $i(t) = I_m\cos(\omega t + \varphi) \implies u(t) = L\frac{di}{dt} = -L\omega I_m \sin(\omega t + \varphi) = L\omega I_m \cos\left(\omega t + \varphi + \frac{\pi}{2}\right) \implies \varphi = -\frac{\pi}{2}$, $\underline{Z}_L = \frac{U_m}{I_m}e^{j\pi/2} = jL\omega$.</li>
+            <li><strong>Condensateur $C$ :</strong> $u(t) = \frac{1}{C}\int i(t)\,dt = \frac{I_m}{C\omega}\sin(\omega t + \varphi) = \frac{I_m}{C\omega}\cos\left(\omega t + \varphi - \frac{\pi}{2}\right) \implies \varphi = +\frac{\pi}{2}$, $\underline{Z}_C = \frac{1}{C\omega}e^{-j\pi/2} = \frac{1}{jC\omega}$.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- BLOC 3 : COMPLEXE & FRESNEL -->
+    <section class="block-section" id="bloc-3">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-num">03</span>Méthode complexe &amp; <strong>Fresnel</strong></h2>
+        <button type="button" class="section-check-btn" data-bloc="3" onclick="toggleBlocDone(3)">Marquer révisé</button>
+      </div>
+
+      <div class="card-grid-2">
+        <article class="panel">
+          <p class="panel-label">Outil mathématique</p>
+          <h3 class="panel-title">Nombre complexe ($j^2 = -1$)</h3>
+          <div class="formula-box formula-box--z">
+            $$\underline{z} = a + jb, \qquad \underline{z}^* = a - jb, \qquad |\underline{z}| = r = \sqrt{a^2 + b^2}$$
+          </div>
+          <ul class="clean-list">
+            <li>Argument : $\tan\varphi = \dfrac{b}{a}$ soit $\varphi = \arctan\!\left(\dfrac{b}{a}\right)$</li>
+            <li>Formules d'Euler : $e^{j\varphi} = \cos\varphi + j\sin\varphi$, $\;e^{-j\varphi} = \cos\varphi - j\sin\varphi$</li>
+            <li>Passage cartésien : $a = U\cos\varphi$ et $b = U\sin\varphi$</li>
+          </ul>
+        </article>
+
+        <article class="panel">
+          <p class="panel-label">Loi d'Ohm en alternatif</p>
+          <h3 class="panel-title">Impédance &amp; associations</h3>
+          <div class="formula-box formula-box--u">
+            $$\underline{Z} = \frac{\underline{U}}{\underline{I}} = |\underline{Z}|\,e^{j\varphi_Z}, \qquad \arg(\underline{Z}) = \varphi_u - \varphi_i$$
+          </div>
+          <ul class="clean-list">
+            <li><strong>Série</strong> (même courant) : $\underline{Z}_{\text{eq}} = \sum_k \underline{Z}_k$</li>
+            <li><strong>Parallèle</strong> (même tension) : $\dfrac{1}{\underline{Z}_{\text{eq}}} = \sum_k \dfrac{1}{\underline{Z}_k}$</li>
+            <li>Pour deux dipôles en parallèle : $\underline{Z}_{\text{eq}} = \dfrac{\underline{Z}_1\,\underline{Z}_2}{\underline{Z}_1 + \underline{Z}_2}$</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Les 4 écritures de $\underline{U}$ (avec $U = U_m/\sqrt{2}$)</th>
+              <th>Expression</th>
+              <th>Quand l'utiliser</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Exponentielle</strong></td>
+              <td class="tag-u">$\underline{U} = U\,e^{j\varphi}$</td>
+              <td>Produits, quotients ($\underline{Z} = \underline{U}/\underline{I}$)</td>
+            </tr>
+            <tr>
+              <td><strong>2. Trigonométrique</strong></td>
+              <td class="tag-u">$\underline{U} = U(\cos\varphi + j\sin\varphi)$</td>
+              <td>Passage vers $a$ et $b$</td>
+            </tr>
+            <tr>
+              <td><strong>3. Cartésienne</strong></td>
+              <td class="tag-u">$\underline{U} = a + jb$</td>
+              <td>Sommes ($\underline{Z}_1 + \underline{Z}_2$), module $\sqrt{a^2+b^2}$</td>
+            </tr>
+            <tr>
+              <td><strong>4. Polaire</strong></td>
+              <td class="tag-u">$\underline{U} = [U,\;\varphi]$</td>
+              <td>Lecture directe : longueur $U$, angle $\varphi$</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SVG 3 : Fresnel interactif -->
+      <div class="viz-card">
+        <div class="viz-split">
+          <div class="svg-frame">
+            <svg id="svg-fresnel" viewBox="0 0 420 250" role="img" aria-label="Vecteur de Fresnel dans le plan complexe">
+              <defs>
+                <marker id="arr-fresnel-u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-u)"></path>
+                </marker>
+              </defs>
+              <!-- Axes plan complexe -->
+              <line class="svg-axis" x1="30" y1="125" x2="380" y2="125"></line>
+              <line class="svg-axis" x1="160" y1="20" x2="160" y2="235"></line>
+              <text class="svg-text" x="355" y="142">Re (a)</text>
+              <text class="svg-text" x="168" y="32">Im (jb)</text>
+
+              <!-- Cercle de rayon U = 82 -->
+              <circle cx="160" cy="125" r="82" fill="none" stroke="var(--outline-variant)" stroke-width="1.2" stroke-dasharray="4 4"></circle>
+
+              <!-- Projections a et b -->
+              <line id="fres-proj-x" x1="160" y1="125" x2="231" y2="125" stroke="var(--color-u)" stroke-width="2" stroke-dasharray="3 3"></line>
+              <line id="fres-proj-y" x1="231" y1="125" x2="231" y2="84" stroke="var(--color-z)" stroke-width="2" stroke-dasharray="3 3"></line>
+
+              <!-- Arc d'angle phi -->
+              <path id="fres-arc" fill="none" stroke="var(--color-z)" stroke-width="2.2"></path>
+              <text id="fres-arc-txt" class="svg-label" x="200" y="114" fill="var(--color-z)">φ</text>
+
+              <!-- Vecteur de Fresnel U -->
+              <line id="fres-vec" x1="160" y1="125" x2="231" y2="84" stroke="var(--color-u)" stroke-width="3" marker-end="url(#arr-fresnel-u)"></line>
+              <text id="fres-vec-txt" class="svg-label" x="236" y="78" fill="var(--color-u)">U</text>
+
+              <!-- Valeurs a, b -->
+              <text id="fres-a-txt" class="svg-text" x="180" y="142">a = U cos φ</text>
+              <text id="fres-b-txt" class="svg-text" x="238" y="110">b = U sin φ</text>
+            </svg>
+          </div>
+
+          <div>
+            <p class="panel-label">Représentation de Fresnel</p>
+            <h3 class="panel-title">Longueur = $U_{\text{eff}}$, Angle = $\varphi$</h3>
+            <p class="formula-note">Faites varier $\varphi$ pour observer le lien entre la flèche tournante et les 4 écritures complexes (pour $U = 1{,}00$).</p>
+            <div class="formula-box formula-box--u" id="fres-live-readout">
+              Exponentielle : $\underline{U} = 1{,}00\,e^{j\,30^\circ}$<br>
+              Cartésienne : $\underline{U} = 0{,}87 + j\,0{,}50$<br>
+              Polaire : $\underline{U} = [1{,}00,\; 30^\circ]$
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-controls">
+          <div class="control-field">
+            <label class="control-label" for="slider-fresnel-phi">
+              <span>Angle de phase $\varphi$</span>
+              <span class="mono-val" id="fresnel-phi-val">30°</span>
+            </label>
+            <input type="range" id="slider-fresnel-phi" min="-180" max="180" step="15" value="30" oninput="updateFresnelViz(this.value)">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOC 4 : RLC SÉRIE & RÉSONANCE -->
+    <section class="block-section" id="bloc-4">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-num">04</span>Circuit <strong>RLC série</strong> &amp; résonance</h2>
+        <button type="button" class="section-check-btn" data-bloc="4" onclick="toggleBlocDone(4)">Marquer révisé</button>
+      </div>
+
+      <div class="card-grid-2">
+        <article class="panel">
+          <p class="panel-label">Impédance &amp; courant</p>
+          <h3 class="panel-title">Méthode complexe directe</h3>
+          <div class="formula-box formula-box--z">
+            $$\underline{Z} = R + j\left(L\omega - \frac{1}{C\omega}\right) = R + jX, \qquad X = L\omega - \frac{1}{C\omega}$$
+          </div>
+          <div class="formula-box formula-box--u">
+            $$|\underline{Z}| = \sqrt{R^2 + X^2}, \qquad I_m = \frac{U_m}{|\underline{Z}|}$$
+          </div>
+          <div class="formula-box formula-box--i">
+            $$\tan\varphi = -\frac{X}{R} = -\frac{L\omega - \frac{1}{C\omega}}{R} \qquad \bigl(\arg(\underline{Z}) = -\varphi\bigr)$$
+          </div>
+          <p class="formula-note">Convention : $u(t) = U_m\cos(\omega t)$ et $i(t) = I_m\cos(\omega t + \varphi)$, donc $\varphi_u - \varphi_i = -\varphi$.</p>
+        </article>
+
+        <article class="panel">
+          <p class="panel-label">Comparaison de $L\omega$ et $\frac{1}{C\omega}$</p>
+          <h3 class="panel-title">Les 3 régimes du RLC série</h3>
+          <div class="table-wrap" style="margin-top: var(--space-sm);">
+            <table>
+              <thead>
+                <tr>
+                  <th>Situation</th>
+                  <th>Signe de $X$</th>
+                  <th>Régime</th>
+                  <th>Déphasage $\varphi$</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>$L\omega > \dfrac{1}{C\omega}$</td>
+                  <td>$X > 0$</td>
+                  <td><strong>Inductif</strong></td>
+                  <td class="tag-z">$\varphi < 0$ ($i$ en retard)</td>
+                </tr>
+                <tr>
+                  <td>$L\omega < \dfrac{1}{C\omega}$</td>
+                  <td>$X < 0$</td>
+                  <td><strong>Capacitif</strong></td>
+                  <td class="tag-z">$\varphi > 0$ ($i$ en avance)</td>
+                </tr>
+                <tr>
+                  <td>$L\omega_0 = \dfrac{1}{C\omega_0}$</td>
+                  <td>$X = 0$</td>
+                  <td><strong>Résonance</strong></td>
+                  <td class="tag-z">$\varphi = 0$ (en phase)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- Conditions de résonance mises en avant -->
+      <div class="panel">
+        <p class="panel-label">À la résonance d'intensité ($L\omega_0 = \frac{1}{C\omega_0}$)</p>
+        <div class="resonance-grid">
+          <div class="res-tile">
+            <div class="res-tile-label">Pulsation propre</div>
+            <div>$$\omega_0 = \frac{1}{\sqrt{LC}}$$</div>
+          </div>
+          <div class="res-tile">
+            <div class="res-tile-label">Fréquence propre</div>
+            <div>$$f_0 = \frac{1}{2\pi\sqrt{LC}}$$</div>
+          </div>
+          <div class="res-tile">
+            <div class="res-tile-label">Impédance minimale</div>
+            <div>$$\underline{Z} = R$$</div>
+          </div>
+          <div class="res-tile">
+            <div class="res-tile-label">Déphasage nul</div>
+            <div>$$\varphi = 0$$</div>
+          </div>
+          <div class="res-tile">
+            <div class="res-tile-label">Courant maximal</div>
+            <div>$$I_{\max} = \frac{U_m}{R}$$</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SVG 4 : Diagramme de Fresnel RLC & Courbe de résonance -->
+      <div class="viz-card">
+        <div class="viz-split">
+          <div class="svg-frame">
+            <svg id="svg-rlc" viewBox="0 0 560 260" role="img" aria-label="Diagramme de Fresnel du circuit RLC série et courbe de résonance">
+              <defs>
+                <marker id="arr-rlc-u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-u)"></path>
+                </marker>
+                <marker id="arr-rlc-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-i)"></path>
+                </marker>
+                <marker id="arr-rlc-z" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-z)"></path>
+                </marker>
+              </defs>
+
+              <!-- Partie gauche : Fresnel RLC -->
+              <text class="svg-label" x="20" y="22" fill="var(--on-surface-variant)">Fresnel des tensions</text>
+              <line class="svg-axis" x1="30" y1="135" x2="290" y2="135"></line>
+              <line class="svg-axis" x1="55" y1="30" x2="55" y2="240"></line>
+
+              <!-- Courant I (référence horizontale, ambre) -->
+              <line x1="55" y1="135" x2="125" y2="135" stroke="var(--color-i)" stroke-width="3" marker-end="url(#arr-rlc-i)"></line>
+              <text class="svg-label" x="108" y="152" fill="var(--color-i)">I</text>
+
+              <!-- UR horizontal -->
+              <line x1="55" y1="135" x2="185" y2="135" stroke="var(--on-surface)" stroke-width="2" stroke-dasharray="4 3"></line>
+              <text class="svg-text" x="150" y="152">UR = RI</text>
+
+              <!-- UL (haut) et UC (bas) -->
+              <line id="rlc-ul-line" x1="185" y1="135" x2="185" y2="75" stroke="var(--color-z)" stroke-width="2" marker-end="url(#arr-rlc-z)"></line>
+              <text id="rlc-ul-txt" class="svg-text" x="192" y="95">UL</text>
+
+              <line id="rlc-uc-line" x1="196" y1="135" x2="196" y2="195" stroke="var(--color-z)" stroke-width="1.8" stroke-dasharray="3 2" marker-end="url(#arr-rlc-z)"></line>
+              <text id="rlc-uc-txt" class="svg-text" x="204" y="182">UC</text>
+
+              <!-- Tension résultante U (bleu) -->
+              <line id="rlc-u-vec" x1="55" y1="135" x2="185" y2="135" stroke="var(--color-u)" stroke-width="3" marker-end="url(#arr-rlc-u)"></line>
+              <text id="rlc-u-txt" class="svg-label" x="122" y="122" fill="var(--color-u)">U</text>
+              <path id="rlc-arc" fill="none" stroke="var(--color-z)" stroke-width="2"></path>
+
+              <!-- Séparateur -->
+              <line x1="305" y1="20" x2="305" y2="240" stroke="var(--outline-variant)" stroke-width="1"></line>
+
+              <!-- Partie droite : Courbe de résonance Im(ω) -->
+              <text class="svg-label" x="325" y="22" fill="var(--on-surface-variant)">Courbe de résonance Im(ω)</text>
+              <line class="svg-axis" x1="325" y1="215" x2="545" y2="215"></line>
+              <line class="svg-axis" x1="325" y1="45" x2="325" y2="215"></line>
+              <line class="svg-grid" x1="425" y1="45" x2="425" y2="215"></line>
+              <text class="svg-text" x="418" y="232">ω₀</text>
+              <text class="svg-text" x="528" y="232">ω</text>
+              <text class="svg-text" x="330" y="55">Imax = Um/R</text>
+
+              <path id="rlc-res-curve" fill="none" stroke="var(--color-i)" stroke-width="2.4"></path>
+              <circle id="rlc-res-dot" cx="425" cy="60" r="5.5" fill="var(--color-u)" stroke="var(--surface-container-low)" stroke-width="2"></circle>
+            </svg>
+          </div>
+
+          <div>
+            <p class="panel-label">Régime en direct</p>
+            <h3 class="panel-title" id="rlc-regime-title">Résonance ($\omega = \omega_0$)</h3>
+            <p class="formula-note" id="rlc-regime-desc">$L\omega = \dfrac{1}{C\omega}$ : les tensions $U_L$ et $U_C$ s'annulent mutuellement. L'impédance vaut $R$ et le courant est maximal.</p>
+            <div class="formula-box formula-box--z" id="rlc-live-metrics">
+              $\omega / \omega_0 = 1{,}00$ | $X = 0$ | $\varphi = 0^\circ$
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-controls">
+          <div class="control-field">
+            <label class="control-label" for="slider-rlc-omega">
+              <span>Rapport de pulsation $\omega / \omega_0$</span>
+              <span class="mono-val" id="rlc-omega-val">1.00</span>
+            </label>
+            <input type="range" id="slider-rlc-omega" min="0.50" max="1.80" step="0.05" value="1.00" oninput="updateRlcViz(this.value)">
+          </div>
+          <div class="btn-group">
+            <button type="button" class="seg-btn" onclick="setRlcRatio(0.65)">Capacitif (0.65)</button>
+            <button type="button" class="seg-btn" onclick="setRlcRatio(1.00)">Résonance (1.00)</button>
+            <button type="button" class="seg-btn" onclick="setRlcRatio(1.45)">Inductif (1.45)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Démonstration algébrique / trigonométrique (dépliable) -->
+      <details class="clean-details">
+        <summary>
+          <span>Démonstration trigonométrique (méthode temporelle pas à pas)</span>
+          <svg class="chevron-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        </summary>
+        <div class="details-body">
+          <ol class="clean-list">
+            <li>Loi des mailles : $u(t) = R\,i(t) + L\dfrac{di}{dt} + u_C(t)$.</li>
+            <li>On dérive par rapport à $t$ (avec $\dfrac{du_C}{dt} = \dfrac{i}{C}$) : $L\dfrac{d^2i}{dt^2} + R\dfrac{di}{dt} + \dfrac{i}{C} = \dfrac{du}{dt}$.</li>
+            <li>On remplace $u = U_m\cos(\omega t)$ et $i = I_m\cos(\omega t + \varphi)$, puis on divise par $\omega$ avec $X = L\omega - \dfrac{1}{C\omega}$.</li>
+            <li>On obtient : $I_m\bigl[-X\cos(\omega t + \varphi) - R\sin(\omega t + \varphi)\bigr] = -U_m\sin(\omega t)$.</li>
+            <li>On développe $\cos(\omega t + \varphi)$ et $\sin(\omega t + \varphi)$ et on regroupe les termes en $\cos(\omega t)$ et $\sin(\omega t)$.</li>
+            <li>Identification : $R\sin\varphi + X\cos\varphi = 0$ (terme en $\cos\omega t$) et $R\cos\varphi - X\sin\varphi = \dfrac{U_m}{I_m}$ (terme en $\sin\omega t$).</li>
+            <li>En élevant au carré et en additionnant ($\cos^2\varphi + \sin^2\varphi = 1$) : $\left(\dfrac{U_m}{I_m}\right)^2 = R^2 + X^2 \implies I_m = \dfrac{U_m}{\sqrt{R^2 + X^2}}$.</li>
+            <li>Depuis la première équation : $R\sin\varphi = -X\cos\varphi \implies \tan\varphi = -\dfrac{X}{R} = -\dfrac{L\omega - \frac{1}{C\omega}}{R}$.</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <!-- BLOC 5 : RÉCAP EXPRESS -->
+    <section class="block-section" id="bloc-5">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-num">05</span>Récap express : <strong>trigo, définitions &amp; QCM</strong></h2>
+        <button type="button" class="section-check-btn" data-bloc="5" onclick="toggleBlocDone(5)">Marquer révisé</button>
+      </div>
+
+      <!-- 3 identités trigo clés -->
+      <div class="trigo-box">
+        <p class="panel-label">Les 3 identités trigonométriques clés</p>
+        <div class="card-grid-3" style="margin-top: var(--space-sm);">
+          <div class="formula-box">
+            <strong>1. Sommes d'angles</strong><br>
+            $\cos(a+b) = \cos a\cos b - \sin a\sin b$<br>
+            $\sin(a+b) = \sin a\cos b + \cos a\sin b$
+          </div>
+          <div class="formula-box">
+            <strong>2. Décalages $\pm\frac{\pi}{2}$</strong><br>
+            $\cos x = \sin\!\left(x+\frac{\pi}{2}\right),\; -\cos x = \sin\!\left(x-\frac{\pi}{2}\right)$<br>
+            $\sin x = \cos\!\left(x-\frac{\pi}{2}\right),\; -\sin x = \cos\!\left(x+\frac{\pi}{2}\right)$
+          </div>
+          <div class="formula-box">
+            <strong>3. Identité fondamentale</strong><br>
+            $\cos^2\varphi + \sin^2\varphi = 1$
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 définitions courtes -->
+      <div>
+        <p class="panel-label" style="margin-bottom: var(--space-sm);">6 définitions courtes (cliquer pour vérifier)</p>
+        <div class="defs-grid">
+          <details class="clean-details">
+            <summary><span>1. Courant alternatif</span><svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
+            <div class="details-body"><p>Courant périodique qui change régulièrement de valeur et de sens (contrairement au courant continu qui garde un seul sens).</p></div>
+          </details>
+          <details class="clean-details">
+            <summary><span>2. Valeur efficace ($I_{\text{eff}}$)</span><svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
+            <div class="details-body"><p>Valeur continue produisant le même dégagement de chaleur par effet Joule dans une résistance $R$ : $I_{\text{eff}} = I_m/\sqrt{2}$.</p></div>
+          </details>
+          <details class="clean-details">
+            <summary><span>3. Déphasage ($\Delta\varphi$)</span><svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
+            <div class="details-body"><p>Différence de phase entre deux signaux de même fréquence ($\varphi_u - \varphi_i$). Positif pour une avance, négatif pour un retard.</p></div>
+          </details>
+          <details class="clean-details">
+            <summary><span>4. Transitoire vs Permanent</span><svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
+            <div class="details-body"><p>Le régime transitoire suit la mise sous tension du circuit ; le régime permanent est son comportement sinusoïdal stable établi.</p></div>
+          </details>
+          <details class="clean-details">
+            <summary><span>5. Fresnel &amp; Impédance $\underline{Z}$</span><svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
+            <div class="details-body"><p>Fresnel associe à un signal un vecteur de longueur $U_{\text{eff}}$ et d'angle $\varphi$. $\underline{Z} = \underline{U}/\underline{I}$ généralise la loi d'Ohm en complexe.</p></div>
+          </details>
+          <details class="clean-details">
+            <summary><span>6. Résonance d'intensité</span><svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
+            <div class="details-body"><p>Situation où $L\omega_0 = \frac{1}{C\omega_0}$ : la réactance s'annule ($X=0$), l'impédance est minimale ($\underline{Z}=R$) et $I$ est maximal.</p></div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Mini-QCM (6 questions) -->
+      <div class="panel">
+        <div class="qcm-header">
+          <div>
+            <p class="panel-label">Auto-évaluation express</p>
+            <h3 class="panel-title" style="margin:0;">Mini-QCM (6 questions)</h3>
+          </div>
+          <div class="btn-group" style="align-items: center;">
+            <span class="score-badge" id="qcm-score">Score : 0 / 6</span>
+            <button type="button" class="btn-reset" id="qcm-reset-btn" onclick="resetQcm(this)">Réinitialiser</button>
+          </div>
+        </div>
+
+        <div class="qcm-grid" id="qcm-container"></div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Synthèse basée sur le cours et les notes manuscrites du Chapitre III (Circuits à Courant Alternatif).</span>
+      <span id="save-status">Progression enregistrée localement dans la session.</span>
+    </footer>
+
+  </main>
+
+  <api-shim></api-shim>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    const QCM_DATA = [
+      {
+        id: 0,
+        question: `1. Quelle est la relation entre la pulsation ω et la période T ?`,
+        options: [
+          `ω = 2π / T`,
+          `ω = 2π · T`,
+          `ω = T / (2π)`
+        ],
+        correct: 0,
+        justif: `La pulsation vaut ω = 2πf = 2π/T (en rad/s).`
+      },
+      {
+        id: 1,
+        question: `2. Pour un condensateur pur C en convention récepteur, comment se comporte i(t) par rapport à u(t) ?`,
+        options: [
+          `En retard de π/2 (φu − φi = +π/2)`,
+          `En avance de π/2 (φu − φi = −π/2)`,
+          `En phase (φu − φi = 0)`
+        ],
+        correct: 1,
+        justif: `Puisque iC = C duC/dt, le courant est en avance de 90° sur la tension (ZC = 1/(jCω)).`
+      },
+      {
+        id: 2,
+        question: `3. Quelle est l'impédance complexe d'une bobine pure d'inductance L ?`,
+        options: [
+          `ZL = 1 / (jLω)`,
+          `ZL = −jLω`,
+          `ZL = jLω`
+        ],
+        correct: 2,
+        justif: `En régime sinusoïdal, dériver revient à multiplier par jω, donc ZL = jLω.`
+      },
+      {
+        id: 3,
+        question: `4. Quelle est l'expression équivalente de −cos(x) pour déterminer une phase en sinus ?`,
+        options: [
+          `sin(x + π/2)`,
+          `sin(x − π/2)`,
+          `cos(x − π/2)`
+        ],
+        correct: 1,
+        justif: `Identité clé : sin(x − π/2) = −cos(x), ce qui traduit un retard de π/2.`
+      },
+      {
+        id: 4,
+        question: `5. Dans un circuit RLC série, à quelle condition est-on en régime inductif ?`,
+        options: [
+          `Lω > 1/(Cω)`,
+          `Lω < 1/(Cω)`,
+          `Lω = 1/(Cω)`
+        ],
+        correct: 0,
+        justif: `Quand Lω > 1/(Cω), la réactance X = Lω − 1/(Cω) > 0 et l'effet de la bobine domine.`
+      },
+      {
+        id: 5,
+        question: `6. À la résonance d'intensité d'un circuit RLC série, quelles sont l'impédance et l'amplitude du courant ?`,
+        options: [
+          `Z = Lω₀ et Imax = Um / (Lω₀)`,
+          `Z = R et Imax = Um / R`,
+          `Z = 0 et Imax = ∞`
+        ],
+        correct: 1,
+        justif: `À ω₀ = 1/√(LC), X = 0 : il ne reste que Z = R et le courant maximal vaut Um/R.`
+      }
+    ];
+
+    let appState = {
+      theme: `light`,
+      completedBlocs: [],
+      qcmAnswers: {},
+      sigPhi: 0,
+      dipole: `R`,
+      fresnelPhi: 30,
+      rlcRatio: 1.0
+    };
+
+    function renderLatexIn(el) {
+      if (!el || typeof window.renderMathInElement !== `function`) return;
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (err) {
+        // Garde silencieuse si KaTeX n'est pas encore prêt
+      }
+    }
+
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState(appState);
+      } catch (err) {
+        // Ignorer en cas de limite de persistance
+      }
+    }
+
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      const label = document.getElementById(`theme-label`);
+      if (theme === `dark`) {
+        root.setAttribute(`data-theme`, `dark`);
+        if (label) label.textContent = `Mode Jour`;
+      } else {
+        root.removeAttribute(`data-theme`);
+        if (label) label.textContent = `Mode Nuit`;
+      }
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === `dark` ? `light` : `dark`;
+      applyTheme(appState.theme);
+      persistState();
+    }
+
+    function setActiveNav(index) {
+      const links = document.querySelectorAll(`.nav-pill`);
+      links.forEach((link, idx) => {
+        if (idx === index) link.classList.add(`is-active`);
+        else link.classList.remove(`is-active`);
+      });
+    }
+
+    function updateProgressUI() {
+      const count = Array.isArray(appState.completedBlocs) ? appState.completedBlocs.length : 0;
+      const fill = document.getElementById(`progress-fill`);
+      const text = document.getElementById(`progress-text`);
+      const pct = Math.max(8, Math.round((count / 5) * 100));
+      if (fill) fill.style.width = `${pct}%`;
+      if (text) text.textContent = `${count} / 5 blocs révisés`;
+
+      const buttons = document.querySelectorAll(`.section-check-btn`);
+      buttons.forEach((btn) => {
+        const bId = Number(btn.getAttribute(`data-bloc`));
+        const done = appState.completedBlocs.includes(bId);
+        if (done) {
+          btn.classList.add(`is-done`);
+          btn.textContent = `Révisé ✓`;
+        } else {
+          btn.classList.remove(`is-done`);
+          btn.textContent = `Marquer révisé`;
+        }
+      });
+    }
+
+    function toggleBlocDone(blocId) {
+      const list = Array.isArray(appState.completedBlocs) ? appState.completedBlocs : [];
+      const idx = list.indexOf(blocId);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(blocId);
+      appState.completedBlocs = list;
+      updateProgressUI();
+      persistState();
+    }
+
+    /* SVG 1 : Signal sinusoïdal */
+    function buildSinePath(xStart, xEnd, yMid, amp, periods, phaseRad) {
+      const steps = 120;
+      let d = ``;
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps;
+        const x = xStart + t * (xEnd - xStart);
+        const angle = t * periods * 2 * Math.PI + phaseRad;
+        const y = yMid - amp * Math.sin(angle);
+        d += k === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function setSignalPhi(deg) {
+      const slider = document.getElementById(`slider-sig-phi`);
+      if (slider) slider.value = String(deg);
+      updateSignalViz(deg);
+    }
+
+    function updateSignalViz(rawDeg) {
+      const deg = Number(rawDeg);
+      if (Number.isNaN(deg)) return;
+      appState.sigPhi = deg;
+
+      const rad = (deg * Math.PI) / 180;
+      const uPath = document.getElementById(`sig-u-path`);
+      const iPath = document.getElementById(`sig-i-path`);
+      const phiVal = document.getElementById(`sig-phi-val`);
+      const phiText = document.getElementById(`sig-phi-text`);
+      const phiSpan = document.getElementById(`sig-phi-span`);
+      const titleEl = document.getElementById(`sig-status-title`);
+      const descEl = document.getElementById(`sig-status-desc`);
+      const formulaEl = document.getElementById(`sig-live-formula`);
+
+      if (uPath) uPath.setAttribute(`d`, buildSinePath(50, 570, 120, 68, 2, 0));
+      if (iPath) iPath.setAttribute(`d`, buildSinePath(50, 570, 120, 50, 2, rad));
+
+      const signStr = deg > 0 ? `+${deg}°` : `${deg}°`;
+      if (phiVal) phiVal.textContent = signStr;
+      if (phiText) phiText.textContent = `φ = ${signStr}`;
+
+      const periodPx = 260;
+      const xPeakU = 50 + periodPx / 4;
+      const xPeakI = xPeakU - (deg / 360) * periodPx;
+      if (phiSpan) {
+        phiSpan.setAttribute(`x1`, xPeakU.toFixed(1));
+        phiSpan.setAttribute(`x2`, xPeakI.toFixed(1));
+      }
+
+      if (titleEl && descEl && formulaEl) {
+        if (deg === 0) {
+          titleEl.textContent = `Signaux en phase (φ = 0°)`;
+          descEl.textContent = `Les deux courbes passent par zéro et atteignent leur maximum au même instant.`;
+          formulaEl.innerHTML = `$$i(t) = I_m\\sin(\\omega t)$$`;
+        } else if (deg > 0) {
+          titleEl.textContent = `Courant en avance de ${deg}°`;
+          descEl.textContent = `Le maximum de i(t) arrive avant celui de u(t) : φ > 0.`;
+          formulaEl.innerHTML = `$$i(t) = I_m\\sin\\left(\\omega t + ${deg}^\\circ\\right)$$`;
+        } else {
+          titleEl.textContent = `Courant en retard de ${Math.abs(deg)}°`;
+          descEl.textContent = `Le maximum de i(t) arrive après celui de u(t) : φ < 0.`;
+          formulaEl.innerHTML = `$$i(t) = I_m\\sin\\left(\\omega t - ${Math.abs(deg)}^\\circ\\right)$$`;
+        }
+        renderLatexIn(formulaEl);
+      }
+    }
+
+    /* SVG 2 : Dipôles R, L, C */
+    function selectDipole(type) {
+      appState.dipole = type;
+      const btns = document.querySelectorAll(`[data-dipole]`);
+      btns.forEach((b) => {
+        if (b.getAttribute(`data-dipole`) === type) b.classList.add(`is-active`);
+        else b.classList.remove(`is-active`);
+      });
+
+      const symR = document.getElementById(`sym-R`);
+      const symL = document.getElementById(`sym-L`);
+      const symC = document.getElementById(`sym-C`);
+      if (symR) symR.style.display = type === `R` ? `block` : `none`;
+      if (symL) symL.style.display = type === `L` ? `block` : `none`;
+      if (symC) symC.style.display = type === `C` ? `block` : `none`;
+
+      const uPath = document.getElementById(`dip-u-path`);
+      const iPath = document.getElementById(`dip-i-path`);
+      const badge = document.getElementById(`dip-phase-badge`);
+      const title = document.getElementById(`dip-title`);
+      const formula = document.getElementById(`dip-formula`);
+      const note = document.getElementById(`dip-note`);
+
+      if (uPath) uPath.setAttribute(`d`, buildSinePath(235, 610, 115, 62, 1.8, 0));
+
+      if (type === `R`) {
+        if (iPath) iPath.setAttribute(`d`, buildSinePath(235, 610, 115, 44, 1.8, 0));
+        if (badge) badge.textContent = `φu − φi = 0`;
+        if (title) title.textContent = `Résistance pure (R)`;
+        if (formula) formula.innerHTML = `$$u_R(t) = R\\,i(t) \\implies \\underline{Z}_R = R, \\quad \\varphi_u - \\varphi_i = 0$$`;
+        if (note) note.textContent = `Le courant et la tension sont exactement en phase.`;
+      } else if (type === `L`) {
+        if (iPath) iPath.setAttribute(`d`, buildSinePath(235, 610, 115, 44, 1.8, -Math.PI / 2));
+        if (badge) badge.textContent = `φu − φi = +π/2`;
+        if (title) title.textContent = `Bobine pure (L)`;
+        if (formula) formula.innerHTML = `$$u_L(t) = L\\frac{di}{dt} \\implies \\underline{Z}_L = jL\\omega, \\quad \\varphi_u - \\varphi_i = +\\frac{\\pi}{2}$$`;
+        if (note) note.textContent = `Le courant i(t) est en retard de 90° (π/2) sur la tension u(t).`;
+      } else {
+        if (iPath) iPath.setAttribute(`d`, buildSinePath(235, 610, 115, 44, 1.8, Math.PI / 2));
+        if (badge) badge.textContent = `φu − φi = −π/2`;
+        if (title) title.textContent = `Condensateur pur (C)`;
+        if (formula) formula.innerHTML = `$$i_C(t) = C\\frac{du_C}{dt} \\implies \\underline{Z}_C = \\frac{1}{jC\\omega}, \\quad \\varphi_u - \\varphi_i = -\\frac{\\pi}{2}$$`;
+        if (note) note.textContent = `Le courant i(t) est en avance de 90° (π/2) sur la tension u(t).`;
+      }
+      if (formula) renderLatexIn(formula);
+      persistState();
+    }
+
+    /* SVG 3 : Vecteur de Fresnel */
+    function updateFresnelViz(rawDeg) {
+      const deg = Number(rawDeg);
+      if (Number.isNaN(deg)) return;
+      appState.fresnelPhi = deg;
+
+      const cx = 160;
+      const cy = 125;
+      const r = 82;
+      const rad = (deg * Math.PI) / 180;
+      const vx = cx + r * Math.cos(rad);
+      const vy = cy - r * Math.sin(rad);
+
+      const vec = document.getElementById(`fres-vec`);
+      const projX = document.getElementById(`fres-proj-x`);
+      const projY = document.getElementById(`fres-proj-y`);
+      const arc = document.getElementById(`fres-arc`);
+      const vecTxt = document.getElementById(`fres-vec-txt`);
+      const aTxt = document.getElementById(`fres-a-txt`);
+      const bTxt = document.getElementById(`fres-b-txt`);
+      const phiVal = document.getElementById(`fresnel-phi-val`);
+      const readout = document.getElementById(`fres-live-readout`);
+
+      if (vec) {
+        vec.setAttribute(`x2`, vx.toFixed(1));
+        vec.setAttribute(`y2`, vy.toFixed(1));
+      }
+      if (projX) {
+        projX.setAttribute(`x2`, vx.toFixed(1));
+      }
+      if (projY) {
+        projY.setAttribute(`x1`, vx.toFixed(1));
+        projY.setAttribute(`x2`, vx.toFixed(1));
+        projY.setAttribute(`y2`, vy.toFixed(1));
+      }
+      if (vecTxt) {
+        vecTxt.setAttribute(`x`, (vx + (Math.cos(rad) >= 0 ? 8 : -20)).toFixed(1));
+        vecTxt.setAttribute(`y`, (vy + (Math.sin(rad) >= 0 ? -8 : 16)).toFixed(1));
+      }
+      if (aTxt) {
+        aTxt.setAttribute(`x`, (cx + (vx - cx) / 2 - 18).toFixed(1));
+        aTxt.setAttribute(`y`, Math.sin(rad) >= 0 ? `142` : `116`);
+      }
+      if (bTxt) {
+        bTxt.setAttribute(`x`, (vx + (Math.cos(rad) >= 0 ? 6 : -68)).toFixed(1));
+        bTxt.setAttribute(`y`, ((cy + vy) / 2).toFixed(1));
+      }
+
+      if (arc) {
+        if (deg === 0) {
+          arc.setAttribute(`d`, ``);
+        } else {
+          const ar = 28;
+          const ax = cx + ar * Math.cos(rad);
+          const ay = cy - ar * Math.sin(rad);
+          const sweep = deg > 0 ? 0 : 1;
+          arc.setAttribute(`d`, `M ${cx + ar} ${cy} A ${ar} ${ar} 0 0 ${sweep} ${ax.toFixed(1)} ${ay.toFixed(1)}`);
+        }
+      }
+
+      if (phiVal) phiVal.textContent = `${deg}°`;
+
+      const aVal = Math.cos(rad).toFixed(2).replace(`.`, `,`);
+      const bAbs = Math.abs(Math.sin(rad)).toFixed(2).replace(`.`, `,`);
+      const bSign = Math.sin(rad) >= 0 ? `+` : `-`;
+      if (readout) {
+        readout.innerHTML =
+          `Exponentielle : $\\underline{U} = 1{,}00\\,e^{j\\,(${deg}^\\circ)}$<br>` +
+          `Cartésienne : $\\underline{U} = ${aVal} ${bSign} j\\,${bAbs}$<br>` +
+          `Polaire : $\\underline{U} = [1{,}00,\\; ${deg}^\\circ]$`;
+        renderLatexIn(readout);
+      }
+    }
+
+    /* SVG 4 : Diagramme de Fresnel RLC & Résonance */
+    function buildResonanceCurve() {
+      const curve = document.getElementById(`rlc-res-curve`);
+      if (!curve) return;
+      const Q = 1.8;
+      let d = ``;
+      for (let k = 0; k <= 60; k++) {
+        const ratio = 0.4 + (k / 60) * 1.5;
+        const x = 325 + ((ratio - 0.4) / 1.5) * 210;
+        const denom = Math.sqrt(1 + Q * Q * Math.pow(ratio - 1 / ratio, 2));
+        const normI = 1 / denom;
+        const y = 215 - normI * 155;
+        d += k === 0 ? `M ${x.toFixed(1)} ${y.toFixed(1)}` : ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      curve.setAttribute(`d`, d);
+    }
+
+    function setRlcRatio(val) {
+      const slider = document.getElementById(`slider-rlc-omega`);
+      if (slider) slider.value = String(val);
+      updateRlcViz(val);
+    }
+
+    function updateRlcViz(rawRatio) {
+      const ratio = Number(rawRatio);
+      if (Number.isNaN(ratio) || ratio <= 0) return;
+      appState.rlcRatio = ratio;
+
+      const ulLen = 48 * ratio;
+      const ucLen = 48 / ratio;
+      const netY = ulLen - ucLen;
+
+      const ox = 55;
+      const oy = 135;
+      const rx = 185;
+
+      const ulLine = document.getElementById(`rlc-ul-line`);
+      const ucLine = document.getElementById(`rlc-uc-line`);
+      const ulTxt = document.getElementById(`rlc-ul-txt`);
+      const ucTxt = document.getElementById(`rlc-uc-txt`);
+      const uVec = document.getElementById(`rlc-u-vec`);
+      const uTxt = document.getElementById(`rlc-u-txt`);
+      const arc = document.getElementById(`rlc-arc`);
+
+      if (ulLine) ulLine.setAttribute(`y2`, (oy - ulLen).toFixed(1));
+      if (ulTxt) ulTxt.setAttribute(`y`, (oy - ulLen * 0.55).toFixed(1));
+      if (ucLine) ucLine.setAttribute(`y2`, (oy + ucLen).toFixed(1));
+      if (ucTxt) ucTxt.setAttribute(`y`, (oy + ucLen * 0.65).toFixed(1));
+
+      const uy = oy - netY;
+      if (uVec) {
+        uVec.setAttribute(`x2`, rx.toFixed(1));
+        uVec.setAttribute(`y2`, uy.toFixed(1));
+      }
+      if (uTxt) {
+        uTxt.setAttribute(`x`, `118`);
+        uTxt.setAttribute(`y`, (uy <= oy ? uy - 10 : uy + 18).toFixed(1));
+      }
+
+      if (arc) {
+        const ang = Math.atan2(netY, rx - ox);
+        if (Math.abs(ang) < 0.02) {
+          arc.setAttribute(`d`, ``);
+        } else {
+          const ar = 38;
+          const ax = ox + ar * Math.cos(ang);
+          const ay = oy - ar * Math.sin(ang);
+          const sweep = ang > 0 ? 0 : 1;
+          arc.setAttribute(`d`, `M ${ox + ar} ${oy} A ${ar} ${ar} 0 0 ${sweep} ${ax.toFixed(1)} ${ay.toFixed(1)}`);
+        }
+      }
+
+      const Q = 1.8;
+      const denom = Math.sqrt(1 + Q * Q * Math.pow(ratio - 1 / ratio, 2));
+      const normI = 1 / denom;
+      const dotX = 325 + ((ratio - 0.4) / 1.5) * 210;
+      const dotY = 215 - normI * 155;
+      const dot = document.getElementById(`rlc-res-dot`);
+      if (dot) {
+        dot.setAttribute(`cx`, dotX.toFixed(1));
+        dot.setAttribute(`cy`, dotY.toFixed(1));
+      }
+
+      const omegaVal = document.getElementById(`rlc-omega-val`);
+      const title = document.getElementById(`rlc-regime-title`);
+      const desc = document.getElementById(`rlc-regime-desc`);
+      const metrics = document.getElementById(`rlc-live-metrics`);
+
+      if (omegaVal) omegaVal.textContent = ratio.toFixed(2);
+
+      const phiDeg = Math.round((-Math.atan2(netY, rx - ox) * 180) / Math.PI);
+      const ratioStr = ratio.toFixed(2).replace(`.`, `,`);
+
+      if (title && desc && metrics) {
+        if (Math.abs(ratio - 1) < 0.02) {
+          title.textContent = `Résonance d'intensité (ω = ω₀)`;
+          desc.textContent = `Lω = 1/(Cω) : UL et UC se compensent exactement. Z = R et l'amplitude du courant est maximale.`;
+          metrics.innerHTML = `$\\omega/\\omega_0 = ${ratioStr}$ | $X = 0$ | $\\varphi = 0^\\circ$`;
+        } else if (ratio > 1) {
+          title.textContent = `Régime inductif (Lω > 1/Cω)`;
+          desc.textContent = `L'effet de la bobine domine (X > 0) : le courant i(t) est en retard sur la tension u(t).`;
+          metrics.innerHTML = `$\\omega/\\omega_0 = ${ratioStr}$ | $X > 0$ | $\\varphi = ${phiDeg}^\\circ < 0$`;
+        } else {
+          title.textContent = `Régime capacitif (Lω < 1/Cω)`;
+          desc.textContent = `L'effet du condensateur domine (X < 0) : le courant i(t) est en avance sur la tension u(t).`;
+          metrics.innerHTML = `$\\omega/\\omega_0 = ${ratioStr}$ | $X < 0$ | $\\varphi = +${phiDeg}^\\circ > 0$`;
+        }
+        renderLatexIn(metrics);
+      }
+    }
+
+    /* Mini-QCM */
+    function renderQcm() {
+      const container = document.getElementById(`qcm-container`);
+      if (!container) return;
+
+      container.innerHTML = ``;
+      QCM_DATA.forEach((item) => {
+        const card = document.createElement(`div`);
+        card.className = `qcm-card`;
+
+        const qEl = document.createElement(`p`);
+        qEl.className = `qcm-q`;
+        qEl.textContent = item.question;
+        card.appendChild(qEl);
+
+        const optsWrap = document.createElement(`div`);
+        optsWrap.className = `qcm-options`;
+
+        const chosen = appState.qcmAnswers[item.id];
+        const isAnswered = typeof chosen === `number`;
+
+        item.options.forEach((optText, idx) => {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `qcm-opt`;
+          btn.textContent = optText;
+          if (isAnswered) {
+            btn.disabled = true;
+            if (idx === item.correct) btn.classList.add(`is-correct`);
+            else if (idx === chosen && chosen !== item.correct) btn.classList.add(`is-wrong`);
+          }
+          btn.setAttribute(`onclick`, `answerQcm(${item.id}, ${idx})`);
+          optsWrap.appendChild(btn);
+        });
+        card.appendChild(optsWrap);
+
+        const fb = document.createElement(`div`);
+        fb.className = `qcm-feedback` + (isAnswered ? ` is-visible` : ``);
+        fb.textContent = item.justif;
+        card.appendChild(fb);
+
+        container.appendChild(card);
+      });
+
+      updateQcmScore();
+    }
+
+    function updateQcmScore() {
+      const badge = document.getElementById(`qcm-score`);
+      if (!badge) return;
+      let score = 0;
+      QCM_DATA.forEach((item) => {
+        if (appState.qcmAnswers[item.id] === item.correct) score += 1;
+      });
+      badge.textContent = `Score : ${score} / ${QCM_DATA.length}`;
+    }
+
+    function answerQcm(qId, optIdx) {
+      appState.qcmAnswers[qId] = optIdx;
+      renderQcm();
+      persistState();
+    }
+
+    function resetQcm(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`is-armed`);
+        btn.textContent = `Confirmer ?`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`is-armed`);
+      btn.textContent = `Réinitialiser`;
+      appState.qcmAnswers = {};
+      renderQcm();
+      persistState();
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              ...appState,
+              ...saved,
+              completedBlocs: Array.isArray(saved.completedBlocs) ? saved.completedBlocs : [],
+              qcmAnswers: saved.qcmAnswers && typeof saved.qcmAnswers === `object` ? saved.qcmAnswers : {}
+            };
+          }
+        }
+      } catch (err) {
+        // Démarrage avec état par défaut
+      }
+
+      applyTheme(appState.theme);
+      updateProgressUI();
+
+      buildResonanceCurve();
+      setSignalPhi(appState.sigPhi || 0);
+      selectDipole(appState.dipole || `R`);
+      const fresSlider = document.getElementById(`slider-fresnel-phi`);
+      if (fresSlider) fresSlider.value = String(appState.fresnelPhi);
+      updateFresnelViz(appState.fresnelPhi);
+      setRlcRatio(appState.rlcRatio || 1.0);
+      renderQcm();
+
+      renderLatexIn(document.body);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener(`DOMContentLoaded`, () => {
+      initApp();
+    });
+  </script>
+</body>
+</html>

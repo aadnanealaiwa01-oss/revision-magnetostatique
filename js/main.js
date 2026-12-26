@@ -28,7 +28,17 @@ const CHAPTERS = [
   "file": "chapitres/td3.html",
   "title": "TD N°3 : Induction électromagnétique",
   "desc": "Exercices sur l’induction."
-}
+},
+  {
+    "file": "chapitres/chapitre3.html",
+    "title": "Chapitre III : Circuits à courant alternatif",
+    "desc": "Le cours sur le régime alternatif."
+  },
+  {
+    "file": "chapitres/exercices-chapitre3.html",
+    "title": "Exercices d’application : Chapitre III",
+    "desc": "Circuits à courant alternatif."
+  }
 ];
 const $ = (id) => document.getElementById(id);
 const KEY = "magnetostatique";
