@@ -1,0 +1,2706 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="showroom">
+  <title>Colle TP — Mesure du champ magnétique dans un solénoïde</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Palette Labo Moderne / Bento Dashboard (Mode Jour) */
+      --background: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-container-low: #F1F5F9;
+      --surface-container: #E2E8F0;
+      --surface-container-high: #CBD5E1;
+
+      --on-surface: #0F172A;
+      --on-surface-variant: #475569;
+
+      --outline: #E2E8F0;
+      --outline-variant: #CBD5E1;
+      --grid-line: rgba(15, 23, 42, 0.045);
+
+      /* Code couleur pédagogique constant */
+      --primary: #0284C7;
+      --on-primary: #FFFFFF;
+      --primary-container: #E0F2FE;
+      --on-primary-container: #0369A1;
+
+      --color-b: #0284C7;
+      --color-b-bg: #E0F2FE;
+      --color-i: #EA580C;
+      --color-i-bg: #FFEDD5;
+      --color-sol: #4F46E5;
+      --color-sol-bg: #EEF2FF;
+      --color-ok: #059669;
+      --color-ok-bg: #D1FAE5;
+
+      --secondary: #EA580C;
+      --tertiary: #0F172A;
+      --positive: #059669;
+      --warning: #D97706;
+      --error: #DC2626;
+      --error-bg: #FEE2E2;
+      --on-error: #FFFFFF;
+      --focus: #0284C7;
+
+      --data-1: #0284C7;
+      --data-2: #EA580C;
+      --data-3: #059669;
+      --data-4: #4F46E5;
+      --data-context: #94A3B8;
+
+      /* Typographie */
+      --font-headline: 'Inter Tight', 'Inter', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      --display-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.15rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.78rem;
+
+      /* Formes & ombres */
+      --rounded: 9999px;
+      --rounded-lg: 1.25rem;
+      --rounded-md: 0.875rem;
+      --rounded-sm: 0.5rem;
+      --tile-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --tile-shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --headline-tracking: -0.03em;
+      --figure-tracking: -0.025em;
+
+      /* Échelle d'espacement */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 400ms;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+
+      --background: #0B1120;
+      --surface: #111827;
+      --surface-container-low: #1E293B;
+      --surface-container: #1F2937;
+      --surface-container-high: #334155;
+
+      --on-surface: #F1F5F9;
+      --on-surface-variant: #94A3B8;
+
+      --outline: #1E293B;
+      --outline-variant: #334155;
+      --grid-line: rgba(148, 163, 184, 0.06);
+
+      --primary: #38BDF8;
+      --on-primary: #082F49;
+      --primary-container: rgba(56, 189, 248, 0.16);
+      --on-primary-container: #7DD3FC;
+
+      --color-b: #38BDF8;
+      --color-b-bg: rgba(56, 189, 248, 0.14);
+      --color-i: #FB923C;
+      --color-i-bg: rgba(251, 146, 60, 0.15);
+      --color-sol: #818CF8;
+      --color-sol-bg: rgba(129, 140, 248, 0.16);
+      --color-ok: #34D399;
+      --color-ok-bg: rgba(52, 211, 153, 0.15);
+
+      --secondary: #FB923C;
+      --tertiary: #F8FAFC;
+      --positive: #34D399;
+      --warning: #FBBF24;
+      --error: #F87171;
+      --error-bg: rgba(248, 113, 113, 0.16);
+      --on-error: #450A0A;
+      --focus: #38BDF8;
+
+      --data-1: #38BDF8;
+      --data-2: #FB923C;
+      --data-3: #34D399;
+      --data-4: #818CF8;
+      --data-context: #64748B;
+
+      --tile-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      --tile-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * {
+      min-width: 0;
+    }
+
+    /* En-tête compact + pilules de navigation */
+    .top-header {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--tile-shadow);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-block {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .brand-eyebrow {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+
+    .brand-sub {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      min-height: 44px;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .theme-btn:hover {
+      background: var(--surface-container);
+    }
+
+    /* Barre de navigation flottante en pilules */
+    .nav-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+    }
+
+    .nav-pill {
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .nav-pill:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+
+    .nav-pill.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .legend-chip.is-b { background: var(--color-b-bg); color: var(--color-b); }
+    .legend-chip.is-i { background: var(--color-i-bg); color: var(--color-i); }
+    .legend-chip.is-sol { background: var(--color-sol-bg); color: var(--color-sol); }
+    .legend-chip.is-ok { background: var(--color-ok-bg); color: var(--color-ok); }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded);
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Fine barre de progression */
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: var(--primary);
+      border-radius: var(--rounded);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    /* Sections / Onglets */
+    .tab-panel {
+      display: none;
+      gap: var(--space-lg);
+      animation: panelFade var(--dur-short) var(--ease-out);
+    }
+
+    .tab-panel.active {
+      display: grid;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cartes Bento */
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--tile-shadow);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .bento-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .bento-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .bento-grid-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--tile-shadow);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: var(--figure-tracking);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value.accent-sol { color: var(--color-sol); }
+    .kpi-value.accent-b { color: var(--color-b); }
+    .kpi-value.accent-i { color: var(--color-i); }
+    .kpi-value.accent-ok { color: var(--color-ok); }
+
+    .kpi-caption {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+
+    .card-subtitle {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .badge-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-tag.b { background: var(--color-b-bg); color: var(--color-b); }
+    .badge-tag.i { background: var(--color-i-bg); color: var(--color-i); }
+    .badge-tag.sol { background: var(--color-sol-bg); color: var(--color-sol); }
+    .badge-tag.ok { background: var(--color-ok-bg); color: var(--color-ok); }
+
+    /* Listes et encadrés pédagogiques */
+    .clean-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: grid;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    .clean-list li strong {
+      color: var(--on-surface);
+    }
+
+    .callout-box {
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      border-left: 4px solid var(--primary);
+      background: var(--surface-container-low);
+    }
+
+    .callout-box.ok {
+      border-left-color: var(--color-ok);
+      background: var(--color-ok-bg);
+    }
+
+    .callout-box.b {
+      border-left-color: var(--color-b);
+      background: var(--color-b-bg);
+    }
+
+    .callout-box.i {
+      border-left-color: var(--color-i);
+      background: var(--color-i-bg);
+    }
+
+    .callout-box.sol {
+      border-left-color: var(--color-sol);
+      background: var(--color-sol-bg);
+    }
+
+    .callout-title {
+      margin: 0;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+
+    .callout-text {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+
+    /* Blocs de formules et étapes numérotées */
+    .steps-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .step-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded);
+      background: var(--color-sol);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-num.is-b { background: var(--color-b); }
+    .step-num.is-i { background: var(--color-i); }
+    .step-num.is-ok { background: var(--color-ok); }
+
+    .formula-box {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-sm);
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .formula-box.highlight {
+      border-color: var(--color-b);
+      box-shadow: inset 3px 0 0 var(--color-b);
+    }
+
+    .formula-box.highlight-ok {
+      border-color: var(--color-ok);
+      box-shadow: inset 3px 0 0 var(--color-ok);
+    }
+
+    /* Conteneurs SVG et contrôles de simulation */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-md);
+    }
+
+    .btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--outline-variant);
+      background: var(--surface);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .ctrl-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .ctrl-btn.primary:hover {
+      opacity: 0.92;
+    }
+
+    .slider-control {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      flex: 1 1 280px;
+    }
+
+    .slider-label-group {
+      display: grid;
+      gap: 2px;
+      min-width: 145px;
+    }
+
+    .slider-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .slider-readout {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      flex: 1 1 160px;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .svg-stage {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm);
+      overflow: hidden;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .chart-stage {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm);
+      min-height: 290px;
+    }
+
+    .chart-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Tableaux de mesures monospace */
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-md);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface);
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.6rem 0.65rem;
+      text-align: center;
+      border-bottom: 1px solid var(--outline);
+      white-space: nowrap;
+    }
+
+    .data-table th {
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    .data-table td.clickable-cell {
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .data-table td.clickable-cell:hover {
+      background: var(--primary-container);
+    }
+
+    .data-table td.is-active,
+    .data-table th.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+
+    /* Cartes dépliables Questions du prof */
+    .faq-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .faq-item {
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-md);
+      background: var(--surface-container-low);
+      overflow: hidden;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--on-surface);
+      padding: var(--space-md);
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .faq-trigger:hover {
+      background: var(--surface-container);
+    }
+
+    .faq-chevron {
+      font-family: var(--font-label);
+      font-weight: 700;
+      color: var(--color-ok);
+      transition: transform var(--dur-short) var(--ease-out);
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(90deg);
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0 var(--space-md) var(--space-md);
+      color: var(--on-surface);
+      border-top: 1px solid var(--outline);
+      background: var(--surface);
+    }
+
+    .faq-item.open .faq-answer {
+      display: block;
+      padding-top: var(--space-sm);
+    }
+
+    /* Quiz 20 QCM */
+    .quiz-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--tile-shadow);
+    }
+
+    .quiz-score-big {
+      font-family: var(--font-label);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quiz-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--tile-shadow);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .quiz-q-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .quiz-q-title {
+      margin: 0;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .quiz-opt-btn {
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-md);
+      text-align: left;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    .quiz-opt-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-opt-btn.is-correct {
+      background: var(--color-ok-bg);
+      border-color: var(--color-ok);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .quiz-opt-btn.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+
+    .quiz-opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded);
+      background: var(--surface);
+      border: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quiz-feedback {
+      display: none;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.ok {
+      background: var(--color-ok-bg);
+      color: var(--on-surface);
+      border-left: 3px solid var(--color-ok);
+    }
+
+    .quiz-feedback.err {
+      background: var(--error-bg);
+      color: var(--on-surface);
+      border-left: 3px solid var(--error);
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      color: var(--on-surface-variant);
+      font-size: 0.82rem;
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline);
+    }
+
+    /* Responsive mobile */
+    @media (max-width: 860px) {
+      .bento-grid-2,
+      .bento-grid-asymmetric {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm) var(--space-sm) var(--space-xl);
+      }
+      .top-header,
+      .bento-card,
+      .quiz-card {
+        padding: var(--space-md);
+      }
+      .nav-pills {
+        width: 100%;
+      }
+      .nav-pill {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding: var(--space-sm);
+        font-size: 0.82rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER COMPACT -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand-block">
+          <span class="brand-eyebrow">COLLE TP • ÉLECTROMAGNÉTISME S3</span>
+          <h1 class="brand-title">Mesure du champ magnétique dans un solénoïde</h1>
+          <p class="brand-sub">Montage, démonstration pas à pas, manipulations $B(x)$ et $B(I)$, déduction de $\mu_0$ et quiz de préparation.</p>
+        </div>
+        <div class="header-actions">
+          <div class="progress-pill" id="global-progress-pill" aria-live="polite">
+            <span>Progression :</span>
+            <strong id="global-progress-text">20 %</strong>
+          </div>
+          <button type="button" class="theme-btn" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Basculer entre le mode jour et le mode nuit">
+            <span id="theme-toggle-icon" aria-hidden="true">&#9790;</span>
+            <span id="theme-toggle-label">Mode Nuit</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-bar-wrap">
+        <nav class="nav-pills" role="tablist" aria-label="Sections de révision">
+          <button type="button" class="nav-pill active" role="tab" aria-selected="true" id="tab-btn-montage" onclick="switchTab('montage')">Montage</button>
+          <button type="button" class="nav-pill" role="tab" aria-selected="false" id="tab-btn-theorie" onclick="switchTab('theorie')">Théorie</button>
+          <button type="button" class="nav-pill" role="tab" aria-selected="false" id="tab-btn-manip1" onclick="switchTab('manip1')">Manip 1</button>
+          <button type="button" class="nav-pill" role="tab" aria-selected="false" id="tab-btn-manip2" onclick="switchTab('manip2')">Manip 2</button>
+          <button type="button" class="nav-pill" role="tab" aria-selected="false" id="tab-btn-quiz" onclick="switchTab('quiz')">Quiz 20 QCM</button>
+        </nav>
+
+        <div class="legend-strip" aria-label="Code couleur des grandeurs">
+          <span class="legend-chip is-b"><span class="legend-dot"></span>Champ $B$</span>
+          <span class="legend-chip is-i"><span class="legend-dot"></span>Courant $I$</span>
+          <span class="legend-chip is-sol"><span class="legend-dot"></span>Solénoïde &amp; angles</span>
+          <span class="legend-chip is-ok"><span class="legend-dot"></span>À retenir</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="global-progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- TAB 1 : VUE D'ENSEMBLE & MONTAGE -->
+    <section class="tab-panel active" id="panel-montage" role="tabpanel" aria-labelledby="tab-btn-montage">
+      <div class="bento-grid-4">
+        <div class="kpi-card">
+          <span class="kpi-label">Nombre de spires jointives</span>
+          <span class="kpi-value accent-sol">$N = 200$</span>
+          <span class="kpi-caption">Enroulement cylindrique régulier</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Longueur du solénoïde</span>
+          <span class="kpi-value accent-sol">$L = 41{,}6\text{ cm}$</span>
+          <span class="kpi-caption">Soit $L = 0{,}416\text{ m}$ (SI)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Diamètre intérieur</span>
+          <span class="kpi-value accent-b">$D = 5\text{ cm}$</span>
+          <span class="kpi-caption">Rayon $R = 2{,}5\text{ cm} = 0{,}025\text{ m}$</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Rapport géométrique</span>
+          <span class="kpi-value accent-ok">$L/D = 8{,}32$</span>
+          <span class="kpi-caption">Solénoïde long ($L \gg D$)</span>
+        </div>
+      </div>
+
+      <div class="bento-grid-asymmetric">
+        <div class="bento-card">
+          <div class="card-header">
+            <h2 class="card-title">Schéma du montage expérimental (Figure 1)</h2>
+            <span class="badge-tag i">Circuit en série + mesure axiale</span>
+          </div>
+
+          <div class="sim-toolbar">
+            <div class="btn-group">
+              <button type="button" class="ctrl-btn primary" id="montage-play-btn" onclick="toggleMontageAnim()">Pause</button>
+              <button type="button" class="ctrl-btn" onclick="resetMontageAnim()">Réinitialiser</button>
+            </div>
+            <span class="kpi-caption">Animation : circulation de <strong style="color: var(--color-i);">I</strong> et lignes de <strong style="color: var(--color-b);">B</strong> dans l'axe</span>
+          </div>
+
+          <div class="svg-stage">
+            <svg id="svg-montage" viewBox="0 0 820 370" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma du montage expérimental avec alimentation continue, boîte à décade, ampèremètre, solénoïde, teslamètre, sonde et règle">
+              <defs>
+                <marker id="arrow-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-i)"/>
+                </marker>
+                <marker id="arrow-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-b)"/>
+                </marker>
+              </defs>
+
+              <!-- Fils du circuit série (orange ambre) -->
+              <path d="M 95 105 L 95 55 L 250 55" fill="none" stroke="var(--color-i)" stroke-width="3"/>
+              <path d="M 350 55 L 496 55" fill="none" stroke="var(--color-i)" stroke-width="3"/>
+              <path d="M 544 55 L 615 55 L 615 140 L 555 140" fill="none" stroke="var(--color-i)" stroke-width="3"/>
+              <path d="M 275 173 L 225 173 L 225 292 L 95 292 L 95 185" fill="none" stroke="var(--color-i)" stroke-width="3"/>
+
+              <!-- Impulsions animées de courant I -->
+              <g id="montage-current-pulses"></g>
+
+              <!-- Alimentation continue -->
+              <rect x="40" y="105" width="110" height="80" rx="12" fill="var(--surface)" stroke="var(--color-i)" stroke-width="2.5"/>
+              <text x="95" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-surface)">Alimentation</text>
+              <text x="95" y="150" text-anchor="middle" font-size="12" font-weight="600" fill="var(--color-i)">continue (DC)</text>
+              <text x="64" y="173" text-anchor="middle" font-size="14" font-weight="700" fill="var(--color-i)">+</text>
+              <text x="126" y="173" text-anchor="middle" font-size="14" font-weight="700" fill="var(--on-surface-variant)">−</text>
+
+              <!-- Flèche courant I en haut -->
+              <line x1="150" y1="55" x2="205" y2="55" stroke="var(--color-i)" stroke-width="3" marker-end="url(#arrow-i)"/>
+              <text x="178" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="var(--color-i)">I</text>
+
+              <!-- Boîte à décade / Résistance -->
+              <rect x="250" y="34" width="100" height="42" rx="8" fill="var(--surface)" stroke="var(--color-i)" stroke-width="2.5"/>
+              <line x1="262" y1="68" x2="338" y2="42" stroke="var(--color-i)" stroke-width="2" marker-end="url(#arrow-i)"/>
+              <text x="300" y="96" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on-surface)">Boîte à décade (R)</text>
+
+              <!-- Ampèremètre -->
+              <circle cx="520" cy="55" r="24" fill="var(--surface)" stroke="var(--color-i)" stroke-width="2.5"/>
+              <text x="520" y="61" text-anchor="middle" font-size="17" font-weight="700" fill="var(--color-i)">A</text>
+              <text x="520" y="96" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on-surface)">Ampèremètre</text>
+
+              <!-- Solénoïde -->
+              <rect x="275" y="128" width="280" height="90" rx="10" fill="var(--color-sol-bg)" stroke="var(--color-sol)" stroke-width="2.5"/>
+              <g id="montage-spires" stroke="var(--color-sol)" stroke-width="2.2" fill="none"></g>
+              <text x="415" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="var(--color-sol)">Solénoïde (N = 200 spires, L = 41,6 cm, D = 5 cm)</text>
+
+              <!-- Lignes de champ B à l'intérieur -->
+              <g id="montage-field-lines">
+                <line x1="295" y1="152" x2="535" y2="152" stroke="var(--color-b)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-b)"/>
+                <line x1="295" y1="173" x2="535" y2="173" stroke="var(--color-b)" stroke-width="2.5" marker-end="url(#arrow-b)"/>
+                <line x1="295" y1="194" x2="535" y2="194" stroke="var(--color-b)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-b)"/>
+              </g>
+              <text x="320" y="168" font-size="13" font-weight="700" fill="var(--color-b)">B</text>
+
+              <!-- Sonde du teslamètre + règle graduée -->
+              <line x1="420" y1="173" x2="645" y2="173" stroke="var(--on-surface)" stroke-width="4" stroke-linecap="round"/>
+              <rect x="412" y="168" width="14" height="10" rx="2" fill="var(--color-b)"/>
+              <text x="600" y="195" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on-surface)">Sonde axiale</text>
+
+              <!-- Règle graduée parallèle -->
+              <rect x="275" y="232" width="330" height="22" rx="4" fill="var(--surface)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+              <g stroke="var(--on-surface-variant)" stroke-width="1.3">
+                <line x1="295" y1="232" x2="295" y2="243"/><line x1="335" y1="232" x2="335" y2="240"/>
+                <line x1="375" y1="232" x2="375" y2="243"/><line x1="415" y1="232" x2="415" y2="240"/>
+                <line x1="455" y1="232" x2="455" y2="243"/><line x1="495" y1="232" x2="495" y2="240"/>
+                <line x1="535" y1="232" x2="535" y2="243"/><line x1="575" y1="232" x2="575" y2="240"/>
+              </g>
+              <text x="440" y="270" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on-surface-variant)">Règle graduée parallèle à la sonde (position x en cm)</text>
+
+              <!-- Teslamètre -->
+              <rect x="645" y="128" width="145" height="95" rx="12" fill="var(--surface)" stroke="var(--color-b)" stroke-width="2.5"/>
+              <text x="717" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-surface)">TESLAMÈTRE</text>
+              <rect x="660" y="162" width="115" height="34" rx="6" fill="var(--color-b-bg)"/>
+              <text x="717" y="184" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="var(--color-b)">0.720 mT</text>
+              <text x="717" y="212" text-anchor="middle" font-size="11" font-weight="600" fill="var(--on-surface-variant)">Unité : mT</text>
+
+              <!-- Raccord retour propre sous règle évité : mise à jour claire -->
+              <text x="415" y="330" text-anchor="middle" font-size="12" font-weight="500" fill="var(--on-surface-variant)">Figure 1 — Chaîne d'excitation (orange) et chaîne de mesure du champ (bleu cyan)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="bento-card">
+          <div class="card-header">
+            <h2 class="card-title">Rôle de chaque appareil</h2>
+            <span class="badge-tag ok">1 ligne / appareil</span>
+          </div>
+
+          <ul class="clean-list">
+            <li><strong>Alimentation continue :</strong> fournit le courant continu $I$ qui alimente le circuit du solénoïde.</li>
+            <li><strong>Boîte à décade / Résistance :</strong> permet de faire varier et de contrôler avec précision l'intensité $I$.</li>
+            <li><strong>Ampèremètre (en série) :</strong> mesure la valeur exacte du courant $I$ (en ampères, $\text{A}$) traversant les spires.</li>
+            <li><strong>Solénoïde ($N=200$, $L=41{,}6\text{ cm}$) :</strong> bobine de spires jointives générant un champ $\vec{B}$ axial à l'intérieur.</li>
+            <li><strong>Teslamètre et sa sonde :</strong> mesure la valeur locale du champ magnétique $B$ sur l'axe (en $\text{mT}$).</li>
+            <li><strong>Règle graduée :</strong> repère la position $x$ de la sonde (bout de la sonde aligné sur le zéro).</li>
+          </ul>
+
+          <div class="callout-box ok">
+            <p class="callout-title">À retenir d'emblée pour la colle</p>
+            <p class="callout-text">Densité linéique de spires : $n = \frac{N}{L} = \frac{200}{0{,}416} \approx 480{,}8\text{ spires/m}$. Vérifie toujours les conversions : $\text{cm} \to \text{m}$ et $\text{mT} \to \text{T}$.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2 : PARTIE THÉORIQUE -->
+    <section class="tab-panel" id="panel-theorie" role="tabpanel" aria-labelledby="tab-btn-theorie">
+      <div class="bento-card">
+        <div class="card-header">
+          <h2 class="card-title">Géométrie du solénoïde : tranche $dx$ et angles $\alpha_1, \alpha_2$</h2>
+          <span class="badge-tag sol">$n = N / L$ spires/m</span>
+        </div>
+
+        <div class="sim-toolbar">
+          <div class="btn-group">
+            <button type="button" class="ctrl-btn primary" id="theory-play-btn" onclick="toggleTheoryAnim()">Lecture</button>
+            <button type="button" class="ctrl-btn" onclick="resetTheoryAnim()">Réinitialiser</button>
+          </div>
+          <div class="slider-control">
+            <div class="slider-label-group">
+              <label class="slider-label" for="slider-alpha-pos">Tranche balayée $x_{\text{tranche}}$</label>
+              <span class="slider-readout" id="theory-readout">$\alpha = 65^\circ$</span>
+            </div>
+            <input type="range" id="slider-alpha-pos" min="0" max="100" step="1" value="35" oninput="updateTheoryFromSlider(this.value)">
+          </div>
+        </div>
+
+        <div class="svg-stage">
+          <svg id="svg-theorie" viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma théorique d'un solénoïde de longueur L, rayon R, diamètre D, avec tranche dx, angle alpha et angles extrêmes alpha 1 et alpha 2">
+            <defs>
+              <marker id="th-arrow-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-b)"/>
+              </marker>
+              <marker id="th-arrow-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--on-surface-variant)"/>
+              </marker>
+              <marker id="th-arrow-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-i)"/>
+              </marker>
+            </defs>
+
+            <!-- Corps du solénoïde -->
+            <rect x="140" y="95" width="540" height="150" rx="6" fill="var(--color-sol-bg)" stroke="var(--color-sol)" stroke-width="2"/>
+            <!-- Cote D à gauche -->
+            <line x1="108" y1="95" x2="108" y2="245" stroke="var(--color-sol)" stroke-width="1.8" marker-start="url(#th-arrow-axis)" marker-end="url(#th-arrow-axis)"/>
+            <text x="86" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="var(--color-sol)">D</text>
+
+            <!-- Cote R en haut -->
+            <line x1="140" y1="170" x2="140" y2="95" stroke="var(--color-sol)" stroke-width="2"/>
+            <text x="154" y="132" font-size="14" font-weight="700" fill="var(--color-sol)">R</text>
+
+            <!-- Cote L en bas -->
+            <line x1="140" y1="286" x2="680" y2="286" stroke="var(--color-sol)" stroke-width="2" marker-start="url(#th-arrow-axis)" marker-end="url(#th-arrow-axis)"/>
+            <text x="410" y="308" text-anchor="middle" font-size="14" font-weight="700" fill="var(--color-sol)">Longueur L (N spires, n = N/L)</text>
+
+            <!-- Axe central Ox -->
+            <line x1="80" y1="170" x2="760" y2="170" stroke="var(--on-surface-variant)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#th-arrow-axis)"/>
+            <text x="772" y="175" font-size="14" font-weight="700" fill="var(--on-surface-variant)">x</text>
+
+            <!-- Point M au centre -->
+            <circle cx="410" cy="170" r="5" fill="var(--on-surface)"/>
+            <text x="410" y="194" text-anchor="middle" font-size="14" font-weight="700" fill="var(--on-surface)">M</text>
+
+            <!-- Lignes extrêmes alpha_1 (gauche) et alpha_2 (droite) -->
+            <line x1="410" y1="170" x2="140" y2="95" stroke="var(--color-sol)" stroke-width="1.6" stroke-dasharray="4 4"/>
+            <line x1="410" y1="170" x2="680" y2="95" stroke="var(--color-sol)" stroke-width="1.6" stroke-dasharray="4 4"/>
+
+            <!-- Arcs pour alpha_1 et alpha_2 -->
+            <path d="M 455 170 A 45 45 0 0 0 367 158" fill="none" stroke="var(--color-sol)" stroke-width="1.8"/>
+            <text x="355" y="145" font-size="13" font-weight="700" fill="var(--color-sol)">α₁</text>
+            <path d="M 465 170 A 55 55 0 0 0 463 155" fill="none" stroke="var(--color-ok)" stroke-width="2"/>
+            <text x="480" y="158" font-size="13" font-weight="700" fill="var(--color-ok)">α₂</text>
+
+            <!-- Tranche dynamique dx -->
+            <g id="theory-slice-group">
+              <rect id="theory-slice-rect" x="285" y="95" width="18" height="150" fill="var(--color-i-bg)" stroke="var(--color-i)" stroke-width="2"/>
+              <text id="theory-dx-label" x="294" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="var(--color-i)">dx (dN = n dx)</text>
+              <line id="theory-r-line" x1="294" y1="95" x2="410" y2="170" stroke="var(--color-i)" stroke-width="2.2"/>
+              <text id="theory-r-label" x="350" y="118" font-size="13" font-weight="700" fill="var(--color-i)">r</text>
+              <text id="theory-x-label" x="352" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="var(--on-surface)">x</text>
+              <text id="theory-alpha-label" x="380" y="160" font-size="13" font-weight="700" fill="var(--color-i)">α</text>
+            </g>
+
+            <!-- Vecteur champ B au point M -->
+            <line x1="410" y1="170" x2="525" y2="170" stroke="var(--color-b)" stroke-width="3.5" marker-end="url(#th-arrow-b)"/>
+            <text x="536" y="163" font-size="15" font-weight="700" fill="var(--color-b)">B₀</text>
+
+            <!-- Courant I sur les spires -->
+            <circle cx="140" cy="80" r="8" fill="var(--surface)" stroke="var(--color-i)" stroke-width="2"/>
+            <circle cx="140" cy="80" r="2.5" fill="var(--color-i)"/>
+            <text x="155" y="84" font-size="12" font-weight="700" fill="var(--color-i)">I sortant</text>
+            <circle cx="140" cy="260" r="8" fill="var(--surface)" stroke="var(--color-i)" stroke-width="2"/>
+            <line x1="135" y1="255" x2="145" y2="265" stroke="var(--color-i)" stroke-width="1.8"/>
+            <line x1="145" y1="255" x2="135" y2="265" stroke="var(--color-i)" stroke-width="1.8"/>
+            <text x="155" y="264" font-size="12" font-weight="700" fill="var(--color-i)">I entrant</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <!-- Étape 1 : UNE spire -->
+        <div class="bento-card">
+          <div class="step-head">
+            <span class="step-num">1</span>
+            <h3 class="card-subtitle">Champ $dB$ créé par UNE spire sur son axe (loi de Biot-Savart)</h3>
+          </div>
+          <ul class="clean-list">
+            <li>Un élément de courant $I\,d\vec{l}$ de la spire (rayon $R$, à distance $x$ de $M$) se trouve à la distance $r = \sqrt{R^2 + x^2}$.</li>
+            <li>Comme $d\vec{l} \perp \vec{r}$, on a $\sin(\beta) = 1$, donc le module élémentaire vaut :</li>
+          </ul>
+          <div class="formula-box">$$dB_{\text{spire}} = \frac{\mu_0}{4\pi} \cdot \frac{I \cdot dl \cdot \sin(\beta)}{r^2} = \frac{\mu_0}{4\pi} \cdot \frac{I \cdot dl}{R^2 + x^2}$$</div>
+          <ul class="clean-list">
+            <li>Par symétrie autour de l'axe, les composantes radiales s'annulent et seule la composante axiale survit : $dB_x = dB_{\text{spire}} \cdot \sin(\alpha)$ avec $\sin(\alpha) = \frac{R}{\sqrt{R^2 + x^2}}$.</li>
+            <li>En intégrant $dl$ sur toute la circonférence de la spire ($\int_0^{2\pi R} dl = 2\pi R$) :</li>
+          </ul>
+          <div class="formula-box highlight">$$B_{\text{spire}}(x) = \int_0^{2\pi R} \frac{\mu_0 I R}{4\pi (R^2 + x^2)^{3/2}}\,dl = \frac{\mu_0 I R^2}{2 (R^2 + x^2)^{3/2}}$$</div>
+        </div>
+
+        <!-- Étape 2 : Tout le solénoïde -->
+        <div class="bento-card">
+          <div class="step-head">
+            <span class="step-num is-i">2</span>
+            <h3 class="card-subtitle">Champ $B_0$ créé par tout le solénoïde</h3>
+          </div>
+          <ul class="clean-list">
+            <li>Une tranche d'épaisseur $dx$ contient $dN = n\,dx$ spires élémentaires (où $n = N/L$) :</li>
+          </ul>
+          <div class="formula-box">$$dB = \frac{\mu_0 n I R^2}{2 (R^2 + x^2)^{3/2}}\,dx$$</div>
+          <ul class="clean-list">
+            <li>Changement de variable avec l'angle $\alpha$ : $\tan(\alpha) = \frac{R}{x} \implies x = \frac{R}{\tan(\alpha)} \implies dx = -\frac{R}{\sin^2\alpha}\,d\alpha$ et $(R^2 + x^2)^{3/2} = \frac{R^3}{\sin^3\alpha}$.</li>
+            <li>En simplifiant, on obtient : $dB = -\frac{\mu_0 n I}{2}\sin(\alpha)\,d\alpha$.</li>
+            <li>En intégrant entre les deux angles extrêmes $\alpha_1$ et $\alpha_2$ :</li>
+          </ul>
+          <div class="formula-box highlight">$$B_0 = \frac{\mu_0 n I}{2}\,\lvert \cos(\alpha_2) - \cos(\alpha_1) \rvert$$</div>
+        </div>
+
+        <!-- Étape 3 : Solénoïde long au centre + Oral -->
+        <div class="bento-grid-2">
+          <div class="bento-card">
+            <div class="step-head">
+              <span class="step-num is-b">3</span>
+              <h3 class="card-subtitle">Cas du solénoïde long au centre</h3>
+            </div>
+            <ul class="clean-list">
+              <li>Au voisinage du centre d'un solénoïde long ($L \gg D$) : $\alpha_1 \to \pi$ ($\cos\alpha_1 = -1$) et $\alpha_2 \to 0$ ($\cos\alpha_2 = +1$).</li>
+              <li>En remplaçant dans l'expression de $B_0$ :</li>
+            </ul>
+            <div class="formula-box highlight">$$B = \frac{\mu_0 n I}{2}\,\lvert 1 - (-1) \rvert = \mu_0 n I$$</div>
+          </div>
+
+          <div class="bento-card">
+            <div class="card-header">
+              <h3 class="card-subtitle">À retenir pour l'oral</h3>
+              <span class="badge-tag ok">Effet de bord</span>
+            </div>
+            <div class="callout-box ok">
+              <p class="callout-title">Valeur au bord du solénoïde</p>
+              <p class="callout-text">À l'extrémité ($x = L/2$), on a $\alpha_1 = \frac{\pi}{2}$ ($\cos\alpha_1 = 0$) et $\alpha_2 \approx 0$ ($\cos\alpha_2 \approx 1$), d'où :</p>
+            </div>
+            <div class="formula-box highlight-ok">$$B_{\text{bord}} \approx \frac{\mu_0 n I}{2} = \frac{B_{\text{centre}}}{2}$$</div>
+            <p class="callout-text" style="color: var(--on-surface-variant);">Le champ au bord vaut environ la moitié de sa valeur au centre.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3 : MANIPULATION 1 -->
+    <section class="tab-panel" id="panel-manip1" role="tabpanel" aria-labelledby="tab-btn-manip1">
+      <div class="bento-card">
+        <div class="card-header">
+          <h2 class="card-title">Manipulation 1 — Champ le long de l'axe $B = f(x)$</h2>
+          <span class="badge-tag b">Courant fixe $I \approx 1{,}2\text{ A}$</span>
+        </div>
+
+        <ul class="clean-list">
+          <li><strong>Courant constant :</strong> on règle l'intensité autour de $I \approx 1{,}2\text{ A}$ à l'aide de la boîte à décade.</li>
+          <li><strong>Positionnement :</strong> on place la sonde du teslamètre à l'extrémité du solénoïde sur son axe, puis on la déplace progressivement à l'intérieur.</li>
+          <li><strong>Lecture de $x$ :</strong> tenir la règle et la sonde parallèlement, en faisant coïncider le bout de la sonde et le zéro de la règle.</li>
+        </ul>
+
+        <!-- Contrôles synchronisés Manip 1 -->
+        <div class="sim-toolbar">
+          <div class="btn-group">
+            <button type="button" class="ctrl-btn primary" id="m1-play-btn" onclick="toggleManip1Anim()">Lecture</button>
+            <button type="button" class="ctrl-btn" onclick="resetManip1Anim()">Réinitialiser</button>
+          </div>
+          <div class="slider-control">
+            <div class="slider-label-group">
+              <label class="slider-label" for="slider-m1-x">Position de la sonde $x$</label>
+              <span class="slider-readout" id="m1-readout">x = 0,0 cm &rarr; B = 0,723 mT</span>
+            </div>
+            <input type="range" id="slider-m1-x" min="0" max="24" step="0.5" value="0" oninput="updateManip1FromSlider(this.value)">
+          </div>
+        </div>
+
+        <!-- SVG 1 : Sonde dans le solénoïde -->
+        <div class="svg-stage">
+          <svg id="svg-m1-probe" viewBox="0 0 820 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Simulation du déplacement de la sonde le long de l'axe du solénoïde">
+            <defs>
+              <marker id="m1-arrow-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-b)"/>
+              </marker>
+            </defs>
+
+            <!-- Zone uniforme (0 à 14 cm) -->
+            <rect x="90" y="34" width="336" height="90" fill="var(--color-ok-bg)" opacity="0.55"/>
+            <text x="258" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="var(--color-ok)">Zone uniforme (x &le; 14 cm &approx; 2,8 D)</text>
+
+            <!-- Solénoïde moitié droite (centre x=0 à gauche, bord L/2 = 20,8 cm) -->
+            <rect x="90" y="34" width="499" height="90" rx="6" fill="none" stroke="var(--color-sol)" stroke-width="2.5"/>
+            <line x1="589" y1="24" x2="589" y2="136" stroke="var(--color-i)" stroke-width="2" stroke-dasharray="4 4"/>
+            <text x="589" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="var(--color-i)">Bord L/2 = 20,8 cm</text>
+
+            <!-- Lignes de champ internes et divergence au bord -->
+            <path d="M 105 56 L 560 56 Q 620 56 665 36" fill="none" stroke="var(--color-b)" stroke-width="1.8" marker-end="url(#m1-arrow-b)"/>
+            <path d="M 105 79 L 680 79" fill="none" stroke="var(--color-b)" stroke-width="2.2" marker-end="url(#m1-arrow-b)"/>
+            <path d="M 105 102 L 560 102 Q 620 102 665 122" fill="none" stroke="var(--color-b)" stroke-width="1.8" marker-end="url(#m1-arrow-b)"/>
+
+            <!-- Règle graduée 0 à 24 cm (échelle : 1 cm = 24 px, x=0 à 90 px, x=24 à 666 px) -->
+            <rect x="90" y="140" width="590" height="24" rx="4" fill="var(--surface)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+            <g id="m1-ruler-ticks"></g>
+
+            <!-- Sonde mobile -->
+            <g id="m1-probe-group">
+              <line id="m1-probe-rod" x1="90" y1="79" x2="692" y2="79" stroke="var(--on-surface)" stroke-width="4.5" stroke-linecap="round"/>
+              <rect id="m1-probe-tip" x="84" y="73" width="16" height="12" rx="3" fill="var(--color-b)"/>
+              <line id="m1-probe-guide" x1="90" y1="85" x2="90" y2="140" stroke="var(--color-b)" stroke-width="1.5" stroke-dasharray="3 3"/>
+            </g>
+
+            <!-- Badge digital lecture -->
+            <rect x="692" y="36" width="116" height="58" rx="10" fill="var(--surface)" stroke="var(--color-b)" stroke-width="2"/>
+            <text id="m1-svg-x-val" x="750" y="58" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="var(--on-surface)">x = 0,0 cm</text>
+            <text id="m1-svg-b-val" x="750" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="var(--color-b)">0,723 mT</text>
+          </svg>
+        </div>
+
+        <!-- Grille Courbe B(x) + Physique -->
+        <div class="bento-grid-asymmetric">
+          <div class="chart-stage">
+            <svg id="svg-m1-chart" viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Courbe expérimentale B en fonction de x"></svg>
+          </div>
+
+          <div class="bento-card" style="padding: var(--space-md);">
+            <h3 class="card-subtitle">Ce qui se passe physiquement</h3>
+            <ul class="clean-list">
+              <li><strong>Plateau central (jusqu'à $x \approx 14\text{ cm} \approx 2{,}8\,D$) :</strong> le champ magnétique varie très peu et reste maximal.</li>
+              <li><strong>Vers l'extrémité (effets de bord) :</strong> près de $L/2 = 20{,}8\text{ cm}$, les lignes de champ divergent et $B$ chute rapidement.</li>
+              <li><strong>À l'extérieur :</strong> $B$ décroît très vite vers $0$.</li>
+            </ul>
+            <div class="callout-box sol">
+              <p class="callout-title">Condition de solénoïde long</p>
+              <p class="callout-text">On a $L = 41{,}6\text{ cm}$ et $D = 5\text{ cm}$, soit $L = 8{,}32\,D$. Un solénoïde est considéré comme long lorsque $L \gg D$.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tableau exact des mesures Manip 1 -->
+        <div>
+          <p class="kpi-label" style="margin-bottom: var(--space-xs);">Tableau des mesures — Cliquez sur une colonne pour déplacer la sonde</p>
+          <div class="table-scroll">
+            <table class="data-table" id="table-manip1" aria-label="Mesures de B en fonction de x"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions probables Manip 1 -->
+      <div class="bento-card">
+        <div class="card-header">
+          <h2 class="card-title">Questions probables du prof — Manipulation 1</h2>
+          <span class="badge-tag ok">Cliquer pour afficher la réponse</span>
+        </div>
+        <div class="faq-list" id="faq-manip1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4 : MANIPULATION 2 -->
+    <section class="tab-panel" id="panel-manip2" role="tabpanel" aria-labelledby="tab-btn-manip2">
+      <div class="bento-card">
+        <div class="card-header">
+          <h2 class="card-title">Manipulation 2 — Champ en fonction du courant $B = f(I)$</h2>
+          <span class="badge-tag i">Sonde fixée au milieu</span>
+        </div>
+
+        <ul class="clean-list">
+          <li><strong>Position fixe :</strong> la sonde du teslamètre est introduite jusqu'au <strong>milieu</strong> du solénoïde.</li>
+          <li><strong>Réglage du courant :</strong> on fait varier l'intensité $I$ de $0{,}20\text{ A}$ à $2{,}40\text{ A}$ grâce à la boîte à décade.</li>
+          <li><strong>Mesure :</strong> pour chaque valeur de $I$, on relève la valeur de $B$ indiquée par le teslamètre.</li>
+        </ul>
+
+        <!-- Contrôles synchronisés Manip 2 -->
+        <div class="sim-toolbar">
+          <div class="btn-group">
+            <button type="button" class="ctrl-btn primary" id="m2-play-btn" onclick="toggleManip2Anim()">Lecture</button>
+            <button type="button" class="ctrl-btn" onclick="resetManip2Anim()">Réinitialiser</button>
+          </div>
+          <div class="slider-control">
+            <div class="slider-label-group">
+              <label class="slider-label" for="slider-m2-i">Intensité du courant $I$</label>
+              <span class="slider-readout" id="m2-readout">I = 1,20 A &rarr; B = 0,720 mT</span>
+            </div>
+            <input type="range" id="slider-m2-i" min="0.20" max="2.40" step="0.05" value="1.20" oninput="updateManip2FromSlider(this.value)">
+          </div>
+        </div>
+
+        <!-- SVG 1 : Densité de lignes B dans le solénoïde -->
+        <div class="svg-stage">
+          <svg id="svg-m2-solenoid" viewBox="0 0 820 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Variation de la densité des lignes de champ magnétique B avec le courant I">
+            <defs>
+              <marker id="m2-arrow-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-b)"/>
+              </marker>
+            </defs>
+
+            <!-- Ampèremètre à gauche -->
+            <circle cx="80" cy="92" r="32" fill="var(--surface)" stroke="var(--color-i)" stroke-width="2.5"/>
+            <text x="80" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface-variant)">AMPÈREMÈTRE</text>
+            <text id="m2-svg-i-val" x="80" y="104" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="var(--color-i)">1,20 A</text>
+            <line x1="112" y1="92" x2="180" y2="92" stroke="var(--color-i)" stroke-width="3"/>
+
+            <!-- Solénoïde -->
+            <rect x="180" y="34" width="440" height="116" rx="10" fill="var(--color-sol-bg)" stroke="var(--color-sol)" stroke-width="2.5"/>
+            <text x="400" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--color-sol)">Solénoïde (200 spires) — Sonde fixe au milieu</text>
+
+            <!-- Lignes dynamiques de B -->
+            <g id="m2-field-lines"></g>
+
+            <!-- Sonde fixe au milieu -->
+            <line x1="400" y1="92" x2="670" y2="92" stroke="var(--on-surface)" stroke-width="4" stroke-linecap="round"/>
+            <rect x="392" y="86" width="16" height="12" rx="3" fill="var(--color-b)"/>
+
+            <!-- Teslamètre à droite -->
+            <rect x="670" y="54" width="126" height="76" rx="10" fill="var(--surface)" stroke="var(--color-b)" stroke-width="2.5"/>
+            <text x="733" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface-variant)">TESLAMÈTRE</text>
+            <text id="m2-svg-b-val" x="733" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="var(--color-b)">0,720 mT</text>
+          </svg>
+        </div>
+
+        <!-- Grille Droite B(I) + Déduction de mu0 -->
+        <div class="bento-grid-asymmetric">
+          <div class="chart-stage">
+            <svg id="svg-m2-chart" viewBox="0 0 660 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Droite expérimentale B en fonction de I"></svg>
+          </div>
+
+          <div class="bento-card" style="padding: var(--space-md);">
+            <h3 class="card-subtitle">Ce qui se passe physiquement</h3>
+            <p class="callout-text">La courbe $B = f(I)$ est une <strong>droite passant par l'origine</strong>. On en déduit :</p>
+            <div class="formula-box highlight">$$B = K \cdot I \quad \Longrightarrow \quad B \propto I$$</div>
+            <p class="callout-text" style="color: var(--on-surface-variant);">Le champ magnétique $B$ est proportionnel à l'intensité du courant $I$.</p>
+
+            <div class="callout-box i">
+              <p class="callout-title">Alerte conversions (obligatoire)</p>
+              <p class="callout-text">$1\text{ mT} = 10^{-3}\text{ T}$ et $L = 41{,}6\text{ cm} = 0{,}416\text{ m}$.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tableau exact des mesures Manip 2 -->
+        <div>
+          <p class="kpi-label" style="margin-bottom: var(--space-xs);">Tableau des mesures — Cliquez sur une colonne pour régler $I$</p>
+          <div class="table-scroll">
+            <table class="data-table" id="table-manip2" aria-label="Mesures de B en fonction de I"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Déduction de mu0 en 3 étapes -->
+      <div class="bento-card">
+        <div class="card-header">
+          <h2 class="card-title">Déduction expérimentale de $\mu_0$ en 3 étapes</h2>
+          <span class="badge-tag ok">Perméabilité magnétique du vide</span>
+        </div>
+
+        <div class="bento-grid-2">
+          <div class="step-card">
+            <div class="step-head">
+              <span class="step-num is-i">1</span>
+              <strong>Calcul de la pente $K$ de la droite</strong>
+            </div>
+            <div class="formula-box">$$K = \frac{\Delta B}{\Delta I} = \frac{1{,}44 \times 10^{-3}}{2{,}40} = 0{,}6 \times 10^{-3}\text{ T/A}$$</div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head">
+              <span class="step-num is-sol">2</span>
+              <strong>Identification avec $B = \mu_0 n I$</strong>
+            </div>
+            <div class="formula-box">$$B = \frac{\mu_0 N}{L} I \text{ et } B = K\,I \implies K = \frac{\mu_0 N}{L} \implies \mu_0 = \frac{K \cdot L}{N}$$</div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <span class="step-num is-ok">3</span>
+            <strong>Application numérique</strong>
+          </div>
+          <div class="formula-box highlight-ok">$$\mu_0 = \frac{0{,}6 \times 10^{-3} \times 0{,}416}{200} = 1{,}248 \times 10^{-6}\text{ T}\cdot\text{m/A}$$</div>
+          <p class="callout-text" style="color: var(--on-surface-variant);">Valeur théorique attendue : $\mu_{0,\text{th}} = 4\pi \times 10^{-7} \approx 1{,}257 \times 10^{-6}\text{ T}\cdot\text{m/A}$.</p>
+        </div>
+      </div>
+
+      <!-- Questions probables Manip 2 -->
+      <div class="bento-card">
+        <div class="card-header">
+          <h2 class="card-title">Questions probables du prof — Manipulation 2</h2>
+          <span class="badge-tag ok">Cliquer pour afficher la réponse</span>
+        </div>
+        <div class="faq-list" id="faq-manip2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5 : QUIZ 20 QCM -->
+    <section class="tab-panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-btn-quiz">
+      <div class="quiz-summary-bar">
+        <div>
+          <h2 class="card-title">Quiz Spécial Colle TP (20 QCM)</h2>
+          <p class="brand-sub">Entraînement ciblé sur la théorie, les appareils, Manip 1, Manip 2 et la déduction de $\mu_0$.</p>
+        </div>
+        <div class="header-actions">
+          <div class="progress-pill">
+            <span>Score :</span>
+            <span class="quiz-score-big" id="quiz-score-display">0 / 20</span>
+            <span style="color: var(--on-surface-variant);" id="quiz-answered-display">(0 répondues)</span>
+          </div>
+          <button type="button" class="ctrl-btn" id="quiz-reset-btn" onclick="resetQuiz()">Recommencer le quiz</button>
+        </div>
+      </div>
+
+      <div class="quiz-list" id="quiz-container"></div>
+    </section>
+
+    <footer class="app-footer">
+      Application de révision interactive — Colle TP : Mesure du champ magnétique dans un solénoïde.
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DONNÉES STRICTES DU COMPTE RENDU (AUCUNE MODIFICATION)
+    // =========================================================================
+    const MANIP1_DATA = [
+      { x: 0,  b: 0.723, label: `0,723` },
+      { x: 2,  b: 0.723, label: `0,723` },
+      { x: 4,  b: 0.773, label: `0,773` },
+      { x: 6,  b: 0.722, label: `0,722` },
+      { x: 8,  b: 0.721, label: `0,721` },
+      { x: 10, b: 0.718, label: `0,718` },
+      { x: 12, b: 0.713, label: `0,713` },
+      { x: 14, b: 0.705, label: `0,705` },
+      { x: 16, b: 0.685, label: `0,685` },
+      { x: 18, b: 0.630, label: `0,630` },
+      { x: 20, b: 0.477, label: `0,477` },
+      { x: 22, b: 0.204, label: `0,204` },
+      { x: 24, b: 0.120, label: `0,12`  }
+    ];
+
+    const MANIP2_DATA = [
+      { i: 0.20, b: 0.130, labelI: `0,20`, labelB: `0,130` },
+      { i: 0.40, b: 0.240, labelI: `0,40`, labelB: `0,240` },
+      { i: 0.60, b: 0.360, labelI: `0,60`, labelB: `0,360` },
+      { i: 0.80, b: 0.480, labelI: `0,80`, labelB: `0,480` },
+      { i: 1.00, b: 0.600, labelI: `1,00`, labelB: `0,600` },
+      { i: 1.20, b: 0.720, labelI: `1,20`, labelB: `0,720` },
+      { i: 1.40, b: 0.840, labelI: `1,40`, labelB: `0,840` },
+      { i: 1.60, b: 0.960, labelI: `1,60`, labelB: `0,960` },
+      { i: 1.80, b: 1.080, labelI: `1,80`, labelB: `1,08`  },
+      { i: 2.00, b: 1.200, labelI: `2,00`, labelB: `1,20`  },
+      { i: 2.20, b: 1.320, labelI: `2,20`, labelB: `1,32`  },
+      { i: 2.40, b: 1.440, labelI: `2,40`, labelB: `1,44`  }
+    ];
+
+    const FAQ_MANIP1 = [
+      {
+        q: `Pourquoi tenir la règle et la sonde parallèlement avec le bout au zéro ?`,
+        a: `Pour éviter l'erreur de parallaxe et repérer exactement la position $x$ du capteur le long de l'axe.`
+      },
+      {
+        q: `Pourquoi le champ $B$ chute-t-il près de l'extrémité ?`,
+        a: `À cause des effets de bord : les spires ne sont plus symétriques des deux côtés, les lignes de champ divergent et $\\alpha_1$ tend vers $\\pi/2$.`
+      },
+      {
+        q: `Que représente la distance $x \\approx 14\\text{ cm}$ par rapport au diamètre $D = 5\\text{ cm}$ ?`,
+        a: `On a $14 / 5 = 2{,}8$, donc le champ reste quasiment uniforme jusqu'à environ $2{,}8\\,D$.`
+      },
+      {
+        q: `À quelle condition un solénoïde est-il considéré comme long ?`,
+        a: `Lorsque sa longueur est très supérieure à son diamètre ($L \\gg D$). Ici, $L/D = 41{,}6 / 5 = 8{,}32$.`
+      }
+    ];
+
+    const FAQ_MANIP2 = [
+      {
+        q: `Pourquoi place-t-on la sonde au milieu du solénoïde dans la Manipulation 2 ?`,
+        a: `Pour mesurer dans la zone centrale uniforme où la formule $B = \\mu_0 n I$ est valable.`
+      },
+      {
+        q: `Quel est le rôle de la boîte à décade (résistance) ?`,
+        a: `Elle permet de régler et faire varier l'intensité $I$ du courant qui traverse le solénoïde.`
+      },
+      {
+        q: `Pourquoi la droite $B = f(I)$ passe-t-elle par l'origine ?`,
+        a: `Parce que $B$ est directement proportionnel à $I$ ($B = K \\cdot I$) : si $I = 0\\text{ A}$, alors $B = 0\\text{ T}$.`
+      },
+      {
+        q: `Que représente la pente $K$ et quelle est son unité ?`,
+        a: `Sa valeur est $K = 0{,}6 \\times 10^{-3}\\text{ T/A}$ et elle représente le facteur théorique $\\mu_0 n = \\frac{\\mu_0 N}{L}$.`
+      },
+      {
+        q: `D'où vient le petit écart entre $\\mu_0$ mesuré ($1{,}248 \\times 10^{-6}$) et $4\\pi \\times 10^{-7}$ ?`,
+        a: `Des incertitudes de lecture des appareils, de la longueur finie du solénoïde, de l'alignement de la sonde et du champ ambiant.`
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: `Quelle expression définit la densité de spires $n$ d'un solénoïde de longueur $L$ et de $N$ spires ?`,
+        opts: [`$n = N \\cdot L$`, `$n = \\frac{N}{L}$`, `$n = \\frac{L}{N}$`, `$n = \\frac{N}{D}$`],
+        ans: 1,
+        exp: `La densité linéique de spires est le nombre de spires par unité de longueur : $n = N/L$.`
+      },
+      {
+        q: `Quelles sont les caractéristiques exactes du solénoïde utilisé dans le TP ?`,
+        opts: [
+          `$N = 100$, $L = 20\\text{ cm}$, $D = 5\\text{ cm}$`,
+          `$N = 200$, $L = 41{,}6\\text{ cm}$, $D = 5\\text{ cm}$`,
+          `$N = 200$, $L = 50\\text{ cm}$, $D = 10\\text{ cm}$`,
+          `$N = 416$, $L = 20\\text{ cm}$, $D = 5\\text{ cm}$`
+        ],
+        ans: 1,
+        exp: `Le compte rendu donne $N = 200$ spires jointives, $L = 41{,}6\\text{ cm}$ et $D = 5\\text{ cm}$.`
+      },
+      {
+        q: `Combien vaut le rapport $L/D$ pour ce solénoïde ?`,
+        opts: [`$2{,}80$`, `$4{,}16$`, `$8{,}32$`, `$12{,}5$`],
+        ans: 2,
+        exp: `$L/D = 41{,}6 / 5 = 8{,}32$, ce qui vérifie $L \\gg D$.`
+      },
+      {
+        q: `Dans l'étude d'une spire de rayon $R$ à distance $x$, que vaut la distance $r$ entre $dl$ et le point $M$ sur l'axe ?`,
+        opts: [`$r = R + x$`, `$r = \\sqrt{R^2 + x^2}$`, `$r = R^2 + x^2$`, `$r = \\sqrt{R^2 - x^2}$`],
+        ans: 1,
+        exp: `Par le théorème de Pythagore sur le triangle rectangle de côtés $R$ et $x$, $r = \\sqrt{R^2 + x^2}$.`
+      },
+      {
+        q: `Quelle est l'expression du champ $B_{\\text{spire}}(x)$ créé par UNE spire sur son axe ?`,
+        opts: [
+          `$\\frac{\\mu_0 I R^2}{2(R^2 + x^2)^{3/2}}$`,
+          `$\\frac{\\mu_0 I}{2R}$`,
+          `$\\frac{\\mu_0 I R}{4\\pi(R^2 + x^2)}$`,
+          `$\\frac{\\mu_0 n I}{2}$`
+        ],
+        ans: 0,
+        exp: `Après intégration sur toute la circonférence ($2\\pi R$) avec $\\sin(\\alpha) = R/\\sqrt{R^2+x^2}$, on obtient $\\frac{\\mu_0 I R^2}{2(R^2+x^2)^{3/2}}$.`
+      },
+      {
+        q: `Quelle est la formule du champ magnétique $B_0$ sur l'axe d'un solénoïde fini ?`,
+        opts: [
+          `$B_0 = \\mu_0 n I |\\sin\\alpha_2 - \\sin\\alpha_1|$`,
+          `$B_0 = \\frac{\\mu_0 n I}{2} |\\cos\\alpha_2 - \\cos\\alpha_1|$`,
+          `$B_0 = \\frac{\\mu_0 I}{2\\pi R} |\\cos\\alpha_2 - \\cos\\alpha_1|$`,
+          `$B_0 = 2 \\mu_0 n I |\\cos\\alpha_2 + \\cos\\alpha_1|$`
+        ],
+        ans: 1,
+        exp: `L'intégration de $dB = -\\frac{\\mu_0 n I}{2}\\sin(\\alpha)\\,d\\alpha$ entre $\\alpha_1$ et $\\alpha_2$ donne $B_0 = \\frac{\\mu_0 n I}{2}|\\cos\\alpha_2 - \\cos\\alpha_1|$.`
+      },
+      {
+        q: `Pour un solénoïde long au voisinage de son centre, vers quelles valeurs tendent $\\alpha_1$ et $\\alpha_2$ ?`,
+        opts: [
+          `$\\alpha_1 \\to \\pi/2$ et $\\alpha_2 \\to \\pi/2$`,
+          `$\\alpha_1 \\to 0$ et $\\alpha_2 \\to 0$`,
+          `$\\alpha_1 \\to \\pi$ et $\\alpha_2 \\to 0$`,
+          `$\\alpha_1 \\to \\pi/4$ et $\\alpha_2 \\to \\pi/4$`
+        ],
+        ans: 2,
+        exp: `Au centre d'un solénoïde très long, $\\alpha_1 \\to \\pi$ ($\\cos\\alpha_1 = -1$) et $\\alpha_2 \\to 0$ ($\\cos\\alpha_2 = +1$).`
+      },
+      {
+        q: `Quelle relation simplifiée donne le champ $B$ au centre d'un solénoïde long ?`,
+        opts: [`$B = \\frac{\\mu_0 n I}{2}$`, `$B = \\mu_0 n I$`, `$B = \\frac{\\mu_0 I}{2\\pi r}$`, `$B = \\mu_0 N I$`],
+        ans: 1,
+        exp: `En remplaçant $\\cos\\alpha_1 = -1$ et $\\cos\\alpha_2 = 1$ dans $B_0$, on obtient $B = \\mu_0 n I$.`
+      },
+      {
+        q: `Que vaut le champ au bord d'un solénoïde long ($\\alpha_1 = \\pi/2$, $\\alpha_2 \\approx 0$) par rapport au centre ?`,
+        opts: [`$B_{\\text{bord}} \\approx 2 B_{\\text{centre}}$`, `$B_{\\text{bord}} \\approx B_{\\text{centre}}$`, `$B_{\\text{bord}} \\approx \\frac{B_{\\text{centre}}}{2}$`, `$B_{\\text{bord}} = 0$`],
+        ans: 2,
+        exp: `Avec $\\cos(\\pi/2) = 0$ et $\\cos(0) = 1$, on obtient $B_{\\text{bord}} \\approx \\frac{\\mu_0 n I}{2} = \\frac{B_{\\text{centre}}}{2}$.`
+      },
+      {
+        q: `Comment l'ampèremètre est-il branché dans le montage de la Figure 1 ?`,
+        opts: [`En dérivation aux bornes de la pile`, `En série dans la boucle d'alimentation`, `Aux bornes du teslamètre`, `En parallèle avec la boîte à décade`],
+        ans: 1,
+        exp: `L'ampèremètre mesure l'intensité $I$ qui traverse le solénoïde : il est donc branché en série.`
+      },
+      {
+        q: `Quel instrument mesure directement la valeur du champ magnétique $B$ dans le solénoïde ?`,
+        opts: [`L'ampèremètre`, `La boîte à décade`, `Le teslamètre avec sa sonde`, `La règle graduée`],
+        ans: 2,
+        exp: `Le teslamètre relié à sa sonde axiale affiche directement la valeur de $B$ en $\\text{mT}$.`
+      },
+      {
+        q: `Quel est le rôle de la boîte à décade / résistance dans la Manipulation 2 ?`,
+        opts: [`Mesurer la longueur $L$`, `Régler et faire varier l'intensité $I$`, `Inverser le sens du champ terrestre`, `Annuler les effets de bord`],
+        ans: 1,
+        exp: `La boîte à décade permet de contrôler et faire varier l'intensité $I$ entre $0{,}20\\text{ A}$ et $2{,}40\\text{ A}$.`
+      },
+      {
+        q: `Dans la Manipulation 1 ($B = f(x)$), autour de quelle valeur maintient-on le courant $I$ ?`,
+        opts: [`$0{,}2\\text{ A}$`, `$1{,}2\\text{ A}$`, `$2{,}4\\text{ A}$`, `$5{,}0\\text{ A}$`],
+        ans: 1,
+        exp: `Le protocole de la Manipulation 1 indique un courant constant autour de $1{,}2\\text{ A}$.`
+      },
+      {
+        q: `Dans la Manipulation 1, comment faut-il positionner la règle par rapport à la sonde ?`,
+        opts: [
+          `Perpendiculaire à la sonde`,
+          `Parallèle à la sonde, bout de la sonde au zéro de la règle`,
+          `À l'extérieur du solénoïde uniquement`,
+          `À $45^\\circ$ par rapport à l'axe`
+        ],
+        ans: 1,
+        exp: `La règle et la sonde sont tenues parallèlement avec le bout de la sonde aligné sur le zéro.`
+      },
+      {
+        q: `Jusqu'à quelle distance $x$ le champ $B$ varie-t-il très peu dans la Manipulation 1 ?`,
+        opts: [`$x \\approx 4\\text{ cm}$`, `$x \\approx 14\\text{ cm}$ (soit $\\approx 2{,}8\\,D$)`, `$x \\approx 22\\text{ cm}$`, `$x \\approx 41{,}6\\text{ cm}$`],
+        ans: 1,
+        exp: `D'après le compte rendu, $B$ varie très peu jusqu'à environ $14\\text{ cm}$, ce qui équivaut à $2{,}8\\,D$.`
+      },
+      {
+        q: `À quelle condition un solénoïde est-il considéré comme long ?`,
+        opts: [`$L = D$`, `$L \\ll D$`, `$L \\gg D$`, `$N < 50$`],
+        ans: 2,
+        exp: `Un solénoïde est long lorsque sa longueur est très supérieure à son diamètre ($L \\gg D$).`
+      },
+      {
+        q: `Dans la Manipulation 2 ($B = f(I)$), où place-t-on la sonde du teslamètre ?`,
+        opts: [`À l'extrémité du solénoïde`, `À $24\\text{ cm}$ à l'extérieur`, `Au milieu du solénoïde`, `Contre la boîte à décade`],
+        ans: 2,
+        exp: `La sonde est introduite jusqu'au milieu du solénoïde pour rester dans la zone de champ uniforme.`
+      },
+      {
+        q: `Quelle relation relie $B$ et $I$ d'après la courbe $B = f(I)$ de la Manipulation 2 ?`,
+        opts: [`$B = K / I$`, `$B = K \\cdot I^2$`, `$B = K \\cdot I$ (proportionnalité)`, `$B = K + I$`],
+        ans: 2,
+        exp: `La courbe est une droite passant par l'origine : $B = K \\cdot I$, donc $B$ est proportionnel à $I$.`
+      },
+      {
+        q: `Quelle valeur et quelle unité trouve-t-on pour la pente $K = \\Delta B / \\Delta I$ ?`,
+        opts: [`$0{,}6 \\times 10^{-3}\\text{ T/A}$`, `$0{,}6\\text{ T/A}$`, `$1{,}44\\text{ T/A}$`, `$2{,}40\\text{ A/T}$`],
+        ans: 0,
+        exp: `$K = \\frac{1{,}44 \\times 10^{-3}\\text{ T}}{2{,}40\\text{ A}} = 0{,}6 \\times 10^{-3}\\text{ T/A}$.`
+      },
+      {
+        q: `Quelle valeur expérimentale obtient-on pour $\\mu_0 = \\frac{K \\cdot L}{N}$ et dans quelle unité ?`,
+        opts: [
+          `$1{,}248 \\times 10^{-3}\\text{ T}$`,
+          `$1{,}248 \\times 10^{-6}\\text{ T}\\cdot\\text{m/A}$`,
+          `$4\\pi \\times 10^{-3}\\text{ T}\\cdot\\text{m/A}$`,
+          `$0{,}6 \\times 10^{-6}\\text{ A/m}$`
+        ],
+        ans: 1,
+        exp: `$\\mu_0 = \\frac{0{,}6 \\times 10^{-3} \\times 0{,}416}{200} = 1{,}248 \\times 10^{-6}\\text{ T}\\cdot\\text{m/A}$.`
+      }
+    ];
+
+    // =========================================================================
+    // ÉTAT GLOBAL & PERSISTANCE
+    // =========================================================================
+    const TAB_ORDER = [`montage`, `theorie`, `manip1`, `manip2`, `quiz`];
+    const APP_STATE = {
+      theme: `light`,
+      activeTab: `montage`,
+      visitedTabs: [`montage`],
+      theoryPos: 35,
+      m1X: 0,
+      m2I: 1.20,
+      faqOpen: {},
+      quizAnswers: {}
+    };
+
+    const ANIM_OWNERS = {
+      montage: { running: true, rafId: null, phase: 0 },
+      theorie: { running: false, rafId: null, dir: 1 },
+      manip1:  { running: false, rafId: null, dir: 1 },
+      manip2:  { running: false, rafId: null, dir: 1 }
+    };
+
+    function safeRenderMath(rootEl) {
+      if (typeof window.renderMathInElement !== `function`) return;
+      try {
+        window.renderMathInElement(rootEl || document.body, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`,  right: `$`,  display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {
+        // Garde silencieuse
+      }
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            theme: APP_STATE.theme,
+            activeTab: APP_STATE.activeTab,
+            visitedTabs: APP_STATE.visitedTabs,
+            theoryPos: APP_STATE.theoryPos,
+            m1X: APP_STATE.m1X,
+            m2I: APP_STATE.m2I,
+            faqOpen: APP_STATE.faqOpen,
+            quizAnswers: APP_STATE.quizAnswers
+          });
+        }
+      } catch (e) {
+        // Sans impact hors hôte
+      }
+    }
+
+    function updateProgressBar() {
+      const tabSet = new Set(APP_STATE.visitedTabs);
+      const tabFrac = tabSet.size / TAB_ORDER.length;
+      const quizCount = Object.keys(APP_STATE.quizAnswers).length;
+      const quizFrac = quizCount / QUIZ_QUESTIONS.length;
+      const pct = Math.round((tabFrac * 0.5 + quizFrac * 0.5) * 100);
+      const clamped = Math.max(10, Math.min(100, pct));
+
+      const fill = document.getElementById(`global-progress-fill`);
+      const text = document.getElementById(`global-progress-text`);
+      if (fill) fill.style.width = `${clamped}%`;
+      if (text) text.textContent = `${clamped} %`;
+    }
+
+    // =========================================================================
+    // NAVIGATION & THÈME
+    // =========================================================================
+    function applyTheme(theme) {
+      APP_STATE.theme = theme === `dark` ? `dark` : `light`;
+      document.documentElement.setAttribute(`data-theme`, APP_STATE.theme);
+      const icon = document.getElementById(`theme-toggle-icon`);
+      const label = document.getElementById(`theme-toggle-label`);
+      if (icon) icon.innerHTML = APP_STATE.theme === `dark` ? `&#9728;` : `&#9790;`;
+      if (label) label.textContent = APP_STATE.theme === `dark` ? `Mode Jour` : `Mode Nuit`;
+    }
+
+    function toggleTheme() {
+      applyTheme(APP_STATE.theme === `dark` ? `light` : `dark`);
+      persistState();
+    }
+
+    function switchTab(tabId) {
+      if (!TAB_ORDER.includes(tabId)) return;
+      APP_STATE.activeTab = tabId;
+      if (!APP_STATE.visitedTabs.includes(tabId)) {
+        APP_STATE.visitedTabs.push(tabId);
+      }
+
+      TAB_ORDER.forEach(function (id) {
+        const panel = document.getElementById(`panel-${id}`);
+        const btn = document.getElementById(`tab-btn-${id}`);
+        const isActive = id === tabId;
+        if (panel) panel.classList.toggle(`active`, isActive);
+        if (btn) {
+          btn.classList.toggle(`active`, isActive);
+          btn.setAttribute(`aria-selected`, isActive ? `true` : `false`);
+        }
+      });
+
+      updateProgressBar();
+      persistState();
+    }
+
+    // =========================================================================
+    // ONGLET 1 — MONTAGE (Spires + Animation courant)
+    // =========================================================================
+    function buildMontageSVG() {
+      const spiresGroup = document.getElementById(`montage-spires`);
+      if (spiresGroup) {
+        let html = ``;
+        for (let x = 285; x <= 545; x += 13) {
+          html += `<path d="M ${x} 128 C ${x + 6} 118, ${x + 8} 228, ${x + 2} 218" />`;
+        }
+        spiresGroup.innerHTML = html;
+      }
+    }
+
+    function renderMontagePulseFrame() {
+      const pulsesGroup = document.getElementById(`montage-current-pulses`);
+      if (!pulsesGroup) return;
+      const p = ANIM_OWNERS.montage.phase;
+      // 4 points animés sur le chemin supérieur du circuit
+      const positions = [0, 0.25, 0.5, 0.75].map(function (offset) {
+        return (p + offset) % 1;
+      });
+      let dots = ``;
+      positions.forEach(function (t) {
+        let cx = 95;
+        let cy = 105;
+        if (t < 0.15) {
+          const u = t / 0.15;
+          cx = 95;
+          cy = 105 - u * 50;
+        } else if (t < 0.68) {
+          const u = (t - 0.15) / 0.53;
+          cx = 95 + u * 520;
+          cy = 55;
+        } else if (t < 0.85) {
+          const u = (t - 0.68) / 0.17;
+          cx = 615;
+          cy = 55 + u * 85;
+        } else {
+          const u = (t - 0.85) / 0.15;
+          cx = 615 - u * 60;
+          cy = 140;
+        }
+        if (Number.isFinite(cx) && Number.isFinite(cy)) {
+          dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="var(--color-i)" opacity="0.9"/>`;
+        }
+      });
+      pulsesGroup.innerHTML = dots;
+    }
+
+    function startMontageLoop() {
+      if (ANIM_OWNERS.montage.rafId !== null) {
+        cancelAnimationFrame(ANIM_OWNERS.montage.rafId);
+      }
+      function step() {
+        if (!ANIM_OWNERS.montage.running) return;
+        ANIM_OWNERS.montage.phase = (ANIM_OWNERS.montage.phase + 0.0045) % 1;
+        renderMontagePulseFrame();
+        ANIM_OWNERS.montage.rafId = requestAnimationFrame(step);
+      }
+      ANIM_OWNERS.montage.rafId = requestAnimationFrame(step);
+    }
+
+    function toggleMontageAnim() {
+      ANIM_OWNERS.montage.running = !ANIM_OWNERS.montage.running;
+      const btn = document.getElementById(`montage-play-btn`);
+      if (btn) btn.textContent = ANIM_OWNERS.montage.running ? `Pause` : `Lecture`;
+      if (ANIM_OWNERS.montage.running) startMontageLoop();
+    }
+
+    function resetMontageAnim() {
+      ANIM_OWNERS.montage.phase = 0;
+      renderMontagePulseFrame();
+    }
+
+    // =========================================================================
+    // ONGLET 2 — THÉORIE (Tranche dx + angles)
+    // =========================================================================
+    function renderTheoryVisual(posPct) {
+      const safePct = Number.isFinite(Number(posPct)) ? Math.max(0, Math.min(100, Number(posPct))) : 35;
+      APP_STATE.theoryPos = safePct;
+      // Balayage de x_slice de 150 à 660 (éviter pile sur M=410 si exactement égal, mais gérable)
+      const sliceX = 150 + (safePct / 100) * 510;
+      const mx = 410;
+      const my = 170;
+      const ry = 95;
+      const dxPx = sliceX - mx;
+      const Rpx = my - ry; // 75
+      const alphaRad = Math.atan2(Rpx, dxPx);
+      const alphaDeg = Math.round((alphaRad * 180) / Math.PI);
+
+      const rect = document.getElementById(`theory-slice-rect`);
+      const rLine = document.getElementById(`theory-r-line`);
+      const dxLabel = document.getElementById(`theory-dx-label`);
+      const rLabel = document.getElementById(`theory-r-label`);
+      const xLabel = document.getElementById(`theory-x-label`);
+      const alphaLabel = document.getElementById(`theory-alpha-label`);
+      const readout = document.getElementById(`theory-readout`);
+
+      if (rect) rect.setAttribute(`x`, (sliceX - 9).toFixed(1));
+      if (rLine) {
+        rLine.setAttribute(`x1`, sliceX.toFixed(1));
+        rLine.setAttribute(`y1`, `95`);
+        rLine.setAttribute(`x2`, `410`);
+        rLine.setAttribute(`y2`, `170`);
+      }
+      if (dxLabel) dxLabel.setAttribute(`x`, sliceX.toFixed(1));
+      if (rLabel) {
+        rLabel.setAttribute(`x`, ((sliceX + mx) / 2 + 8).toFixed(1));
+        rLabel.setAttribute(`y`, `122`);
+      }
+      if (xLabel) {
+        xLabel.setAttribute(`x`, ((sliceX + mx) / 2).toFixed(1));
+      }
+      if (alphaLabel) {
+        const offset = sliceX <= mx ? -32 : 24;
+        alphaLabel.setAttribute(`x`, (mx + offset).toFixed(1));
+      }
+      if (readout) {
+        const bNorm = Math.abs(1 - Math.cos(alphaRad)) * 0.5;
+        readout.textContent = `α = ${alphaDeg}° | cos(α) = ${Math.cos(alphaRad).toFixed(2).replace('.', ',')} | Δ(B/μ₀nI) ≈ ${bNorm.toFixed(2).replace('.', ',')}`;
+      }
+    }
+
+    function updateTheoryFromSlider(val) {
+      renderTheoryVisual(val);
+      persistState();
+    }
+
+    function toggleTheoryAnim() {
+      ANIM_OWNERS.theorie.running = !ANIM_OWNERS.theorie.running;
+      const btn = document.getElementById(`theory-play-btn`);
+      if (btn) btn.textContent = ANIM_OWNERS.theorie.running ? `Pause` : `Lecture`;
+      if (ANIM_OWNERS.theorie.running) {
+        if (ANIM_OWNERS.theorie.rafId !== null) cancelAnimationFrame(ANIM_OWNERS.theorie.rafId);
+        function step() {
+          if (!ANIM_OWNERS.theorie.running) return;
+          let next = APP_STATE.theoryPos + ANIM_OWNERS.theorie.dir * 0.45;
+          if (next >= 100) { next = 100; ANIM_OWNERS.theorie.dir = -1; }
+          if (next <= 0)   { next = 0;   ANIM_OWNERS.theorie.dir = 1; }
+          const slider = document.getElementById(`slider-alpha-pos`);
+          if (slider) slider.value = next.toFixed(0);
+          renderTheoryVisual(next);
+          ANIM_OWNERS.theorie.rafId = requestAnimationFrame(step);
+        }
+        ANIM_OWNERS.theorie.rafId = requestAnimationFrame(step);
+      }
+    }
+
+    function resetTheoryAnim() {
+      ANIM_OWNERS.theorie.running = false;
+      const btn = document.getElementById(`theory-play-btn`);
+      if (btn) btn.textContent = `Lecture`;
+      const slider = document.getElementById(`slider-alpha-pos`);
+      if (slider) slider.value = `35`;
+      renderTheoryVisual(35);
+      persistState();
+    }
+
+    // =========================================================================
+    // ONGLET 3 — MANIPULATION 1 : B(x)
+    // =========================================================================
+    function interpolateManip1(xVal) {
+      const x = Math.max(0, Math.min(24, Number.isFinite(Number(xVal)) ? Number(xVal) : 0));
+      for (let i = 0; i < MANIP1_DATA.length - 1; i++) {
+        const p1 = MANIP1_DATA[i];
+        const p2 = MANIP1_DATA[i + 1];
+        if (x >= p1.x && x <= p2.x) {
+          const t = (x - p1.x) / (p2.x - p1.x);
+          return p1.b + t * (p2.b - p1.b);
+        }
+      }
+      return MANIP1_DATA[MANIP1_DATA.length - 1].b;
+    }
+
+    function formatComma(num, dec) {
+      return Number(num).toFixed(dec).replace(`.`, `,`);
+    }
+
+    function buildManip1Static() {
+      // Règle graduée 0..24 cm (x=90..666, 24px/cm)
+      const ticks = document.getElementById(`m1-ruler-ticks`);
+      if (ticks) {
+        let html = ``;
+        for (let cm = 0; cm <= 24; cm += 2) {
+          const px = 90 + cm * 24;
+          html += `<line x1="${px}" y1="140" x2="${px}" y2="152" stroke="var(--on-surface-variant)" stroke-width="1.5"/>`;
+          html += `<text x="${px}" y="178" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--on-surface-variant)">${cm}</text>`;
+        }
+        ticks.innerHTML = html;
+      }
+
+      // Courbe SVG B = f(x)
+      const chart = document.getElementById(`svg-m1-chart`);
+      if (chart) {
+        const padL = 62, padR = 26, padT = 28, padB = 46;
+        const w = 660 - padL - padR; // 572
+        const h = 320 - padT - padB; // 246
+        const xMax = 25;
+        const bMax = 0.9;
+        const sx = function (xv) { return padL + (xv / xMax) * w; };
+        const sy = function (bv) { return padT + h - (bv / bMax) * h; };
+
+        let svg = ``;
+        // Zone uniforme jusqu'à 14 cm
+        svg += `<rect x="${sx(0).toFixed(1)}" y="${padT}" width="${(sx(14) - sx(0)).toFixed(1)}" height="${h}" fill="var(--color-ok-bg)" opacity="0.45"/>`;
+        svg += `<line x1="${sx(14).toFixed(1)}" y1="${padT}" x2="${sx(14).toFixed(1)}" y2="${padT + h}" stroke="var(--color-ok)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+        svg += `<text x="${sx(14).toFixed(1)}" y="${padT - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--color-ok)">14 cm (≈ 2,8 D)</text>`;
+
+        // Bord L/2 = 20.8 cm
+        svg += `<line x1="${sx(20.8).toFixed(1)}" y1="${padT}" x2="${sx(20.8).toFixed(1)}" y2="${padT + h}" stroke="var(--color-i)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+        svg += `<text x="${sx(20.8).toFixed(1)}" y="${padT - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--color-i)">L/2 = 20,8 cm</text>`;
+
+        // Grille horizontale
+        [0, 0.2, 0.4, 0.6, 0.8].forEach(function (val) {
+          const y = sy(val);
+          svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + w}" y2="${y.toFixed(1)}" stroke="var(--outline)" stroke-width="1"/>`;
+          svg += `<text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--on-surface-variant)">${formatComma(val, 1)}</text>`;
+        });
+
+        // Axes
+        svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" stroke="var(--on-surface-variant)" stroke-width="1.8"/>`;
+        svg += `<line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="var(--on-surface-variant)" stroke-width="1.8"/>`;
+
+        // Ticks X
+        [0, 4, 8, 12, 16, 20, 24].forEach(function (xv) {
+          const x = sx(xv);
+          svg += `<text x="${x.toFixed(1)}" y="${padT + h + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--on-surface-variant)">${xv}</text>`;
+        });
+
+        svg += `<text x="${padL + w / 2}" y="${320 - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-surface)">Position x (cm)</text>`;
+        svg += `<text x="18" y="${padT + h / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--color-b)" transform="rotate(-90 18 ${padT + h / 2})">Champ B (mT)</text>`;
+
+        // Polyline courbe expérimentale
+        const pts = MANIP1_DATA.map(function (d) { return `${sx(d.x).toFixed(1)},${sy(d.b).toFixed(1)}`; }).join(` `);
+        svg += `<polyline points="${pts}" fill="none" stroke="var(--color-b)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+        // Points mesurés
+        MANIP1_DATA.forEach(function (d) {
+          svg += `<circle cx="${sx(d.x).toFixed(1)}" cy="${sy(d.b).toFixed(1)}" r="4.5" fill="var(--surface)" stroke="var(--color-b)" stroke-width="2" style="cursor:pointer" onclick="setManip1Exact(${d.x})"/>`;
+        });
+
+        // Curseur synchronisé
+        svg += `<line id="m1-chart-vline" x1="${sx(0).toFixed(1)}" y1="${padT}" x2="${sx(0).toFixed(1)}" y2="${padT + h}" stroke="var(--color-b)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+        svg += `<circle id="m1-chart-dot" cx="${sx(0).toFixed(1)}" cy="${sy(0.723).toFixed(1)}" r="7" fill="var(--color-b)" stroke="var(--surface)" stroke-width="2.5"/>`;
+
+        chart.innerHTML = svg;
+      }
+
+      // Tableau Manip 1
+      const table = document.getElementById(`table-manip1`);
+      if (table) {
+        let rowX = `<tr><th>x (cm)</th>`;
+        let rowB = `<tr><th>B (mT)</th>`;
+        MANIP1_DATA.forEach(function (d, idx) {
+          rowX += `<th class="clickable-cell" id="m1-th-${idx}" onclick="setManip1Exact(${d.x})">${d.x}</th>`;
+          rowB += `<td class="clickable-cell" id="m1-td-${idx}" onclick="setManip1Exact(${d.x})">${d.label}</td>`;
+        });
+        rowX += `</tr>`;
+        rowB += `</tr>`;
+        table.innerHTML = `<thead>${rowX}</thead><tbody>${rowB}</tbody>`;
+      }
+    }
+
+    function renderManip1Visual(xVal) {
+      const safeX = Math.max(0, Math.min(24, Number.isFinite(Number(xVal)) ? Number(xVal) : 0));
+      APP_STATE.m1X = safeX;
+      const bVal = interpolateManip1(safeX);
+
+      // Update probe position (x=0 -> px=90, x=24 -> px=666)
+      const tipPx = 90 + safeX * 24;
+      const rod = document.getElementById(`m1-probe-rod`);
+      const tip = document.getElementById(`m1-probe-tip`);
+      const guide = document.getElementById(`m1-probe-guide`);
+      const xSvg = document.getElementById(`m1-svg-x-val`);
+      const bSvg = document.getElementById(`m1-svg-b-val`);
+      const readout = document.getElementById(`m1-readout`);
+
+      if (rod) rod.setAttribute(`x1`, tipPx.toFixed(1));
+      if (tip) tip.setAttribute(`x`, (tipPx - 6).toFixed(1));
+      if (guide) {
+        guide.setAttribute(`x1`, tipPx.toFixed(1));
+        guide.setAttribute(`x2`, tipPx.toFixed(1));
+      }
+      if (xSvg) xSvg.textContent = `x = ${formatComma(safeX, 1)} cm`;
+      if (bSvg) bSvg.textContent = `${formatComma(bVal, 3)} mT`;
+      if (readout) readout.textContent = `x = ${formatComma(safeX, 1)} cm → B = ${formatComma(bVal, 3)} mT`;
+
+      // Update chart cursor
+      const padL = 62, padR = 26, padT = 28, padB = 46;
+      const w = 660 - padL - padR;
+      const h = 320 - padT - padB;
+      const cx = padL + (safeX / 25) * w;
+      const cy = padT + h - (bVal / 0.9) * h;
+
+      const dot = document.getElementById(`m1-chart-dot`);
+      const vline = document.getElementById(`m1-chart-vline`);
+      if (dot && Number.isFinite(cx) && Number.isFinite(cy)) {
+        dot.setAttribute(`cx`, cx.toFixed(1));
+        dot.setAttribute(`cy`, cy.toFixed(1));
+      }
+      if (vline && Number.isFinite(cx)) {
+        vline.setAttribute(`x1`, cx.toFixed(1));
+        vline.setAttribute(`x2`, cx.toFixed(1));
+      }
+
+      // Highlight nearest table column
+      let nearestIdx = 0;
+      let minDist = 999;
+      MANIP1_DATA.forEach(function (d, idx) {
+        const dist = Math.abs(d.x - safeX);
+        if (dist < minDist) { minDist = dist; nearestIdx = idx; }
+      });
+      MANIP1_DATA.forEach(function (d, idx) {
+        const th = document.getElementById(`m1-th-${idx}`);
+        const td = document.getElementById(`m1-td-${idx}`);
+        const active = idx === nearestIdx;
+        if (th) th.classList.toggle(`is-active`, active);
+        if (td) td.classList.toggle(`is-active`, active);
+      });
+    }
+
+    function updateManip1FromSlider(val) {
+      renderManip1Visual(val);
+      persistState();
+    }
+
+    function setManip1Exact(xVal) {
+      const slider = document.getElementById(`slider-m1-x`);
+      if (slider) slider.value = String(xVal);
+      renderManip1Visual(xVal);
+      persistState();
+    }
+
+    function toggleManip1Anim() {
+      ANIM_OWNERS.manip1.running = !ANIM_OWNERS.manip1.running;
+      const btn = document.getElementById(`m1-play-btn`);
+      if (btn) btn.textContent = ANIM_OWNERS.manip1.running ? `Pause` : `Lecture`;
+      if (ANIM_OWNERS.manip1.running) {
+        if (ANIM_OWNERS.manip1.rafId !== null) cancelAnimationFrame(ANIM_OWNERS.manip1.rafId);
+        function step() {
+          if (!ANIM_OWNERS.manip1.running) return;
+          let next = APP_STATE.m1X + ANIM_OWNERS.manip1.dir * 0.12;
+          if (next >= 24) { next = 24; ANIM_OWNERS.manip1.dir = -1; }
+          if (next <= 0)  { next = 0;  ANIM_OWNERS.manip1.dir = 1; }
+          const slider = document.getElementById(`slider-m1-x`);
+          if (slider) slider.value = next.toFixed(1);
+          renderManip1Visual(next);
+          ANIM_OWNERS.manip1.rafId = requestAnimationFrame(step);
+        }
+        ANIM_OWNERS.manip1.rafId = requestAnimationFrame(step);
+      }
+    }
+
+    function resetManip1Anim() {
+      ANIM_OWNERS.manip1.running = false;
+      const btn = document.getElementById(`m1-play-btn`);
+      if (btn) btn.textContent = `Lecture`;
+      setManip1Exact(0);
+    }
+
+    // =========================================================================
+    // ONGLET 4 — MANIPULATION 2 : B(I)
+    // =========================================================================
+    function interpolateManip2(iVal) {
+      const iCur = Math.max(0.20, Math.min(2.40, Number.isFinite(Number(iVal)) ? Number(iVal) : 1.20));
+      for (let idx = 0; idx < MANIP2_DATA.length - 1; idx++) {
+        const p1 = MANIP2_DATA[idx];
+        const p2 = MANIP2_DATA[idx + 1];
+        if (iCur >= p1.i && iCur <= p2.i) {
+          const t = (iCur - p1.i) / (p2.i - p1.i);
+          return p1.b + t * (p2.b - p1.b);
+        }
+      }
+      return MANIP2_DATA[MANIP2_DATA.length - 1].b;
+    }
+
+    function buildManip2Static() {
+      // Courbe SVG B = f(I)
+      const chart = document.getElementById(`svg-m2-chart`);
+      if (chart) {
+        const padL = 62, padR = 26, padT = 28, padB = 46;
+        const w = 660 - padL - padR; // 572
+        const h = 320 - padT - padB; // 246
+        const iMax = 2.6;
+        const bMax = 1.6;
+        const sx = function (iv) { return padL + (iv / iMax) * w; };
+        const sy = function (bv) { return padT + h - (bv / bMax) * h; };
+
+        let svg = ``;
+        // Grille horizontale
+        [0, 0.4, 0.8, 1.2, 1.6].forEach(function (val) {
+          const y = sy(val);
+          svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + w}" y2="${y.toFixed(1)}" stroke="var(--outline)" stroke-width="1"/>`;
+          svg += `<text x="${padL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--on-surface-variant)">${formatComma(val, 1)}</text>`;
+        });
+
+        // Axes
+        svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" stroke="var(--on-surface-variant)" stroke-width="1.8"/>`;
+        svg += `<line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="var(--on-surface-variant)" stroke-width="1.8"/>`;
+
+        // Ticks I
+        [0, 0.4, 0.8, 1.2, 1.6, 2.0, 2.4].forEach(function (iv) {
+          const x = sx(iv);
+          svg += `<text x="${x.toFixed(1)}" y="${padT + h + 18}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--on-surface-variant)">${formatComma(iv, 1)}</text>`;
+        });
+
+        svg += `<text x="${padL + w / 2}" y="${320 - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--color-i)">Intensité du courant I (A)</text>`;
+        svg += `<text x="18" y="${padT + h / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--color-b)" transform="rotate(-90 18 ${padT + h / 2})">Champ B (mT)</text>`;
+
+        // Triangle de pente K
+        svg += `<line x1="${sx(0).toFixed(1)}" y1="${sy(0).toFixed(1)}" x2="${sx(2.4).toFixed(1)}" y2="${sy(0).toFixed(1)}" stroke="var(--color-ok)" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+        svg += `<line x1="${sx(2.4).toFixed(1)}" y1="${sy(0).toFixed(1)}" x2="${sx(2.4).toFixed(1)}" y2="${sy(1.44).toFixed(1)}" stroke="var(--color-ok)" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+        svg += `<text x="${sx(2.34).toFixed(1)}" y="${sy(0.72).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="var(--color-ok)">ΔB = 1,44 mT</text>`;
+        svg += `<text x="${sx(1.20).toFixed(1)}" y="${sy(1.40).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--color-b)">B = K · I (K = 0,6 mT/A)</text>`;
+
+        // Droite B = 0.6 I passant par l'origine
+        svg += `<line x1="${sx(0).toFixed(1)}" y1="${sy(0).toFixed(1)}" x2="${sx(2.4).toFixed(1)}" y2="${sy(1.44).toFixed(1)}" stroke="var(--color-b)" stroke-width="3"/>`;
+
+        // Points mesurés
+        MANIP2_DATA.forEach(function (d) {
+          svg += `<circle cx="${sx(d.i).toFixed(1)}" cy="${sy(d.b).toFixed(1)}" r="4.5" fill="var(--surface)" stroke="var(--color-i)" stroke-width="2" style="cursor:pointer" onclick="setManip2Exact(${d.i})"/>`;
+        });
+
+        // Curseur synchronisé
+        svg += `<line id="m2-chart-vline" x1="${sx(1.2).toFixed(1)}" y1="${padT}" x2="${sx(1.2).toFixed(1)}" y2="${padT + h}" stroke="var(--color-i)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+        svg += `<circle id="m2-chart-dot" cx="${sx(1.2).toFixed(1)}" cy="${sy(0.72).toFixed(1)}" r="7" fill="var(--color-i)" stroke="var(--surface)" stroke-width="2.5"/>`;
+
+        chart.innerHTML = svg;
+      }
+
+      // Tableau Manip 2
+      const table = document.getElementById(`table-manip2`);
+      if (table) {
+        let rowI = `<tr><th>I (A)</th>`;
+        let rowB = `<tr><th>B (mT)</th>`;
+        MANIP2_DATA.forEach(function (d, idx) {
+          rowI += `<th class="clickable-cell" id="m2-th-${idx}" onclick="setManip2Exact(${d.i})">${d.labelI}</th>`;
+          rowB += `<td class="clickable-cell" id="m2-td-${idx}" onclick="setManip2Exact(${d.i})">${d.labelB}</td>`;
+        });
+        rowI += `</tr>`;
+        rowB += `</tr>`;
+        table.innerHTML = `<thead>${rowI}</thead><tbody>${rowB}</tbody>`;
+      }
+    }
+
+    function renderManip2Visual(iVal) {
+      const safeI = Math.max(0.20, Math.min(2.40, Number.isFinite(Number(iVal)) ? Number(iVal) : 1.20));
+      APP_STATE.m2I = safeI;
+      const bVal = interpolateManip2(safeI);
+
+      const iSvg = document.getElementById(`m2-svg-i-val`);
+      const bSvg = document.getElementById(`m2-svg-b-val`);
+      const readout = document.getElementById(`m2-readout`);
+      const linesGroup = document.getElementById(`m2-field-lines`);
+
+      if (iSvg) iSvg.textContent = `${formatComma(safeI, 2)} A`;
+      if (bSvg) bSvg.textContent = `${formatComma(bVal, 3)} mT`;
+      if (readout) readout.textContent = `I = ${formatComma(safeI, 2)} A → B = ${formatComma(bVal, 3)} mT`;
+
+      // Mettre à jour la densité de lignes de B (de 1 à 7 lignes selon I)
+      if (linesGroup) {
+        const count = Math.max(1, Math.min(7, Math.round(1 + ((safeI - 0.20) / 2.20) * 6)));
+        let linesHtml = ``;
+        for (let k = 0; k < count; k++) {
+          const y = count === 1 ? 92 : 48 + (k / (count - 1)) * 88;
+          const opacity = 0.45 + 0.55 * (safeI / 2.40);
+          linesHtml += `<line x1="200" y1="${y.toFixed(1)}" x2="598" y2="${y.toFixed(1)}" stroke="var(--color-b)" stroke-width="2.2" opacity="${opacity.toFixed(2)}" marker-end="url(#m2-arrow-b)"/>`;
+        }
+        linesGroup.innerHTML = linesHtml;
+      }
+
+      // Update chart cursor
+      const padL = 62, padR = 26, padT = 28, padB = 46;
+      const w = 660 - padL - padR;
+      const h = 320 - padT - padB;
+      const cx = padL + (safeI / 2.6) * w;
+      const cy = padT + h - (bVal / 1.6) * h;
+
+      const dot = document.getElementById(`m2-chart-dot`);
+      const vline = document.getElementById(`m2-chart-vline`);
+      if (dot && Number.isFinite(cx) && Number.isFinite(cy)) {
+        dot.setAttribute(`cx`, cx.toFixed(1));
+        dot.setAttribute(`cy`, cy.toFixed(1));
+      }
+      if (vline && Number.isFinite(cx)) {
+        vline.setAttribute(`x1`, cx.toFixed(1));
+        vline.setAttribute(`x2`, cx.toFixed(1));
+      }
+
+      // Highlight nearest table column
+      let nearestIdx = 0;
+      let minDist = 999;
+      MANIP2_DATA.forEach(function (d, idx) {
+        const dist = Math.abs(d.i - safeI);
+        if (dist < minDist) { minDist = dist; nearestIdx = idx; }
+      });
+      MANIP2_DATA.forEach(function (d, idx) {
+        const th = document.getElementById(`m2-th-${idx}`);
+        const td = document.getElementById(`m2-td-${idx}`);
+        const active = idx === nearestIdx;
+        if (th) th.classList.toggle(`is-active`, active);
+        if (td) td.classList.toggle(`is-active`, active);
+      });
+    }
+
+    function updateManip2FromSlider(val) {
+      renderManip2Visual(val);
+      persistState();
+    }
+
+    function setManip2Exact(iVal) {
+      const slider = document.getElementById(`slider-m2-i`);
+      if (slider) slider.value = Number(iVal).toFixed(2);
+      renderManip2Visual(iVal);
+      persistState();
+    }
+
+    function toggleManip2Anim() {
+      ANIM_OWNERS.manip2.running = !ANIM_OWNERS.manip2.running;
+      const btn = document.getElementById(`m2-play-btn`);
+      if (btn) btn.textContent = ANIM_OWNERS.manip2.running ? `Pause` : `Lecture`;
+      if (ANIM_OWNERS.manip2.running) {
+        if (ANIM_OWNERS.manip2.rafId !== null) cancelAnimationFrame(ANIM_OWNERS.manip2.rafId);
+        function step() {
+          if (!ANIM_OWNERS.manip2.running) return;
+          let next = APP_STATE.m2I + ANIM_OWNERS.manip2.dir * 0.015;
+          if (next >= 2.40) { next = 2.40; ANIM_OWNERS.manip2.dir = -1; }
+          if (next <= 0.20) { next = 0.20; ANIM_OWNERS.manip2.dir = 1; }
+          const slider = document.getElementById(`slider-m2-i`);
+          if (slider) slider.value = next.toFixed(2);
+          renderManip2Visual(next);
+          ANIM_OWNERS.manip2.rafId = requestAnimationFrame(step);
+        }
+        ANIM_OWNERS.manip2.rafId = requestAnimationFrame(step);
+      }
+    }
+
+    function resetManip2Anim() {
+      ANIM_OWNERS.manip2.running = false;
+      const btn = document.getElementById(`m2-play-btn`);
+      if (btn) btn.textContent = `Lecture`;
+      setManip2Exact(1.20);
+    }
+
+    // =========================================================================
+    // CARTES DÉPLIABLES QUESTIONS PROBABLES DU PROF
+    // =========================================================================
+    function buildFaqList(containerId, items, prefix) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      let html = ``;
+      items.forEach(function (item, idx) {
+        const key = `${prefix}-${idx}`;
+        const isOpen = Boolean(APP_STATE.faqOpen[key]);
+        html += `
+          <div class="faq-item ${isOpen ? 'open' : ''}" id="faq-item-${key}">
+            <button type="button" class="faq-trigger" aria-expanded="${isOpen ? 'true' : 'false'}" onclick="toggleFaq('${key}')">
+              <span>${item.q}</span>
+              <span class="faq-chevron" aria-hidden="true">&#8250;</span>
+            </button>
+            <div class="faq-answer">${item.a}</div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      safeRenderMath(container);
+    }
+
+    function toggleFaq(key) {
+      const item = document.getElementById(`faq-item-${key}`);
+      if (!item) return;
+      const isOpen = item.classList.toggle(`open`);
+      APP_STATE.faqOpen[key] = isOpen;
+      const btn = item.querySelector(`.faq-trigger`);
+      if (btn) btn.setAttribute(`aria-expanded`, isOpen ? `true` : `false`);
+      persistState();
+    }
+
+    // =========================================================================
+    // ONGLET 5 — QUIZ 20 QCM
+    // =========================================================================
+    function buildQuiz() {
+      const container = document.getElementById(`quiz-container`);
+      if (!container) return;
+      const letters = [`A`, `B`, `C`, `D`];
+      let html = ``;
+
+      QUIZ_QUESTIONS.forEach(function (item, qIdx) {
+        const savedChoice = APP_STATE.quizAnswers[qIdx];
+        const hasAnswered = savedChoice !== undefined && savedChoice !== null;
+        const isRight = hasAnswered && savedChoice === item.ans;
+
+        html += `<article class="quiz-card" id="quiz-card-${qIdx}">`;
+        html += `<div class="quiz-q-head"><h3 class="quiz-q-title">${qIdx + 1}. ${item.q}</h3><span class="badge-tag sol">${qIdx + 1}/20</span></div>`;
+        html += `<div class="quiz-options">`;
+        item.opts.forEach(function (optText, oIdx) {
+          let cls = `quiz-opt-btn`;
+          if (hasAnswered) {
+            if (oIdx === item.ans) cls += ` is-correct`;
+            else if (oIdx === savedChoice) cls += ` is-wrong`;
+          }
+          html += `
+            <button type="button" class="${cls}" ${hasAnswered ? 'disabled' : ''} onclick="answerQuiz(${qIdx}, ${oIdx})">
+              <span class="quiz-opt-letter">${letters[oIdx]}</span>
+              <span>${optText}</span>
+            </button>
+          `;
+        });
+        html += `</div>`;
+        html += `<div class="quiz-feedback ${hasAnswered ? (isRight ? 'show ok' : 'show err') : ''}" id="quiz-fb-${qIdx}">${hasAnswered ? (isRight ? 'Exact : ' : 'À revoir : ') + item.exp : ''}</div>`;
+        html += `</article>`;
+      });
+
+      container.innerHTML = html;
+      safeRenderMath(container);
+      updateQuizScore();
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      if (APP_STATE.quizAnswers[qIdx] !== undefined) return;
+      APP_STATE.quizAnswers[qIdx] = oIdx;
+      const item = QUIZ_QUESTIONS[qIdx];
+      const card = document.getElementById(`quiz-card-${qIdx}`);
+      if (card) {
+        const btns = card.querySelectorAll(`.quiz-opt-btn`);
+        btns.forEach(function (btn, idx) {
+          btn.disabled = true;
+          if (idx === item.ans) btn.classList.add(`is-correct`);
+          else if (idx === oIdx) btn.classList.add(`is-wrong`);
+        });
+        const fb = document.getElementById(`quiz-fb-${qIdx}`);
+        if (fb) {
+          const isRight = oIdx === item.ans;
+          fb.className = `quiz-feedback show ${isRight ? 'ok' : 'err'}`;
+          fb.innerHTML = `${isRight ? 'Exact : ' : 'À revoir : '}${item.exp}`;
+          safeRenderMath(fb);
+        }
+      }
+      updateQuizScore();
+      updateProgressBar();
+      persistState();
+    }
+
+    function updateQuizScore() {
+      let score = 0;
+      let answered = 0;
+      Object.keys(APP_STATE.quizAnswers).forEach(function (k) {
+        const qIdx = Number(k);
+        const choice = APP_STATE.quizAnswers[k];
+        if (QUIZ_QUESTIONS[qIdx]) {
+          answered += 1;
+          if (choice === QUIZ_QUESTIONS[qIdx].ans) score += 1;
+        }
+      });
+      const scoreEl = document.getElementById(`quiz-score-display`);
+      const ansEl = document.getElementById(`quiz-answered-display`);
+      if (scoreEl) scoreEl.textContent = `${score} / ${QUIZ_QUESTIONS.length}`;
+      if (ansEl) ansEl.textContent = `(${answered} répondues)`;
+    }
+
+    function resetQuiz() {
+      const btn = document.getElementById(`quiz-reset-btn`);
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmer la réinitialisation`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Recommencer le quiz`;
+      }
+      APP_STATE.quizAnswers = {};
+      buildQuiz();
+      updateProgressBar();
+      persistState();
+    }
+
+    // =========================================================================
+    // INITIALISATION COMPLÈTE
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.theme) APP_STATE.theme = saved.theme;
+            if (saved.activeTab && TAB_ORDER.includes(saved.activeTab)) APP_STATE.activeTab = saved.activeTab;
+            if (Array.isArray(saved.visitedTabs)) APP_STATE.visitedTabs = saved.visitedTabs;
+            if (Number.isFinite(Number(saved.theoryPos))) APP_STATE.theoryPos = Number(saved.theoryPos);
+            if (Number.isFinite(Number(saved.m1X))) APP_STATE.m1X = Number(saved.m1X);
+            if (Number.isFinite(Number(saved.m2I))) APP_STATE.m2I = Number(saved.m2I);
+            if (saved.faqOpen && typeof saved.faqOpen === `object`) APP_STATE.faqOpen = saved.faqOpen;
+            if (saved.quizAnswers && typeof saved.quizAnswers === `object`) APP_STATE.quizAnswers = saved.quizAnswers;
+          }
+        }
+      } catch (e) {
+        // Fallback silencieux si aucun état sauvegardé
+      }
+
+      applyTheme(APP_STATE.theme);
+      buildMontageSVG();
+      renderMontagePulseFrame();
+      startMontageLoop();
+
+      const sliderAlpha = document.getElementById(`slider-alpha-pos`);
+      if (sliderAlpha) sliderAlpha.value = String(APP_STATE.theoryPos);
+      renderTheoryVisual(APP_STATE.theoryPos);
+
+      buildManip1Static();
+      const sliderM1 = document.getElementById(`slider-m1-x`);
+      if (sliderM1) sliderM1.value = String(APP_STATE.m1X);
+      renderManip1Visual(APP_STATE.m1X);
+
+      buildManip2Static();
+      const sliderM2 = document.getElementById(`slider-m2-i`);
+      if (sliderM2) sliderM2.value = Number(APP_STATE.m2I).toFixed(2);
+      renderManip2Visual(APP_STATE.m2I);
+
+      buildFaqList(`faq-manip1`, FAQ_MANIP1, `m1`);
+      buildFaqList(`faq-manip2`, FAQ_MANIP2, `m2`);
+      buildQuiz();
+
+      switchTab(APP_STATE.activeTab);
+      safeRenderMath(document.body);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>

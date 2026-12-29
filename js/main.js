@@ -38,6 +38,11 @@ const CHAPTERS = [
     "file": "chapitres/exercices-chapitre3.html",
     "title": "Exercices d’application : Chapitre III",
     "desc": "Circuits à courant alternatif."
+  },
+  {
+    "file": "chapitres/tp-solenoide.html",
+    "title": "TP : champ magnétique dans un solénoïde",
+    "desc": "Préparation à la colle de TP."
   }
 ];
 const $ = (id) => document.getElementById(id);
